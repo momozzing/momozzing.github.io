@@ -28,15 +28,15 @@ From Human Memory to AI Memory는 Huawei Noah's Ark Lab에서 쓴 LLM 메모리 
 
 뒤에서 볼 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)보다 8개월 먼저 나왔고, 같은 대상을 다르게 나눈다. 두 서베이 비교는 글 맨 끝 지금 관점 절에 적었다.
 
-## 1. 사람과 AI의 기억을 같은 축에서 보기
+## **1. Introduction**
 
-<span id="1-introduction"></span>기존 리뷰들이 메모리 메커니즘은 자세히 정리했지만, 대부분 단기/장기라는 시간 기준 하나로만 나눴다고 한다. 논문은 시간 기준만으로는 부족하다고 보고, 대상(object)과 형태(form)를 더한다.
+<span id="1-사람과-ai의-기억을-같은-축에서-보기"></span>기존 리뷰들이 메모리 메커니즘은 자세히 정리했지만, 대부분 단기/장기라는 시간 기준 하나로만 나눴다고 한다. 논문은 시간 기준만으로는 부족하다고 보고, 대상(object)과 형태(form)를 더한다.
 
 LLM 기반 AI 시스템의 메모리와 사람 기억이 어떤 관계인지, 사람 기억에서 아이디어를 얻어 더 나은 메모리를 어떻게 만들 수 있는지를 정리한 리뷰도 아직 없다고 본다. 그래서 사람 기억 분류부터 시작해서 AI 메모리와 연결한다.
 
-## 2. 대상과 형태, 시간으로 나눈 여덟 구역
+## **2. Overview**
 
-<span id="2-overview"></span><span id="21-human-memory"></span>인간 기억 쪽부터 본다. Atkinson-Shiffrin 다중저장 모델로 단기와 장기를 나눈다.
+<span id="2-대상과-형태-시간으로-나눈-여덟-구역"></span><span id="21-human-memory"></span>인간 기억 쪽부터 본다. Atkinson-Shiffrin 다중저장 모델로 단기와 장기를 나눈다.
 
 단기 기억은 적은 양의 정보를 짧게(초~분) 들고 있는 임시 저장이다. 두 가지로 나뉜다.
 
@@ -98,9 +98,9 @@ personal과 system은 이렇게 나눈다. Personal memory는 사용자와 주�
 
 MemGPT의 working context도 사용자 정보를 담으니 system보다는 personal 쪽(I)이다. 뒤에서 볼 논문 중에서는 NEMORI가 사용자 대화를 다루니 II, Experience-Following과 Janus는 에이전트 자기 작업 기록을 다루니 VI 쪽이다. 비파라미터 쪽 II와 VI에 몰려 있고, 이 시리즈에서 다룬 시스템 중에는 파라미터 쪽(III·IV·VII·VIII)을 직접 구현한 게 없다.
 
-## 3. 사용자 개인의 기억
+## **3. Personal Memory**
 
-<span id="3-personal-memory"></span>사용자와 주고받은 데이터를 담는 메모리다. 개인화가 목적이다. 논문 Table 2에 분면별 연구를 정리해 뒀다. II 분면은 Construction, Management, Retrieval 같은 단계별로 다시 나뉜다.
+<span id="3-사용자-개인의-기억"></span>사용자와 주고받은 데이터를 담는 메모리다. 개인화가 목적이다. 논문 Table 2에 분면별 연구를 정리해 뒀다. II 분면은 Construction, Management, Retrieval 같은 단계별로 다시 나뉜다.
 
 ![Table 2 · Personal memory 분면별 연구](https://momozzing.github.io/assets/images/human-to-ai-memory/table2-personal-memory.png)
 
@@ -116,9 +116,9 @@ IV는 PEFT 같은 지식 편집으로 사용자 데이터를 모델에 학습시
 
 <span id="33-discussion"></span>personal memory 연구는 비파라미터 장기 메모리를 만들고 관리하고 검색하는 시스템 쪽에 몰려 있다고 정리한다. 최근에는 파라미터 메모리와 비파라미터 메모리를 같이 쓰는 흐름이 늘고 있다고 한다.
 
-## 4. 시스템이 쌓는 기억
+## **4. System Memory**
 
-<span id="4-system-memory"></span>과제를 하면서 생긴 중간 결과를 담는 메모리다. 추론·계획을 돕고 시스템이 스스로 나아지게 하는 게 목적이다. 논문 Table 3에 분면별 연구가 정리돼 있다. VII 분면이 KV Management와 KV Reuse로 나뉘어 제일 길다.
+<span id="4-시스템이-쌓는-기억"></span>과제를 하면서 생긴 중간 결과를 담는 메모리다. 추론·계획을 돕고 시스템이 스스로 나아지게 하는 게 목적이다. 논문 Table 3에 분면별 연구가 정리돼 있다. VII 분면이 KV Management와 KV Reuse로 나뉘어 제일 길다.
 
 ![Table 3 · System memory 분면별 연구](https://momozzing.github.io/assets/images/human-to-ai-memory/table3-system-memory.png)
 
@@ -132,9 +132,9 @@ VII는 메모리라기보다 서빙 최적화에 가까워 보이는데, 8분면
 
 <span id="43-discussion"></span>비파라미터 system memory는 지금 과제의 추론·계획을 돕고 지난 경험을 다시 쓰게 해준다. 파라미터 쪽은 단기면 추론 비용을 줄이고, 장기면 오랜 기간의 정보를 쌓는 지식 체계가 된다고 정리한다.
 
-## 5. 평가가 어려운 지점
+## **5. Open Problems and Future Directions**
 
-<div class="paper-anchor"><span id="5-open-problems-and-future-directions"></span></div>
+<div class="paper-anchor"><span id="5-평가가-어려운-지점"></span></div>
 
 `From X to Y` 형식으로 여섯 가지를 제시한다.
 
@@ -145,15 +145,15 @@ VII는 메모리라기보다 서빙 최적화에 가까워 보이는데, 8분면
 5. Individual Privacy → Collective Privacy : 데이터 공유가 늘면서 프라이버시 보호 대상이 개인에서 집단으로 넓어진다
 6. Rule-Based Evolution → Automated Evolution : 사람이 만든 규칙으로 과거 경험을 반영하던 데서, 시스템이 스스로 병목을 찾아 고치는 쪽으로
 
-## 6. 분류로 구별할 수 있는 범위
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>conclusion 부분을 보면, 사람 기억과 LLM 기반 AI 메모리의 관계를 정리하고, 사람의 인지 원리가 더 효율적이고 유연한 메모리 구조를 만드는 데 어떻게 도움이 될 수 있는지 살펴봤다고 한다. 지각 기억, 작업 기억, 장기 기억 같은 사람 기억 범주를 AI 메모리 모델과 비교하고, 그 위에 대상·형태·시간 세 차원으로 8분면 분류를 만들었다.
+<span id="6-분류로-구별할-수-있는-범위"></span>conclusion 부분을 보면, 사람 기억과 LLM 기반 AI 메모리의 관계를 정리하고, 사람의 인지 원리가 더 효율적이고 유연한 메모리 구조를 만드는 데 어떻게 도움이 될 수 있는지 살펴봤다고 한다. 지각 기억, 작업 기억, 장기 기억 같은 사람 기억 범주를 AI 메모리 모델과 비교하고, 그 위에 대상·형태·시간 세 차원으로 8분면 분류를 만들었다.
 
 이 논문은 누구의 기억인지(personal/system)까지 분류 기준에 넣었다. 8분면으로 나눠두니 어느 칸이 비어 있는지도 보인다. 한계는 벤치마크도 프레임워크 비교도 없다는 점이다. 분류만 있고 "그래서 뭘 쓰면 되나"는 없다.
 
-## 7. 이후의 메모리 서베이와 비교하기
+## **7. 지금 관점: 뒤에 나온 서베이와 비교**
 
-<span id="7-지금-관점-뒤에-나온-서베이와-비교"></span>8개월 뒤에 나온 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)와 나란히 놓고 보면 제일 큰 차이는 시간 축이다.
+<span id="7-이후의-메모리-서베이와-비교하기"></span>8개월 뒤에 나온 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)와 나란히 놓고 보면 제일 큰 차이는 시간 축이다.
 
 이 논문은 단기/장기를 세 축 중 하나로 세운다. 뒤의 서베이는 이전 서베이들의 long-term/short-term 이분법이 거칠다고 보고, 그 자리에 Functions(factual, experiential, working)를 넣는다.
 

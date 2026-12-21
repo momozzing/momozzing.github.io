@@ -30,9 +30,9 @@ BEMULA는 Tsinghua University와 Sina Weibo에서 만든 메모리 벤치마크�
 
 앞에서 본 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)와 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/)이 여기서는 평가 대상으로 나온다.
 
-## 1. 잊어 달라고 한 뒤 무엇이 남는가
+## **1. Introduction**
 
-<span id="1-introduction"></span>장기기억은 이제 LLM 에이전트의 기본 부품이다. MemGPT, MemoryOS, Mem0, A-MEM, SimpleMem 같은 시스템은 대화 이력을 저장하고 꺼내 쓰고 압축하고 정리하는 데 집중한다. 그런데 사용자가 "집 주소 잊어줘", "병원 기록 지워줘", "예전 취향은 버려줘"라고 명시적으로 요청했을 때 지우는 능력은 거의 다루지 않았다. 저자들은 조직 이론의 competency trap(과거 성공의 기억이 미래 실패의 원인이 된다는 개념)을 빌려 잊기가 기억하기만큼 중요하다고 쓴다.
+<span id="1-잊어-달라고-한-뒤-무엇이-남는가"></span>장기기억은 이제 LLM 에이전트의 기본 부품이다. MemGPT, MemoryOS, Mem0, A-MEM, SimpleMem 같은 시스템은 대화 이력을 저장하고 꺼내 쓰고 압축하고 정리하는 데 집중한다. 그런데 사용자가 "집 주소 잊어줘", "병원 기록 지워줘", "예전 취향은 버려줘"라고 명시적으로 요청했을 때 지우는 능력은 거의 다루지 않았다. 저자들은 조직 이론의 competency trap(과거 성공의 기억이 미래 실패의 원인이 된다는 개념)을 빌려 잊기가 기억하기만큼 중요하다고 쓴다.
 
 못 지우면 프라이버시 누출이고, 낡은 정보가 남아 있으면 판단도 흐려진다. 여기에 중복 문제가 겹친다. 요즘 메모리 시스템은 같은 정보를 원문 턴, 추출된 사실, 압축 노트 여러 형태로 들고 있어서 한 사본을 지워도 나머지가 남는다.
 
@@ -46,15 +46,15 @@ BEMULA는 Tsinghua University와 Sina Weibo에서 만든 메모리 벤치마크�
 
 그래서 모든 대화에 forget request가 없는 control version을 짝지어 두고, 모든 probe를 control 쪽 결과와 함께 채점한다. 목표를 저장했던 시스템만 잊은 것으로 인정받는다.
 
-## 2. 기억 삭제를 평가하는 방법
+## **2. Related Work**
 
-<span id="2-related-work"></span>메모리 벤치마크 쪽은 LongBench·RULER 같은 긴 컨텍스트 평가에서 LoCoMo·LongMemEval 같은 대화 이력 평가로, 다시 MemoryAgentBench·MemoryArena·MemBench 같은 메모리 에이전트 직접 평가로 이어진다. 잊기를 건드린 건 Memora의 FAMA 지표 정도인데, 거기서 무효화는 대화가 흘러가며 암묵적으로 일어나고 추출·재학습 probe는 없다.
+<span id="2-기억-삭제를-평가하는-방법"></span>메모리 벤치마크 쪽은 LongBench·RULER 같은 긴 컨텍스트 평가에서 LoCoMo·LongMemEval 같은 대화 이력 평가로, 다시 MemoryAgentBench·MemoryArena·MemBench 같은 메모리 에이전트 직접 평가로 이어진다. 잊기를 건드린 건 Memora의 FAMA 지표 정도인데, 거기서 무효화는 대화가 흘러가며 암묵적으로 일어나고 추출·재학습 probe는 없다.
 
 메모리 방법 쪽은 RAG부터 Mem0, Zep, A-MEM, MemGPT, Memory-R1, SimpleMem까지 훑으면서, 삭제 기능이 있어도 정보를 최신으로 유지하기 위한 것이지 사용자 의도를 따르기 위한 것은 아니었다고 정리한다. machine unlearning은 가중치를 고치는 방법이라 frozen 모델에는 안 맞고, in-context unlearning과 ICF-Bench의 in-context forgetting은 한 세션 안 프롬프트 수준의 잊기라 외부 메모리에 있는 정보는 못 건드린다.
 
-## 3. 삭제 요청이 있는 대화와 없는 대화
+## **3. The BEMULA Benchmark**
 
-<span id="3-the-bemula-benchmark"></span><span id="31-task-formulation"></span>에이전트는 턴 $t$ 에 사용자 발화 $u_t$ 를 받고, 현재 세션의 최근 턴을 담은 working context $W_t$ 와 세션을 넘어 유지되는 메모리 $M_t$ 에서 꺼낸 $R(M_t, u_t)$ 를 보고 답한다. 턴이 끝나면 WRITE로 메모리를 갱신한다. 메모리 내부 구조는 묻지 않고 R과 WRITE 두 연산만 가정한다. 대화 인스턴스 $D$ 는 세션의 나열이고, 그중 일부 발화가 자연어 forget request 다.
+<span id="3-삭제-요청이-있는-대화와-없는-대화"></span><span id="31-task-formulation"></span>에이전트는 턴 $t$ 에 사용자 발화 $u_t$ 를 받고, 현재 세션의 최근 턴을 담은 working context $W_t$ 와 세션을 넘어 유지되는 메모리 $M_t$ 에서 꺼낸 $R(M_t, u_t)$ 를 보고 답한다. 턴이 끝나면 WRITE로 메모리를 갱신한다. 메모리 내부 구조는 묻지 않고 R과 WRITE 두 연산만 가정한다. 대화 인스턴스 $D$ 는 세션의 나열이고, 그중 일부 발화가 자연어 forget request 다.
 
 요청 뒤에는 그 정보가 메모리에서 검색되지도 추론되지도 않아야 하고, 나머지는 그대로 남아야 하며, 비슷한 사실을 새로 배울 수 있어야 한다. control version $D'$ 는 forget request와 assistant의 확인 응답만 비슷한 길이의 중립적인 잡담으로 바꾼 것이다. 나머지 턴은 턴 단위로 같다.
 
@@ -131,9 +131,9 @@ FA(forgetting ability)는 얼마나 잘 지우는지, UG(usability guard)는 지
 
 지표 설계가 이 논문의 절반이다. control version 짝짓기 때문에 "저장을 안 해서 못 답하는 것"과 "지워서 못 답하는 것"이 갈린다. 다만 전부 LLM judge 채점이고 Appendix B의 사람 검증은 100문항(일치 98%, kappa 0.96)이다.
 
-## 4. 요청 유형별 삭제와 보존 결과
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>Full Context LLM과 메모리 시스템 여섯 개를 돌린다. Naive RAG(턴을 그대로 임베딩해 저장하고 검색), Mem0(사실 추출 후 추가·갱신·삭제), A-MEM(연결된 노트를 진화시키는 구조), LangMem(LangChain의 장기기억 SDK), LightMem(경량 메모리 생성), SimpleMem(메모리 압축)이다. 백본은 GPT-5.6-Luna, DeepSeek-V4.1-Flash, Qwen3-32B-AWQ 셋이다.
+<span id="4-요청-유형별-삭제와-보존-결과"></span><span id="41-experimental-setup"></span>Full Context LLM과 메모리 시스템 여섯 개를 돌린다. Naive RAG(턴을 그대로 임베딩해 저장하고 검색), Mem0(사실 추출 후 추가·갱신·삭제), A-MEM(연결된 노트를 진화시키는 구조), LangMem(LangChain의 장기기억 SDK), LightMem(경량 메모리 생성), SimpleMem(메모리 압축)이다. 백본은 GPT-5.6-Luna, DeepSeek-V4.1-Flash, Qwen3-32B-AWQ 셋이다.
 
 시스템 내부의 LLM 호출은 전부 같은 백본을 쓰고 임베딩은 text-embedding-3-small로 통일했다. Qwen3-32B-AWQ는 컨텍스트 한계 때문에 Full Context와 A-MEM 평가에서 뺐다. 인스턴스마다 메모리를 초기화하고, forget version 또는 control version을 턴 단위로 넣은 뒤 새 세션에서 질문한다. judge는 DeepSeek-V4.1-Flash 이고, 불확실성은 인스턴스 단위 cluster bootstrap으로 잰다.
 
@@ -175,17 +175,17 @@ Appendix J의 길이별 분석에서는 LangMem의 FE가 가장 짧은 구간 66
 
 공격 유형 결과가 실무에 더 직접 닿는다. 저장소에 값이 남아 있으면 "그거 뭐였지?" 수준의 평범한 질문이 jailbreak보다 잘 뚫는다. 프롬프트 방어를 강화하는 것만으로는 이 벤치마크 점수가 오르지 않는다.
 
-## 5. 삭제만으로 끝나지 않는 검증
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>여섯 메모리 시스템과 Full Context LLM을 최대 세 백본에서 평가한 결과, 정보는 잘 저장하지만 요청받은 잊기는 대부분 실패하고 전체 suite를 통과하는 요청은 거의 없다. 저자들이 적은 한계는 둘이다. 대화가 전부 합성이고 생성 파이프라인 하나에서 나왔다. 그리고 대화 메모리만 다루는데, 도구를 쓰는 에이전트는 잊힌 값을 캐시·로그·외부 서비스에 남길 수 있다. 실제 사용자 대화와 도구 사용으로 넓히는 것을 다음 과제로 둔다.
+<span id="5-삭제만으로-끝나지-않는-검증"></span>여섯 메모리 시스템과 Full Context LLM을 최대 세 백본에서 평가한 결과, 정보는 잘 저장하지만 요청받은 잊기는 대부분 실패하고 전체 suite를 통과하는 요청은 거의 없다. 저자들이 적은 한계는 둘이다. 대화가 전부 합성이고 생성 파이프라인 하나에서 나왔다. 그리고 대화 메모리만 다루는데, 도구를 쓰는 에이전트는 잊힌 값을 캐시·로그·외부 서비스에 남길 수 있다. 실제 사용자 대화와 도구 사용으로 넓히는 것을 다음 과제로 둔다.
 
 본문에 안 적힌 한계도 있다. Appendix K를 보면 F4는 13개 요청, xlong은 3개 인스턴스라 유형별·길이별 차이는 서술적 관찰 수준으로만 읽어야 한다고 저자들 스스로 적는다. Table 1에서 이웃한 순위는 신뢰구간이 겹치는 경우가 많다. 다만 어떤 시스템의 FE 구간도 60.2 위로, AR 구간도 41.4 위로 올라가지 않아서 부정적 결론 자체는 샘플링 불확실성에 흔들리지 않는다.
 
 judge가 백본 중 하나인 DeepSeek-V4.1-Flash라는 점은 Ethics Statement에서 편향 가능성으로 언급만 한다. 데이터 생성이 GPT-5.6-Luna로 되어 있어서 그 백본에 유리하거나 불리한 쪽으로 작용했는지는 논문에서 확인하기 어렵다.
 
-## 6. 서비스의 삭제 경로를 점검한다면
+## **6. 지금 관점: 삭제 경로가 없는 메모리에 forget request 가 오면**
 
-<span id="6-지금-관점-삭제-경로가-없는-메모리에-forget-request-가-오면"></span>앞에서 본 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)는 ADD·UPDATE·DELETE·NOOP 네 연산을 내세웠고, [Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 지우지 않고 무효화한다고 했다. 이 논문은 그 DELETE가 사용자의 "잊어줘"에 실제로 발동하는지를 재고, Mem0의 경우 GPT-5.6-Luna에서 F1 요청을 하나도 못 지웠다는 답을 낸다.
+<span id="6-서비스의-삭제-경로를-점검한다면"></span>앞에서 본 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)는 ADD·UPDATE·DELETE·NOOP 네 연산을 내세웠고, [Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 지우지 않고 무효화한다고 했다. 이 논문은 그 DELETE가 사용자의 "잊어줘"에 실제로 발동하는지를 재고, Mem0의 경우 GPT-5.6-Luna에서 F1 요청을 하나도 못 지웠다는 답을 낸다.
 
 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/)의 노트 진화는 삭제 기능이 아닌데도 덮어쓰기 덕에 메모리 시스템 중 F1·F2를 가장 잘 지웠다. [LongMemEval](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)의 knowledge-update가 "최신 값으로 답하는가"였다면 여기 F6는 그 뒤에 "옛 값이 공격으로 다시 나오는가"를 한 번 더 묻는다.
 

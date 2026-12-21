@@ -28,13 +28,13 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 
 모순된 기억을 지워버리면 그 판단이 틀렸을 때 복구할 방법이 없는데, 여기서는 지우지 않고 푼다. 지우는 쪽은 [뒤에서 볼 Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)에서 나온다.
 
-## 1. 과거의 사실은 언제부터 틀렸을까
+## **1. Introduction**
 
-<span id="1-introduction"></span>RAG의 한계에서 시작한다. 기존 RAG는 정적인 문서 검색에 묶여 있는데, 기업 서비스는 진행 중인 대화나 비즈니스 데이터처럼 계속 바뀌는 정보를 합쳐서 써야 한다고 한다. 그래서 만든 게 Graphiti다. 비정형 대화 데이터랑 정형 비즈니스 데이터를 같이 넣으면서 과거 관계도 남겨두는 시간 인식 지식그래프 엔진이다.
+<span id="1-과거의-사실은-언제부터-틀렸을까"></span>RAG의 한계에서 시작한다. 기존 RAG는 정적인 문서 검색에 묶여 있는데, 기업 서비스는 진행 중인 대화나 비즈니스 데이터처럼 계속 바뀌는 정보를 합쳐서 써야 한다고 한다. 그래서 만든 게 Graphiti다. 비정형 대화 데이터랑 정형 비즈니스 데이터를 같이 넣으면서 과거 관계도 남겨두는 시간 인식 지식그래프 엔진이다.
 
-## 2. 사실이 유효한 시간을 그래프에 남기기
+## **2. Knowledge Graph Construction**
 
-<span id="2-knowledge-graph-construction"></span>메모리를 시간 인식 지식그래프 `G = (N, E, φ)`로 두고, 서브그래프 세 층으로 쌓는다.
+<span id="2-사실이-유효한-시간을-그래프에-남기기"></span>메모리를 시간 인식 지식그래프 `G = (N, E, φ)`로 두고, 서브그래프 세 층으로 쌓는다.
 
 첫 번째 층은 Episode Subgraph `G_e`다. 에피소드 노드에 메시지, 텍스트, JSON 같은 원본 입력을 그대로 담는다.
 
@@ -79,9 +79,9 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 
 <span id="23-communities"></span>GraphRAG처럼 커뮤니티를 만들지만 Leiden 대신 label propagation을 쓴다. 새 엔티티가 들어오면 이웃 다수가 속한 커뮤니티에 넣고, 전체 재계산은 가끔만 한다.
 
-## 3. 질문에 맞는 사건 찾기
+## **3. Memory Retrieval**
 
-<span id="3-memory-retrieval"></span>검색을 세 단계 합성 `f(α) = χ(ρ(φ(α)))`으로 둔다.
+<span id="3-질문에-맞는-사건-찾기"></span>검색을 세 단계 합성 `f(α) = χ(ρ(φ(α)))`으로 둔다.
 
 1. Search `φ` : 후보를 찾는다
 2. Reranker `ρ` : 결과를 다시 정렬한다
@@ -114,9 +114,9 @@ RRF(Reciprocal Rank Fusion, 여러 검색 결과의 순위를 합치는 방법)�
 
 제일 정교한 건 LLM cross-encoder로 질의와 노드·엣지를 같이 넣어 관련도를 매기는 방식인데, 계산 비용이 제일 크다.
 
-## 4. 여러 세션의 기억을 평가한 결과
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-choice-of-models"></span>임베딩과 리랭킹은 BGE-m3, 그래프 구성은 gpt-4o-mini를 쓴다. 답 생성은 gpt-4o-mini와 gpt-4o이고, MemGPT의 DMR 결과와 맞추려고 DMR은 gpt-4-turbo로도 돌렸다.
+<span id="4-여러-세션의-기억을-평가한-결과"></span><span id="41-choice-of-models"></span>임베딩과 리랭킹은 BGE-m3, 그래프 구성은 gpt-4o-mini를 쓴다. 답 생성은 gpt-4o-mini와 gpt-4o이고, MemGPT의 DMR 결과와 맞추려고 DMR은 gpt-4-turbo로도 돌렸다.
 
 <span id="42-deep-memory-retrieval-dmr"></span>Deep Memory Retrieval은 앞에서 본 [MemGPT](https://momozzing.github.io/paper%20review/MemGPT-Paper-review/) 팀이 자기들 주 평가 지표로 쓴 벤치마크다. 500개 다중 세션 대화, 대화당 5세션, 세션당 최대 12메시지다.
 
@@ -156,15 +156,15 @@ gpt-4o에서는 single-session-assistant만 떨어진다(−17.7%). gpt-4o-mini�
 
 LongMemEval에서 어시스턴트 쪽 정보 기억을 따로 능력으로 둔 게 이런 경우를 보려는 거였던 것 같다.
 
-## 5. 시간을 기록해 얻은 것
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>의미 기억이랑 일화 기억을 엔티티·커뮤니티 요약과 같이 담는 그래프 기반 메모리를 만들었다. 기존 메모리 벤치마크에서 제일 높은 성능을 내면서 토큰도 줄이고 지연도 훨씬 낮다고 한다.
+<span id="5-시간을-기록해-얻은-것"></span>의미 기억이랑 일화 기억을 엔티티·커뮤니티 요약과 같이 담는 그래프 기반 메모리를 만들었다. 기존 메모리 벤치마크에서 제일 높은 성능을 내면서 토큰도 줄이고 지연도 훨씬 낮다고 한다.
 
 conclusion 부분을 보면 논문도 이건 그래프 기반 메모리의 초기 단계라고 한다. 다음으로 다른 GraphRAG 방법을 합치는 것, 엔티티·엣지 추출용 모델을 파인튜닝하는 것을 꼽는다. 틀린 기억을 지우지 않고, 언제까지 참이었는지를 표시해두는 방식이다.
 
-## 6. 변경 이력을 서비스에 적용하는 법
+## **6. 지금 관점: 적용해볼 만한 부분**
 
-<span id="6-지금-관점-적용해볼-만한-부분"></span>이 논문에서 제일 가져다 쓰고 싶은 건 무효화다. 모순이 생기면 지우지 않고 `t_invalid`만 찍는다. 그래프를 안 쓰더라도 사실마다 `t_valid`/`t_invalid` 두 필드만 붙이면 비슷하게 흉내 낼 수 있을 것 같다. 지우는 방식이 어떻게 되는지는 뒤에서 볼 Mem0에서 나온다.
+<span id="6-변경-이력을-서비스에-적용하는-법"></span>이 논문에서 제일 가져다 쓰고 싶은 건 무효화다. 모순이 생기면 지우지 않고 `t_invalid`만 찍는다. 그래프를 안 쓰더라도 사실마다 `t_valid`/`t_invalid` 두 필드만 붙이면 비슷하게 흉내 낼 수 있을 것 같다. 지우는 방식이 어떻게 되는지는 뒤에서 볼 Mem0에서 나온다.
 
 검색 결과에 `FACT (Date range: from - to)`처럼 유효 구간을 같이 주는 것도 쉽게 따라 할 수 있다. LongMemEval의 CP 3은 시간을 인덱스와 질의 쪽에서 풀었는데, Zep은 LLM에 넘기는 출력 형식에서도 푼다.
 

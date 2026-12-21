@@ -31,9 +31,9 @@ GenericAgent(GA)는 Advantage AI Agent Lab(A3 Lab, Shenzhen Aquaintelling Techno
 
 앞에서 본 [MemGPT](https://momozzing.github.io/paper%20review/MemGPT-Paper-review/)가 컨텍스트 창을 유한한 메모리로 봤다면, 이 논문은 그 창에 무엇을 남길지를 시스템 전체의 설계 기준으로 삼는다.
 
-## 1. 에이전트에 늘 보여 줄 정보 정하기
+## **1. Introduction**
 
-<span id="1-introduction"></span>Introduction은 장기 과제를 푸는 에이전트의 문제를 둘로 나눈다. 첫째는 컨텍스트 폭발이다. 도구 정의, 검색된 메모리, 중간 관찰, 환경 피드백이 턴마다 쌓이면서 프롬프트가 계속 커진다. 토큰 비용으로 끝나지 않고, 오래되거나 관련 없는 내용이 컨텍스트의 더 큰 비중을 차지하면서 결정에 필요한 정보에 주의가 가지 않게 된다. 둘째는 경험 축적이다. 사용자 선호, 도구의 실제 동작, 잘 먹히는 행동 패턴은 시행착오로 알게 되는데, 세션이 끝나면 사라져서 토큰은 쓰지만 능력은 제자리인 정체 루프에 빠진다.
+<span id="1-에이전트에-늘-보여-줄-정보-정하기"></span>Introduction은 장기 과제를 푸는 에이전트의 문제를 둘로 나눈다. 첫째는 컨텍스트 폭발이다. 도구 정의, 검색된 메모리, 중간 관찰, 환경 피드백이 턴마다 쌓이면서 프롬프트가 계속 커진다. 토큰 비용으로 끝나지 않고, 오래되거나 관련 없는 내용이 컨텍스트의 더 큰 비중을 차지하면서 결정에 필요한 정보에 주의가 가지 않게 된다. 둘째는 경험 축적이다. 사용자 선호, 도구의 실제 동작, 잘 먹히는 행동 패턴은 시행착오로 알게 되는데, 세션이 끝나면 사라져서 토큰은 쓰지만 능력은 제자리인 정체 루프에 빠진다.
 
 기존 프레임워크는 대부분 에피소드마다 상태를 지우고, 메모리를 붙여도 가공 안 된 로그를 저장하며, 틀린 메모리를 고치는 피드백이 없다는 게 저자들의 진단이다. GA는 이를 네 가지 메커니즘으로 푼다. 최소 원자 도구 집합, 검증된 지식만 남기는 계층 메모리, 궤적을 SOP(Standard Operating Procedure, 작업 절차서)·코드·스킬로 압축하는 자기진화, 예산을 넘으면 오래된 것부터 지우는 절단·압축이다.
 
@@ -41,9 +41,9 @@ GenericAgent(GA)는 Advantage AI Agent Lab(A3 Lab, Shenzhen Aquaintelling Techno
 
 *[원문 Figure 1 · PDF 4쪽](https://arxiv.org/pdf/2604.17091v1#page=4) — 완전성과 간결성의 상충. 왼쪽은 다 넣어서 장황하고, 오른쪽은 짧지만 빠진 게 많으며, 가운데가 GA가 노리는 자리다.*
 
-## 2. 아홉 도구와 메모리 색인
+## **2. GenericAgent**
 
-<span id="2-genericagent"></span><span id="21-design-principles"></span>이 절의 첫 문장이 논문의 슬로건이다. *"Context information density is all a self-evolving LLM agent needs."* 근거로 드는 선행 연구는 셋이다. 긴 입력에서 중간에 놓인 정보를 잘 못 찾는 위치 편향(lost in the middle), 관련 없는 내용이 주의를 분산시키는 현상, 그리고 모델의 실효 컨텍스트 길이가 명목 창보다 훨씬 짧다는 관측이다.
+<span id="2-아홉-도구와-메모리-색인"></span><span id="21-design-principles"></span>이 절의 첫 문장이 논문의 슬로건이다. *"Context information density is all a self-evolving LLM agent needs."* 근거로 드는 선행 연구는 셋이다. 긴 입력에서 중간에 놓인 정보를 잘 못 찾는 위치 편향(lost in the middle), 관련 없는 내용이 주의를 분산시키는 현상, 그리고 모델의 실효 컨텍스트 길이가 명목 창보다 훨씬 짧다는 관측이다.
 
 ![Figure 2 · GA의 전체 구조. 메모리를 늘 로드하는 층과 필요할 때 읽는 층으로 나누고, 도구 9개로 환경을 다루며, 경험을 SOP·코드·스킬로 압축한다](https://momozzing.github.io/assets/images/genericagent/fig2-overall-framework-ga.png)
 
@@ -85,9 +85,9 @@ L1 길이가 "지식 집합의 범주 구조의 Kolmogorov 복잡도에 근접�
 
 2단계는 오래된 메시지를 건드려 캐시를 깨는 작업인데, 다섯 턴에 한 번만 건드리니 적중이 유지된다는 논리다. 압축 시점마다 캐시가 한 번씩 무효화되는 비용은 따로 안 잰 것 같다.
 
-## 3. 실행 기록을 재사용할 절차로 만드는 법
+## **3. From Minimal Architecture to Emergent Capabilities**
 
-<span id="3-from-minimal-architecture-to-emergent-capabilities"></span><span id="31-minimal-architecture"></span>중심 코드가 약 3,300줄, 에이전트 루프가 92줄이라고 한다. OpenClaw는 약 530,000줄로 160배 이상이라고 비교한다. 인터페이스는 CLI 하나이고, 과제 제출, 진행 확인, 개입 전부 CLI로 한다.
+<span id="3-실행-기록을-재사용할-절차로-만드는-법"></span><span id="31-minimal-architecture"></span>중심 코드가 약 3,300줄, 에이전트 루프가 92줄이라고 한다. OpenClaw는 약 530,000줄로 160배 이상이라고 비교한다. 인터페이스는 CLI 하나이고, 과제 제출, 진행 확인, 개입 전부 CLI로 한다.
 
 <span id="32-compositional-capabilities"></span>CLI로 노출되면 두 능력이 따라온다고 한다. 서브에이전트는 터미널 명령으로 GA 인스턴스를 백그라운드에 띄우는 것이라, 각자 프로세스와 대화 이력을 가지니 컨텍스트 격리가 저절로 된다. Reflect 모드는 가벼운 스크립트가 조건을 주기적으로 확인하다가 규칙이 맞으면 반환 문자열을 GA CLI에 과제로 넘기는 것이다. 환경 변화를 보는 Watchdog과 시간 규칙으로 도는 Scheduled Task가 그 응용이다.
 
@@ -97,9 +97,9 @@ L1 길이가 "지식 집합의 범주 구조의 Kolmogorov 복잡도에 근접�
 
 이 절 끝에 Limitations가 따로 있다. 30라운드 실행 상한 때문에 복잡한 탐색은 여러 세션에 걸치고, 세션 사이 연속성은 보고서와 과제 목록 주석에만 의존한다. 탐색 과제에 점수를 매기는 기준의 가중치 조정은 예비 설계라 효과를 보일 만큼 장기 데이터가 없고, 자기개선 로그와 스킬 트리 정리는 사용자가 손으로 한다.
 
-## 4. 정확도와 토큰 비용의 비교
+## **4. Evaluation**
 
-<span id="4-evaluation"></span>평가 항목은 과제 완료와 토큰 효율, 도구 사용 효율, 메모리 효과, 자기진화, 웹 브라우징 다섯이다.
+<span id="4-정확도와-토큰-비용의-비교"></span>평가 항목은 과제 완료와 토큰 효율, 도구 사용 효율, 메모리 효과, 자기진화, 웹 브라우징 다섯이다.
 
 <span id="41-task-completion-and-token-efficiency"></span>베이스라인은 Claude Code, OpenClaw(오픈소스 다중 도구 프레임워크), Codex 다. 백본은 Claude Sonnet 4.6, Claude Opus 4.6, MiniMax M2.7, GPT-5.4를 섞어 쓴다. 벤치마크는 SOP-Bench(다단계 SOP 실행), Lifelong AgentBench(과제 간 의존이 있는 순차 과제), RealFin-Benchmark(금융 워크플로) 셋이다. 지표는 정확도, 입력·출력·총 토큰, 그리고 정확도를 백만 토큰으로 나눈 Efficiency 다.
 
@@ -163,29 +163,29 @@ WebCanvas에서 GA 0.834와 0.18M 토큰, OpenClaw 0.72와 0.71M. BrowseComp-ZH�
 
 과제 수가 12, 10, 22다. BrowseComp-ZH 10문제에서 0.6 대 0.2는 6문제 대 2문제라, 방향은 보이지만 "3배"로 읽기엔 표본이 작다.
 
-## 5. 운영자가 맡는 일
+## **5. Discussion**
 
-<span id="5-discussion"></span>통제된 ablation보다 개발 경험에서 뽑은 다섯 가지 주장이다. 첫째, 컨텍스트 정보 밀도는 LLM을 추론 엔진으로 쓰는 모든 에이전트의 구조적 제약이며, 도구나 메모리를 더 붙여도 우회할 수 없다. 둘째, 에이전트에 필요한 최소 능력 집합은 도구 인터페이스, 컨텍스트 관리, 메모리 형성 셋이며, 이 셋에 기여하지 않는 복잡성은 밀도를 낮춘다. 셋째, 장기 과제에서는 토큰을 적게 쓰는 쪽이 더 잘 푼다.
+<span id="5-운영자가-맡는-일"></span>통제된 ablation보다 개발 경험에서 뽑은 다섯 가지 주장이다. 첫째, 컨텍스트 정보 밀도는 LLM을 추론 엔진으로 쓰는 모든 에이전트의 구조적 제약이며, 도구나 메모리를 더 붙여도 우회할 수 없다. 둘째, 에이전트에 필요한 최소 능력 집합은 도구 인터페이스, 컨텍스트 관리, 메모리 형성 셋이며, 이 셋에 기여하지 않는 복잡성은 밀도를 낮춘다. 셋째, 장기 과제에서는 토큰을 적게 쓰는 쪽이 더 잘 푼다.
 
 토큰을 많이 쓰는 에이전트는 깊이 생각하고 있다기보다 컨텍스트 관리 실패를 추가 상호작용으로 메우고 있을 가능성이 높다고 본다. 넷째, 권한이 능력의 상한이다. 탐색 단계에서 행동 범위를 잠그면 안전하지만 쓸모없는 시스템이 된다. 다섯째, 최소 구조는 자율 진화의 전제조건이다. 수십만 줄 코드는 에이전트가 읽거나 고칠 수 없지만 몇천 줄이면 가능하고, 다음 단계로 구조 자체의 자기 갱신을 검증 안 된 추측으로 열어 둔다.
 
 셋째 주장은 인과로 읽기 어렵다. 같은 모델에서 컨텍스트가 짧은 쪽이 잘 됐다는 관찰을 설계 원칙으로 바꾼 것인데, 탐색이 꼭 필요한 과제에서 토큰을 아끼면 성능이 떨어지는 경우는 이 논문 범위에서 안 보인다.
 
-## 6. 다른 에이전트의 문맥 관리
+## **6. Related Work**
 
-<span id="6-related-work"></span>ReAct, Reflexion, AutoGPT, MetaGPT에서 CodeAct, SWE-agent, OpenHands, 그리고 Claude Code, Codex, Manus, OpenClaw로 이어지는 시스템 계열과, MemGPT, A-MEM, LongLLMLingua의 메모리·압축 계열, Agent-Pro, Voyager, EvolveR 등의 자기진화 계열을 정리한다.
+<span id="6-다른-에이전트의-문맥-관리"></span>ReAct, Reflexion, AutoGPT, MetaGPT에서 CodeAct, SWE-agent, OpenHands, 그리고 Claude Code, Codex, Manus, OpenClaw로 이어지는 시스템 계열과, MemGPT, A-MEM, LongLLMLingua의 메모리·압축 계열, Agent-Pro, Voyager, EvolveR 등의 자기진화 계열을 정리한다.
 
 GA의 차이는 세 계열을 정보 밀도라는 하나의 목표로 함께 설계했고, 메모리를 저장·검색보다 검증·선택 문제로 다루며, 반성의 끝을 자연어 지침 대신 코드로 둔다는 점이라고 한다.
 
-## 7. 작은 도구 집합의 적용 범위
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>GA는 컨텍스트 정보 밀도 최대화라는 원칙 하나로 도구, 메모리, 자기진화, 압축을 설계한 시스템이다. 다섯 평가 항목에서 기존 시스템과 같거나 나은 완료율을 더 적은 토큰과 상호작용으로 얻었고, 반복 실행에서 토큰을 최대 89.6% 줄였다. 장기 에이전트 능력은 도구·메모리·컨텍스트를 더하는 것보다 실행 중 정보를 어떻게 표현하고 유지하느냐에 달려 있다는 게 결론이다. 한계는 3.3절에 따로 있고 실험 전체에 대한 한계 절은 없다.
+<span id="7-작은-도구-집합의-적용-범위"></span>GA는 컨텍스트 정보 밀도 최대화라는 원칙 하나로 도구, 메모리, 자기진화, 압축을 설계한 시스템이다. 다섯 평가 항목에서 기존 시스템과 같거나 나은 완료율을 더 적은 토큰과 상호작용으로 얻었고, 반복 실행에서 토큰을 최대 89.6% 줄였다. 장기 에이전트 능력은 도구·메모리·컨텍스트를 더하는 것보다 실행 중 정보를 어떻게 표현하고 유지하느냐에 달려 있다는 게 결론이다. 한계는 3.3절에 따로 있고 실험 전체에 대한 한계 절은 없다.
 
 베이스라인이 저자들과 무관한 제품들이라 설정 차이(도구 구성, 시스템 프롬프트, 권한)가 결과에 얼마나 들어갔는지는 논문에서 확인하기 어렵다.
 
-## 8. 문맥 예산부터 정한다면
+## **8. 지금 관점: 컨텍스트 예산을 30k 로 잡으면 무엇이 달라지나**
 
-<span id="8-지금-관점-컨텍스트-예산을-30k-로-잡으면-무엇이-달라지나"></span>이 논문은 앞선 리뷰 몇 편을 한 시스템에 눌러 담은 모양이다.
+<span id="8-문맥-예산부터-정한다면"></span>이 논문은 앞선 리뷰 몇 편을 한 시스템에 눌러 담은 모양이다.
 
 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)의 반성문이 L3 SOP가 되고, [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)의 코드 스킬 라이브러리가 "SOP에서 코드로" 단계가 되고, [MemGPT](https://momozzing.github.io/paper%20review/MemGPT-Paper-review/)의 페이징이 L1 인덱스에서 L2·L3로 가는 온디맨드 읽기가 된다.
 

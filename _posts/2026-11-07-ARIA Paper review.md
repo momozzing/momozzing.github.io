@@ -28,9 +28,9 @@ header:
 
 ARIA는 ETH Zurich에서 만든 메타 컨트롤러다. 싼 모델(executor)이 에이전트 워크플로를 끝까지 책임지고, 비싼 모델(advisor)은 조언만 하는 구성에서 "언제 물어볼까"만 따로 배운다. 두 LLM은 손대지 않고, 24개 상태짜리 표(Q-table) 하나를 Monte Carlo로 채운다. 2026년 10월에 arXiv에 올라온 논문이고 저자는 6명, 32쪽이다. 코드는 공개되어 있다.
 
-## 1. 비용이 큰 모델에 언제 질문할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>에이전트 워크플로는 길다. 단계마다 추론·도구 호출·수정이 들어가니 비싼 모델로 끝까지 돌리면 돈이 많이 든다. 그런데 강한 추론이 필요한 순간은 실행 중에 드문드문 나타난다. 지금 있는 비용 절감 방법은 대부분 작업 단위다. 라우팅(RouteLLM 등)은 작업을 보고 어느 모델이 할지 정하고, 적응형 계산은 응답 전에 추론량을 정한다. 실행 도중의 특정 순간에 강한 모델을 끼워 넣는 방법은 아니다.
+<span id="1-비용이-큰-모델에-언제-질문할까"></span>에이전트 워크플로는 길다. 단계마다 추론·도구 호출·수정이 들어가니 비싼 모델로 끝까지 돌리면 돈이 많이 든다. 그런데 강한 추론이 필요한 순간은 실행 중에 드문드문 나타난다. 지금 있는 비용 절감 방법은 대부분 작업 단위다. 라우팅(RouteLLM 등)은 작업을 보고 어느 모델이 할지 정하고, 적응형 계산은 응답 전에 추론량을 정한다. 실행 도중의 특정 순간에 강한 모델을 끼워 넣는 방법은 아니다.
 
 ![Figure 1 · ARIA 구성. 워크플로의 접점(contact point)마다 메타 컨트롤러가 SILENT 또는 CONSULT를 고른다. CONSULT 면 advisor의 조언이 공유 컨텍스트로 들어간다](https://momozzing.github.io/assets/images/ask-your-advisor/fig1-aria-setup-at.png)
 
@@ -42,15 +42,15 @@ ARIA(Allocation of Reasoning In Agentic systems)는 이 질문을 순차 결정 
 
 Executor-only와 Advisor-only를 아래·위 기준점으로 두고, 그 사이에 고정 스케줄·프롬프트·학습·라우팅 방법들을 놓고 비교한다.
 
-## 2. 기존 모델 라우팅의 기준
+## **2. Related Work**
 
-<span id="2-related-work"></span>특화·적응형 계산(CodeAct, 추론 모델, test-time compute)은 실행 중 드러나는 증거를 쓰지 않는다. 라우팅·캐스케이딩(RouteLLM, AutoMix, STEER)은 어느 모델이 실행할지를 바꾸고, STEER는 로짓 기반 확신도라 모델 내부 접근이 필요하다. 외부 조언 쪽은 Anthropic의 Advisor Strategy, SWE-Protégé 등이 있는데 전자는 언제 물을지를 에이전트에 맡기고 후자는 작은 모델을 학습시킨다.
+<span id="2-기존-모델-라우팅의-기준"></span>특화·적응형 계산(CodeAct, 추론 모델, test-time compute)은 실행 중 드러나는 증거를 쓰지 않는다. 라우팅·캐스케이딩(RouteLLM, AutoMix, STEER)은 어느 모델이 실행할지를 바꾸고, STEER는 로짓 기반 확신도라 모델 내부 접근이 필요하다. 외부 조언 쪽은 Anthropic의 Advisor Strategy, SWE-Protégé 등이 있는데 전자는 언제 물을지를 에이전트에 맡기고 후자는 작은 모델을 학습시킨다.
 
 ARIA는 조언 자체를 새로 제안하는 게 아니라, 모델은 고정한 채 비용을 반영한 "언제" 정책만 배운다고 자리매김한다.
 
-## 3. 작업 진행 신호로 질문 시점 배우기
+## **3. Methodology**
 
-<span id="3-methodology"></span>executor, advisor, 환경, 워크플로는 전부 고정이다. 배우는 건 "지금 조언을 넣을까"를 정하는 이진 정책 하나다.
+<span id="3-작업-진행-신호로-질문-시점-배우기"></span>executor, advisor, 환경, 워크플로는 전부 고정이다. 배우는 건 "지금 조언을 넣을까"를 정하는 이진 정책 하나다.
 
 <span id="31-consultation-during-the-trajectory"></span>Magentic-One의 오케스트레이션 이벤트 세 개를 접점(contact point)으로 삼는다. PRE-STEP은 다음 executor 지시 직전, STALL은 진행이 막혀 replanning이 일어날 때, PRE-DELIVERY는 최종 제출 직전이다. 접점마다 ARIA는 SILENT 또는 CONSULT를 고른다. CONSULT 면 advisor가 작업 명세와 현재까지의 궤적을 받아 자연어 평가와 다음 단계 권고를 돌려준다. 오케스트레이터가 이걸 executor의 다음 지시에 섞어 넣는다.
 
@@ -78,9 +78,9 @@ $\bar{c}$ 는 상담 한 번의 평균 비용, $\Delta$ 는 매 접점마다 상
 
 학습은 every-visit tabular Monte Carlo control에 표본 평균 업데이트다. 접점 t의 방문에는 "성공 여부 − t 이후 상담 벌점 합"이 수익으로 붙는다. γ=1인데, 할인을 두면 종료 결과가 상담 비용보다 작아져 늦게 상담하는 쪽으로 치우치기 때문이다. ε-greedy로 탐색하고(0.40에서 0.10으로 110 에피소드에 걸쳐 선형 감소), 종료 결과까지 간 에피소드만 표를 갱신한다. 평가 때는 표를 얼려 greedy로 돌리고, 동점이나 안 가본 상태는 SILENT 다.
 
-## 4. 과제와 비용을 맞추는 조건
+## **4. Experiments**
 
-<span id="4-experiments"></span>executor는 gemini-3-flash-preview(낮은 추론 노력), advisor는 gemini-3.1-pro-preview(높은 추론 노력)다. 같은 계열을 쓴 이유는 배포 행동 차이를 줄이기 위해서다. 벤치마크는 셋이다. SWE-bench Verified는 학습 50, 테스트 50(Verified-Mini). Terminal-Bench 2.1은 학습 27, 테스트 50. τ2-bench telecom은 학습 20, 테스트 40. 학습·테스트는 과제 ID로 겹침 없음을 확인했다.
+<span id="4-과제와-비용을-맞추는-조건"></span>executor는 gemini-3-flash-preview(낮은 추론 노력), advisor는 gemini-3.1-pro-preview(높은 추론 노력)다. 같은 계열을 쓴 이유는 배포 행동 차이를 줄이기 위해서다. 벤치마크는 셋이다. SWE-bench Verified는 학습 50, 테스트 50(Verified-Mini). Terminal-Bench 2.1은 학습 27, 테스트 50. τ2-bench telecom은 학습 20, 테스트 40. 학습·테스트는 과제 ID로 겹침 없음을 확인했다.
 
 상담 조건은 에피소드당 최대 B=4 회다.
 
@@ -92,9 +92,9 @@ Random은 ARIA의 상담 횟수에 맞춘 확률로 동전을 던진다. 타이�
 
 실패 분석에는 MAST(Multi-Agent System Failure Taxonomy, 14개 실패 모드를 시스템 설계·에이전트 간 불일치·검증 실패 세 범주로 묶은 분류)를 LLM 판정으로 붙이고 사람이 일부 검증한다.
 
-## 5. 비용을 포함해 읽는 성공률
+## **5. Results**
 
-<span id="5-results"></span>세 벤치마크에서 열한 조건의 성공률·비용·ER을 세 seed 평균으로 잰 표다.
+<span id="5-비용을-포함해-읽는-성공률"></span>세 벤치마크에서 열한 조건의 성공률·비용·ER을 세 seed 평균으로 잰 표다.
 
 ![Table 2 · 세 벤치마크에서의 성공률, 실제 비용, excess recovery](https://momozzing.github.io/assets/images/ask-your-advisor/table2-success-cost-trade-offs-over.png)
 
@@ -154,21 +154,21 @@ Terminal-Bench에서 ARIA와 Heuristic은 성공률이 같지만 각자 상대�
 
 *"Placement and uptake are therefore distinct problems"* 가 이 논문에서 가장 쓸모 있는 문장이다. 조언을 넣을 자리를 잘 골랐더니, 조언을 받고도 안 고치는 executor가 병목으로 드러났다.
 
-## 6. 일반화가 어려운 지점
+## **6. Discussion and Limitations**
 
-<span id="6-discussion-and-limitations"></span>상담 타이밍이 접근 권한이나 횟수보다 중요하다는 게 결론이다. 이득은 비슷한 결정 지점이 과제 간에 반복될 때 크고, Terminal-Bench처럼 이질적인 과제에서는 작다. 그래서 상담 정책은 서로 다른 과제 유형을 가로질러서보다 관련된 워크플로 안에서 배우는 게 유용하다고 본다. 실험은 모델 쌍 하나, 프레임워크 하나(Magentic-One)다. 저자들은 이걸 한계로 적으면서 다른 모델 쌍·구성·프레임워크를 연구할 테스트베드로 내놓는다.
+<span id="6-일반화가-어려운-지점"></span>상담 타이밍이 접근 권한이나 횟수보다 중요하다는 게 결론이다. 이득은 비슷한 결정 지점이 과제 간에 반복될 때 크고, Terminal-Bench처럼 이질적인 과제에서는 작다. 그래서 상담 정책은 서로 다른 과제 유형을 가로질러서보다 관련된 워크플로 안에서 배우는 게 유용하다고 본다. 실험은 모델 쌍 하나, 프레임워크 하나(Magentic-One)다. 저자들은 이걸 한계로 적으면서 다른 모델 쌍·구성·프레임워크를 연구할 테스트베드로 내놓는다.
 
 본문에 안 적힌 한계도 부록에 있다. SWE-bench와 Terminal-Bench의 학습 과제는 두 모델 중 하나라도 푼 과제만 남긴 것이라 결과를 보고 고른 집합이다. Terminal-Bench 테스트 50개 중 15개(30%)는 어느 모델도 못 푼 과제인데 학습 집합엔 그런 과제가 없다. 저자들은 이 비대칭이 평가 비용을 낮추는 쪽으로 작용하지는 않는다고 쓴다. 테스트 집합은 50, 50, 40 과제이고 seed 간 성공률 표준편차는 3.5, 5.0, 2.9 포인트다.
 
 MAST 판정 모델이 advisor와 같은 계열이라 40개를 사람이 검증했고 주 라벨 일치는 87.5% 다. τ2-bench의 사용자 시뮬레이터 비용($48.26)은 보고된 비용에 안 들어 있다.
 
-## 7. 위임으로 달라진 것
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>ARIA는 세 벤치마크에서 executor-advisor 격차의 44~81%를 Advisor-only 비용의 절반 이하로 회수하고 ER이 가장 높았다. 파인튜닝도 모델 내부 접근도 필요 없고, 정책은 λ 하나로 trade-off를 조절하는 읽을 수 있는 표다. 실패 분석은 조언 수용을 다음 개선 지점으로 지목한다.
+<span id="7-위임으로-달라진-것"></span>ARIA는 세 벤치마크에서 executor-advisor 격차의 44~81%를 Advisor-only 비용의 절반 이하로 회수하고 ER이 가장 높았다. 파인튜닝도 모델 내부 접근도 필요 없고, 정책은 λ 하나로 trade-off를 조절하는 읽을 수 있는 표다. 실패 분석은 조언 수용을 다음 개선 지점으로 지목한다.
 
-## 8. 규칙부터 시작해도 될까
+## **8. 지금 관점: 휴리스틱으로 시작해 어디까지 갈까**
 
-<span id="8-지금-관점-휴리스틱으로-시작해-어디까지-갈까"></span>앞에서 본 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)에서는 스킬을 잘 만드는 능력과 스킬로 득을 보는 능력이 달랐다. 이 논문은 같은 구도를 조언에서 본다. 조언을 넣을 자리를 고르는 능력과 조언을 받아 고치는 능력이 다르고, 앞을 잘하면 뒤가 병목으로 올라온다.
+<span id="8-규칙부터-시작해도-될까"></span>앞에서 본 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)에서는 스킬을 잘 만드는 능력과 스킬로 득을 보는 능력이 달랐다. 이 논문은 같은 구도를 조언에서 본다. 조언을 넣을 자리를 고르는 능력과 조언을 받아 고치는 능력이 다르고, 앞을 잘하면 뒤가 병목으로 올라온다.
 
 [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)가 플레이북에 무엇을 남길지를 에이전트 판단 대신 무작위 실험으로 정했듯, 여기서도 "언제 물을까"를 LLM의 자기 평가에서 떼어내 결과 데이터로 정한다. LLM-Router 조건이 그 근거다. 전체 ledger를 다 보는 오케스트레이터도 에피소드당 0.5번 남짓만 묻고, 그마저 막판에 몰린다.
 

@@ -30,9 +30,9 @@ Multi-Layered Memory는 Fulloop에서 만든 에이전트 메모리 구조다. 2
 
 다만 이 논문은 앞의 논문들보다 근거가 약하다. 확인이 안 되는 부분은 결과 앞에 따로 적어둔다.
 
-## 1. 세 계층의 기억은 각각 어디에 쓰일까
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면, 연구 문제는 이렇다. 여러 세션에 걸친 대화가 있을 때, 컨텍스트가 계속 늘거나 추론 비용이 커지지 않으면서 세션을 넘어 안정적인 의미 표현을 유지하려면 어떻게 해야 하는가.
+<span id="1-세-계층의-기억은-각각-어디에-쓰일까"></span>introduction 부분을 보면, 연구 문제는 이렇다. 여러 세션에 걸친 대화가 있을 때, 컨텍스트가 계속 늘거나 추론 비용이 커지지 않으면서 세션을 넘어 안정적인 의미 표현을 유지하려면 어떻게 해야 하는가.
 
 기존 방법의 한계를 네 가지로 정리한다.
 
@@ -43,13 +43,13 @@ Multi-Layered Memory는 Fulloop에서 만든 에이전트 메모리 구조다. 2
 
 정리하면 효율은 올리는데 보존이 안정적이지 않거나, 재현율은 올리는데 드리프트를 못 막는다고 한다. 그래서 대화 이력을 세 계층으로 나누고, 계층별 검색 가중치와 드리프트를 막는 손실항을 붙인 구조를 제안한다.
 
-## 2. 기억을 나누던 기존 연구
+## **2. Literature Review**
 
-<span id="2-literature-review"></span>계층형 working memory, 3계층 메모리 OS, 사실 유지 메모리 에이전트, 파라미터 메모리 보존, KV 축출과 컨텍스트 압축 같은 선행 연구를 하나씩 소개하고 각 논문이 보고한 수치를 옮겨 적는다. 이 연구들이 다층 메모리와 컨텍스트 관리의 바탕이 됐다고 정리한다.
+<span id="2-기억을-나누던-기존-연구"></span>계층형 working memory, 3계층 메모리 OS, 사실 유지 메모리 에이전트, 파라미터 메모리 보존, KV 축출과 컨텍스트 압축 같은 선행 연구를 하나씩 소개하고 각 논문이 보고한 수치를 옮겨 적는다. 이 연구들이 다층 메모리와 컨텍스트 관리의 바탕이 됐다고 정리한다.
 
-## 3. 작업·일화·의미 기억의 연결
+## **3. Proposed Methodology**
 
-<span id="3-proposed-methodology"></span>논문은 이 구조를 MLMF라고 부른다. 대화 이력을 세 계층으로 나눈다.
+<span id="3-작업일화의미-기억의-연결"></span>논문은 이 구조를 MLMF라고 부른다. 대화 이력을 세 계층으로 나눈다.
 
 - Working memory : 제한된 창 안에서 최근 상호작용을 보존
 - Episodic memory : 압축한 세션 요약을 쌓음
@@ -73,13 +73,13 @@ Algorithm 1을 보면 θ는 상태를 합치는 f_θ와 답을 만드는 P_θ에
 
 겪은 경험에서 배우는 Experiential은 없다. CoALA의 procedural에 해당하는 계층도 없다.
 
-## 4. 보존율을 측정한 조건
+## **4. Experimental Setup**
 
-<span id="4-experimental-setup"></span>같은 디코딩 설정에서 계층형 working memory, 메모리 OS, 파라미터 메모리 보존 쪽 베이스라인과 비교하고, SR, F1, BLEU-1, 여러 기간 뒤 보존율, 컨텍스트 사용률을 잰다. 벤치마크는 LOCOMO, LOCCO, LoCoMo 세 개라고 적고, α, β, λ는 검증 분할에서 맞췄다고 한다.
+<span id="4-보존율을-측정한-조건"></span>같은 디코딩 설정에서 계층형 working memory, 메모리 OS, 파라미터 메모리 보존 쪽 베이스라인과 비교하고, SR, F1, BLEU-1, 여러 기간 뒤 보존율, 컨텍스트 사용률을 잰다. 벤치마크는 LOCOMO, LOCCO, LoCoMo 세 개라고 적고, α, β, λ는 검증 분할에서 맞췄다고 한다.
 
-## 5. 한 계층씩 제거한 결과
+## **5. Results and Analysis**
 
-<span id="5-results-and-analysis"></span>결과를 보기 전에, 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서 평가가 타당한지 따져보라고 했으니 그 기준을 여기에도 대본다. 확인이 안 되는 게 네 가지 있다.
+<span id="5-한-계층씩-제거한-결과"></span>결과를 보기 전에, 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서 평가가 타당한지 따져보라고 했으니 그 기준을 여기에도 대본다. 확인이 안 되는 게 네 가지 있다.
 
 같은 벤치마크를 두 번 센 것 같다. abstract에 *"Experiments on LOCOMO, LOCCO, and LoCoMo"* 라고 쓰고, 표에서도 `LOCOMO`와 `LoCoMo`를 다른 행으로 둔다. 실험 설정을 보면 `LOCOMO`에는 [15] Maharana et al.(평균 588.2턴, 27.2세션짜리 대화 메모리 벤치마크)을 붙이고, `LoCoMo`에는 [18] EvolveMem을 붙인다. EvolveMem은 데이터셋이 아니라 메모리 시스템 논문이다.
 
@@ -152,9 +152,9 @@ F1을 어떻게 계산했는지는 논문에 안 나온다. LoCoMo에서는 보�
 
 2번은 드리프트를 막는 장치가 정확도보다는 없는 걸 지어내는 쪽을 막는 데 효과가 있다는 결과다. 앞에서 본 [LongMemEval 리뷰](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)에서 ABS(답이 없는 질문에 모른다고 하는 능력)를 따로 잰 것과 이어진다.
 
-## 6. 다른 과제와의 비교 한계
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>conclusion 부분을 보면, 계층적 메모리 분해에 adaptive retrieval gating과 retention regularization을 붙인 프레임워크를 제안했다. working·episodic·semantic을 나눠서 세션 간 드리프트를 막으면서 컨텍스트가 늘어나는 것도 막는다. 그리고 ablation으로 semantic consolidation(의미 통합)과 보존 통제가 장기 성능에 기여한다는 걸 확인했다고 한다.
+<span id="6-다른-과제와의-비교-한계"></span>conclusion 부분을 보면, 계층적 메모리 분해에 adaptive retrieval gating과 retention regularization을 붙인 프레임워크를 제안했다. working·episodic·semantic을 나눠서 세션 간 드리프트를 막으면서 컨텍스트가 늘어나는 것도 막는다. 그리고 ablation으로 semantic consolidation(의미 통합)과 보존 통제가 장기 성능에 기여한다는 걸 확인했다고 한다.
 
 한계 절은 없다. 8쪽 안에 Limitations도 Future Work도 없다.
 
@@ -162,9 +162,9 @@ F1을 어떻게 계산했는지는 논문에 안 나온다. LoCoMo에서는 보�
 
 검증이 안 되는 부분이 많아서 계층 ablation 표 하나 말고는 가져오기 어렵다. 그래도 그 표는 다른 데서 못 본 수치다.
 
-## 7. 메모리 계층을 직접 나눈다면
+## **7. 지금 관점: 메모리 계층을 나눌 때 참고할 것**
 
-<span id="7-지금-관점-메모리-계층을-나눌-때-참고할-것"></span>ablation에서 보존율이 떨어진 폭으로 줄 세우면 semantic(−6.06%p), episodic(−4.77%p), adaptive gating(−3.92%p), 보존 손실(−3.63%p) 순이다. 보존 손실은 보존율로는 꼴찌지만 FMR로는 제일 크다.
+<span id="7-메모리-계층을-직접-나눈다면"></span>ablation에서 보존율이 떨어진 폭으로 줄 세우면 semantic(−6.06%p), episodic(−4.77%p), adaptive gating(−3.92%p), 보존 손실(−3.63%p) 순이다. 보존 손실은 보존율로는 꼴찌지만 FMR로는 제일 크다.
 
 semantic 계층이 1순위라는 건 앞에서 본 Zep, [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)와 맞는다. 둘 다 엔티티를 중심에 둔다. Zep은 semantic entity subgraph를, Mem0g는 엔티티 노드를 둔다.
 

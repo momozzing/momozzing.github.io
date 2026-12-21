@@ -31,9 +31,9 @@ Voyager는 NVIDIA, Caltech 등에서 만든 마인크래프트 에이전트다. 
 
 가로축은 프롬프팅 반복 횟수, 세로축은 찾은 고유 아이템 수다. 주황색이 Voyager다. Voyager는 160번 반복하는 동안 고유 아이템 63종을 찾고 다이아몬드 도구까지 간다.
 
-## 1. 마인크래프트에서 배운 기술을 다음 과제로 옮기기
+## **1. Introduction**
 
-<span id="1-introduction"></span>마인크래프트는 정해진 엔딩이 없다. 나무를 캐고, 도구를 만들고, 더 좋은 도구로 더 깊이 내려가는 테크 트리를 스스로 올라가야 한다. 논문은 이런 세계에서 사람 개입 없이 계속 배우는 에이전트의 조건을 세 가지로 든다.
+<span id="1-마인크래프트에서-배운-기술을-다음-과제로-옮기기"></span>마인크래프트는 정해진 엔딩이 없다. 나무를 캐고, 도구를 만들고, 더 좋은 도구로 더 깊이 내려가는 테크 트리를 스스로 올라가야 한다. 논문은 이런 세계에서 사람 개입 없이 계속 배우는 에이전트의 조건을 세 가지로 든다.
 
 ![Figure 1 · 탐험 성능 비교](https://momozzing.github.io/assets/images/voyager/fig1-exploration.png)
 
@@ -43,9 +43,9 @@ Voyager는 NVIDIA, Caltech 등에서 만든 마인크래프트 에이전트다. 
 2. 환경 피드백으로 스킬을 다듬고, 완성된 스킬을 저장해서 다시 쓸 것
 3. 새 과제를 찾아서 계속 탐험할 것
 
-## 2. 스스로 목표를 세우고 코드를 저장하는 과정
+## **2. Method**
 
-<span id="2-method"></span>위 세 가지를 세 구성 요소로 만든다. GPT-4를 블랙박스 API로만 부르고, 파인튜닝이나 gradient 업데이트는 없다.
+<span id="2-스스로-목표를-세우고-코드를-저장하는-과정"></span>위 세 가지를 세 구성 요소로 만든다. GPT-4를 블랙박스 API로만 부르고, 파인튜닝이나 gradient 업데이트는 없다.
 
 ![Figure 2 · Voyager 구성 요소](https://momozzing.github.io/assets/images/voyager/fig2-overview.png)
 
@@ -105,9 +105,9 @@ GPT-4가 인벤토리와 과제를 보고 근거(Reasoning)와 성공 여부를 
 
 생성 → 실행 → 피드백 반영을 반복하다가 자기 검증이 성공을 확인하면 스킬 라이브러리에 넣는다. 계속 실패하면 커리큘럼이 다른 과제를 낸다. 논문은 자기 검증이 Reflexion의 self-reflection보다 포괄적이라고 본다. 실수를 되돌아보는 것에 더해 성공 판정까지 하기 때문이다.
 
-## 3. 탐험 범위와 기술 재사용 실험
+## **3. Experiments**
 
-<span id="3-experiments"></span><span id="31-experimental-setup"></span>텍스트 생성에는 gpt-4-0314와 gpt-3.5-turbo-0301, 임베딩에는 text-embedding-ada-002를 쓴다. temperature는 전부 0인데, 과제 다양성을 위해 automatic curriculum만 0.1이다. 환경은 MineDojo 위에 만들고, 캐릭터 조작은 Mineflayer JavaScript API로 한다.
+<span id="3-탐험-범위와-기술-재사용-실험"></span><span id="31-experimental-setup"></span>텍스트 생성에는 gpt-4-0314와 gpt-3.5-turbo-0301, 임베딩에는 text-embedding-ada-002를 쓴다. temperature는 전부 0인데, 과제 다양성을 위해 automatic curriculum만 0.1이다. 환경은 MineDojo 위에 만들고, 캐릭터 조작은 Mineflayer JavaScript API로 한다.
 
 <span id="32-baselines"></span>베이스라인은 ReAct, Reflexion, AutoGPT(큰 목표를 하위 목표로 쪼개 스스로 실행하는 오픈소스 에이전트 도구)다. 전부 같은 GPT-4와 같은 Mineflayer API를 쓴다.
 
@@ -163,32 +163,32 @@ self-verification 결과는 Reflexion 리뷰에서 본 Table 3(테스트 생성 
 
 모듈 두 개를 사람으로 바꿔 끼울 수 있을 만큼 역할이 나뉘어 있다는 뜻 같다.
 
-## 4. 다른 환경으로 옮길 때의 제약
+## **4. Limitations and Future Work**
 
-<div class="paper-anchor"><span id="4-limitations-and-future-work"></span></div>
+<div class="paper-anchor"><span id="4-다른-환경으로-옮길-때의-제약"></span></div>
 
 1. 비용 : GPT-4 API가 GPT-3.5의 15배. 논문은 그래도 GPT-4 수준의 코드 품질이 필요하다고 봄(GPT-3.5로 바꾸면 고유 아이템 5.7배 감소)
 2. 환각 : 커리큘럼이 게임에 없는 아이템(구리 검)을 과제로 내거나, 코드가 연료로 못 쓰는 조약돌을 연료로 넣거나 없는 함수를 부름
 3. 자기 검증 실패 : 거미를 잡았다는 신호인 거미줄을 성공으로 알아보지 못하는 경우
 4. 시각 없음 : 3.5절에서 본 것처럼 봇 API의 텍스트 상태만 읽음
 
-## 5. 기존 에이전트와의 연결
+## **5. Related work**
 
-<span id="5-related-work"></span>마인크래프트 의사결정 에이전트(저수준 controller 학습, LLM을 high-level planner로 쓰는 연구), 에이전트 planning에 LLM을 쓰는 연구, 실행 결과를 활용하는 코드 생성 연구를 정리한다.
+<span id="5-기존-에이전트와의-연결"></span>마인크래프트 의사결정 에이전트(저수준 controller 학습, LLM을 high-level planner로 쓰는 연구), 에이전트 planning에 LLM을 쓰는 연구, 실행 결과를 활용하는 코드 생성 연구를 정리한다.
 
 기존 연구들에는 더 복잡한 행동을 쌓아가는 스킬 라이브러리가 없고, Voyager는 bottom-up 커리큘럼과 환경 피드백·실행 에러·자기 검증을 합친 iterative prompting이 다르다고 한다.
 
-## 6. 오래 학습하는 데 필요한 조건
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>스스로 과제를 정하고(automatic curriculum), 성공한 코드를 저장해서 다시 쓰고(skill library), 세 종류의 피드백으로 코드를 다듬는(iterative prompting) 에이전트다.
+<span id="6-오래-학습하는-데-필요한-조건"></span>스스로 과제를 정하고(automatic curriculum), 성공한 코드를 저장해서 다시 쓰고(skill library), 세 종류의 피드백으로 코드를 다듬는(iterative prompting) 에이전트다.
 
 파인튜닝 없이 마인크래프트 테크 트리를 다이아몬드까지 올라갔고, 쌓은 스킬은 새 월드에서도, 다른 에이전트에 옮겨도 동작했다. 대신 비용이 크고, 환각이 남아 있고, 다이아몬드는 3번 중 1번이다.
 
 모델 가중치는 그대로 두고 검증된 코드를 쌓아서 강해진다는 점이 앞의 에이전트들과 다르다.
 
-## 7. 에이전트의 스킬 저장소를 만든다면
+## **7. 지금 관점: 요즘 에이전트의 스킬 저장과 비교**
 
-<span id="7-지금-관점-요즘-에이전트의-스킬-저장과-비교"></span>앞에서 본 Reflexion은 실패의 교훈을 자연어 반성문으로, Generative Agents는 경험을 자연어 관찰과 반성으로 저장했다. Voyager는 실행 가능한 코드로 저장한다.
+<span id="7-에이전트의-스킬-저장소를-만든다면"></span>앞에서 본 Reflexion은 실패의 교훈을 자연어 반성문으로, Generative Agents는 경험을 자연어 관찰과 반성으로 저장했다. Voyager는 실행 가능한 코드로 저장한다.
 
 자연어 기억은 다음 판단 때 참고하는 자료다. 코드 스킬은 그대로 다시 실행되고, 다른 스킬의 부품이 된다. 대신 코드로 남길 수 있는 건 성공 여부를 판정할 수 있는 절차뿐이다.
 

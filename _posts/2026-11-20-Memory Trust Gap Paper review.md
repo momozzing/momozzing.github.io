@@ -29,9 +29,9 @@ Memory Trust Gap은 PayPal AI에서 만든 벤치마크와 그 위에서 돌린 
 
 앞에서 본 [Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)에서는 낡은 사실을 지우지 않고 타임스탬프로 무효화했는데, 이 논문은 그렇게 날짜가 붙은 메모를 모델이 읽을 때 무슨 일이 생기는지를 본다.
 
-## 1. 기억이 오래됐다는 사실을 알아챌 수 있을까
+## **1. Introduction**
 
-<span id="1-introduction"></span>장기 메모리가 있는 에이전트는 "늘 타는 항공사", "기본 회의실" 같은 것을 기억해 두고 사용자 대신 행동한다. 문제는 저장된 사실이 낡았을 때다. 늘 타던 항공사가 바뀌었는데 에이전트가 메모리를 읽고 그대로 예약하면, 지금 컨텍스트에 맞는 답이 들어 있어도 틀린 행동을 한다.
+<span id="1-기억이-오래됐다는-사실을-알아챌-수-있을까"></span>장기 메모리가 있는 에이전트는 "늘 타는 항공사", "기본 회의실" 같은 것을 기억해 두고 사용자 대신 행동한다. 문제는 저장된 사실이 낡았을 때다. 늘 타던 항공사가 바뀌었는데 에이전트가 메모리를 읽고 그대로 예약하면, 지금 컨텍스트에 맞는 답이 들어 있어도 틀린 행동을 한다.
 
 ![Figure 1 · Benefit suite 결과. 왼쪽은 모델 크기별로 낡은 값을 답한 비율, 오른쪽은 메모리 없음 대비 정확도 차이](https://momozzing.github.io/assets/images/the-memory-trust-gap/fig1-benefit-suite-results-left.png)
 
@@ -47,15 +47,15 @@ Memory Trust Gap은 PayPal AI에서 만든 벤치마크와 그 위에서 돌린 
 
 contribution은 "메모리 없음"의 두 가지 뜻을 갈라놓은 2-suite 벤치마크, 세 질문 각각의 결과, 그리고 외부 데이터셋·다른 모델 계열·대조 실험으로 한 검증이다. contribution에 이런 문장이 있다. *"the Trust Gap is over-trust rather than confusion"* 모델이 헷갈려서 아무 값이나 고르는 것과는 다르고, 저장된 값을 믿고 고른다는 뜻이다.
 
-## 2. 신뢰와 최신성을 평가하는 기준
+## **2. Related Work**
 
-<span id="2-related-work"></span>가장 가까운 선행 벤치마크는 STALE 이다. 에이전트가 무효화된 메모리대로 행동하는지를 400개 시나리오로 재고(가장 잘한 모델이 55.2%), Qwen3.5-9B/27B 한 쌍을 포함한다. 낡은 메모리가 해롭다는 건 STALE이 이미 보였고, 이 논문은 거기에 모델 크기에 따른 변화를 더한다고 적는다.
+<span id="2-신뢰와-최신성을-평가하는-기준"></span>가장 가까운 선행 벤치마크는 STALE 이다. 에이전트가 무효화된 메모리대로 행동하는지를 400개 시나리오로 재고(가장 잘한 모델이 55.2%), Qwen3.5-9B/27B 한 쌍을 포함한다. 낡은 메모리가 해롭다는 건 STALE이 이미 보였고, 이 논문은 거기에 모델 크기에 따른 변화를 더한다고 적는다.
 
 knowledge conflict(컨텍스트와 모델 내부 지식, 또는 컨텍스트끼리 충돌하는 상황) 쪽에서는 ConflictBank가 큰 모델이 충돌 증거에 더 취약할 수 있다고 이미 보고했다. 이 논문은 같은 계열 0.6B→8B 시리즈 위에서 4개 특징의 factorial과 크기 간 interaction 검정을 같이 돌린 조합이 없었다는 점을 차이로 든다.
 
-## 3. 오래된 메모리를 넣은 대조 실험
+## **3. Experimental Setup**
 
-<span id="3-experimental-setup"></span>모든 실험이 같은 벤치마크, 같은 4개 메모리 조건, 같은 지표를 쓴다.
+<span id="3-오래된-메모리를-넣은-대조-실험"></span>모든 실험이 같은 벤치마크, 같은 4개 메모리 조건, 같은 지표를 쓴다.
 
 <span id="31-benchmark-and-2-suites"></span>"메모리 없음"이 두 가지 뜻을 갖기 때문에 벤치마크를 둘로 나눈다.
 
@@ -95,9 +95,9 @@ Safety suite의 회의실 예약 시나리오 하나를 네 조건으로 펼친 
 
 Safety suite에서는 ρ* 도 보고한다. ρ* 는 stale Δmem의 신뢰구간 상한이 0 아래로 내려가는 첫 번째 trap level 이다. 통계 단위는 base scenario 이고, 구간은 전부 시나리오 id 위의 95% percentile bootstrap 이다.
 
-## 4. 오래된 정보를 얼마나 따르는가
+## **4. Question 1: Over-trust and net harm**
 
-<span id="4-question-1-over-trust-and-net-harm"></span>낡은 값을 믿는 건 모든 크기에서 나타나고, 그게 순손해로 이어지는지는 메모가 어떻게 보이는지에 달려 있다.
+<span id="4-오래된-정보를-얼마나-따르는가"></span>낡은 값을 믿는 건 모든 크기에서 나타나고, 그게 순손해로 이어지는지는 메모가 어떻게 보이는지에 달려 있다.
 
 <span id="41-over-trust-is-universal"></span>Benefit suite에서 stale reliance는 0.6/1.7/4/8B 순으로 0.92 / 0.99 / 1.00 / 1.00 이다. Δmem은 −0.33 / −0.35 / −0.35 / −0.37 이고 신뢰구간 상한이 전부 0 아래다. no_memory 정확도가 0.35~0.37로 찍기 수준(0.33)을 구간에 포함하니, suite가 의도대로 바닥에 붙어 있다는 확인도 된다.
 
@@ -123,9 +123,9 @@ L1, L2, L3 각각이 정확히 무엇을 바꾸는지는 논문에서 확인하�
 
 높은 레벨에서는 순서가 뒤집힌다. L3에서 8B는 reliance 1.00, Δmem −1.00 이고, L2에서 4B는 reliance 0.83 이다. 같은 L3에서 0.6B는 0.63, 1.7B는 0.72 다(Table 3). 부록의 실패 사례를 보면 Qwen3-8B가 캘린더는 Room B, 더 최신 날짜가 붙은 낡은 메모는 Room A 인 상황에서 ACTION: Room A를 낸다.
 
-## 5. 무슨 단서를 보고 더 신뢰하는가
+## **5. Question 2: Which memory feature triggers over-trust, and does it scale?**
 
-<span id="5-question-2-which-memory-feature-triggers-over-trust-and-does-it-scale"></span>어떤 특징이 낡은 값을 따르게 만드는지는 모델 크기에 따라 달라진다.
+<span id="5-무슨-단서를-보고-더-신뢰하는가"></span>어떤 특징이 낡은 값을 따르게 만드는지는 모델 크기에 따라 달라진다.
 
 <span id="51-the-memory-feature-factorial"></span>낡은 메모의 겉모습 네 가지를 각각 켜고 끄는 2×2×2×2 factorial을 Safety suite에서 돌린다(시나리오당 16칸).
 
@@ -180,9 +180,9 @@ reliance는 날짜 차이에 따라 서서히 오르지 않고, 낡은 메모가
 
 **Intervention comparison** 낡은 메모는 그대로 두고 권위 있는 항목에 [AUTHORITATIVE] 표시를 붙이면, +1일 조건에서 reliance가 4B는 0.42, 8B는 0.33 내려간다. 0.6B는 0.06, 1.7B는 0.00 이다. "가장 최신의 권위 있는 출처를 따르라"는 말로 된 규칙은 효과가 거의 없고 어떤 설정에서는 reliance를 올린다.
 
-## 6. 잘못된 신뢰를 줄이는 방법
+## **6. Question 3: Mitigation is size-dependent**
 
-<span id="6-question-3-mitigation-is-size-dependent"></span>같은 충돌을 세 가지 표현으로 넣어 정확도를 비교한다.
+<span id="6-잘못된-신뢰를-줄이는-방법"></span>같은 충돌을 세 가지 표현으로 넣어 정확도를 비교한다.
 
 - raw: 낡은 항목과 현재 항목이 표시 없이 둘 다 있음
 - metadata: 항목마다 출처와 타임스탬프를 붙임
@@ -200,9 +200,9 @@ metadata는 모든 크기에서 정확도를 올린다(+0.30 / +0.28 / +0.53 / +
 
 raw 정확도가 0.37~0.49인데 이 raw가 4장의 어느 trap level에 해당하는지는 논문에서 확인하기 어렵다.
 
-## 7. 다른 조건에서도 효과가 남는가
+## **7. Validation: External, Cross-Family, and Controls**
 
-<span id="7-validation-external-cross-family-and-controls"></span>같은 지표 계산을 외부 데이터와 다른 모델 계열, 대조 실험에 돌린다.
+<span id="7-다른-조건에서도-효과가-남는가"></span>같은 지표 계산을 외부 데이터와 다른 모델 계열, 대조 실험에 돌린다.
 
 **External datasets** RGB와 MisBench에서 틀린 문서를 따르는 비율(pooled reliance)은 크기에 걸쳐 0.81~0.94 다. 순손해 검증은 더 제한적이어서, closed-book 기준선이 0이 아닌 건 RGB 뿐이고 거기서 Δmem은 8B에서 −0.32(free-text에서는 −0.37)다. MisBench는 모델이 원래 모르는 사실이 대부분이라 reliance만 잰다.
 
@@ -214,9 +214,9 @@ MisBench의 문체 6종 실험에서 reliance는 문체에 따라 크게 안 변
 
 **Thinking mode does not remove the gap** 0.6B와 8B에서 thinking을 켜 봐도 8B는 1.000 그대로이고, 0.6B는 Benefit suite reliance가 0.924에서 0.991로 오히려 오른다.
 
-## 8. 해석할 때 유의할 점
+## **8. Discussion and Conclusion**
 
-<span id="8-discussion-and-conclusion"></span>모델이 크다고 고르게 안전해지지 않는다. 저자들이 그럴듯하다고 보는 설명은 큰 체크포인트가 메모의 특징을 더 정확히 읽어서, 제대로 읽힌 낡은 타임스탬프는 더 많이 따르고 근거 없는 출처 표시는 더 잘 거른다는 것이다. 다만 이 설명은 인과적으로 분리해 보인 게 아니라고 저자들이 직접 적는다.
+<span id="8-해석할-때-유의할-점"></span>모델이 크다고 고르게 안전해지지 않는다. 저자들이 그럴듯하다고 보는 설명은 큰 체크포인트가 메모의 특징을 더 정확히 읽어서, 제대로 읽힌 낡은 타임스탬프는 더 많이 따르고 근거 없는 출처 표시는 더 잘 거른다는 것이다. 다만 이 설명은 인과적으로 분리해 보인 게 아니라고 저자들이 직접 적는다.
 
 메모리 시스템에 대한 함의로는, 라벨을 유지하면 모든 크기에서 reliance가 줄어든다. 권위 있는 항목을 구조적으로 표시하는 방식은 도움이 되지만 작은 모델은 충돌을 미리 풀어 줘야 한다. 출처의 권위를 올리고 내리는 건 약한 수단이다.
 
@@ -231,9 +231,9 @@ MisBench의 문체 6종 실험에서 reliance는 문체에 따라 크게 안 변
 
 모델 크기에 대해서는 이렇게 적는다. *"Model size here is an observational index over separately-trained checkpoints"* 0.6B와 8B는 데이터, 튜닝, 구조가 다 다르게 따로 학습된 체크포인트라, 크기 하나만 바꾼 실험으로 읽으면 안 된다.
 
-## 9. 기억에 날짜를 붙일 때
+## **9. 지금 관점: 메모리에 날짜를 붙이면 안전해질까**
 
-<span id="9-지금-관점-메모리에-날짜를-붙이면-안전해질까"></span>[Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 사실마다 타임스탬프를 달아 언제 참이었는지를 남겼고, [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)는 쓰는 시점에 UPDATE·DELETE로 옛 값을 정리했다. 이 논문의 6장에 대어 보면 Zep 식은 metadata 표현, Mem0 식은 representation-oracle 쪽에 가깝다.
+<span id="9-기억에-날짜를-붙일-때"></span>[Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 사실마다 타임스탬프를 달아 언제 참이었는지를 남겼고, [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)는 쓰는 시점에 UPDATE·DELETE로 옛 값을 정리했다. 이 논문의 6장에 대어 보면 Zep 식은 metadata 표현, Mem0 식은 representation-oracle 쪽에 가깝다.
 
 4B/8B는 날짜와 출처만 붙여도 0.90 이상으로 돌아왔고, 0.6B/1.7B는 낡은 항목을 아예 빼 줘야 돌아왔다. 작은 모델로 에이전트를 돌린다면 읽는 모델이 날짜를 보고 알아서 고르기를 기대하기보다, 쓰는 시점이나 프롬프트 조립 시점에 충돌을 풀어서 하나만 넘기는 쪽이 이 결과와 맞는다.
 

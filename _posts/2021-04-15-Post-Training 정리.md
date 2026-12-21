@@ -22,17 +22,21 @@ header:
 
 논문마다 post-training이라는 말을 쓰는 위치가 다르다. 학습이 끝난 모델에서 어떤 가중치를 다시 갱신하는지, 다음에 보여 주는 데이터에 정답이 붙어 있는지부터 구분해 봤다.
 
-## 마지막 층을 다시 맞추는 경우
+## **Post Training in Deep Learning with Last Kernel**
 
-<span id="post-training-in-deep-learning-with-last-kernel"></span>[Moreau와 Audiffren의 Last Kernel](https://arxiv.org/abs/1611.04499)은 앞쪽 층이 입력의 표현을 이미 만들었다고 본다. 그 표현을 고정한 채 마지막 층의 예측기를 다시 최적화한다. 여기서 추가 학습의 대상은 마지막 층이다.
+<span id="마지막-층을-다시-맞추는-경우"></span>[Moreau와 Audiffren의 Last Kernel](https://arxiv.org/abs/1611.04499)은 앞쪽 층이 입력의 표현을 이미 만들었다고 본다. 그 표현을 고정한 채 마지막 층의 예측기를 다시 최적화한다. 여기서 추가 학습의 대상은 마지막 층이다.
 
-## 번역기를 특정 말투에 익숙하게 만드는 경우
+## **Stanford neural machine translation systems for spoken language domains**
 
-<span id="stanford-neural-machine-translation-systems-for-spoken-language-domains"></span><span id="domain-specialization-a-post-training-domain-adaptation-for-neural-machine-translation"></span>뉴스 문장으로 배운 번역기를 강연 자막에 쓰면 긴 문장을 끊는 위치와 구어체 표현이 달라진다. [Luong과 Manning의 IWSLT 시스템](https://aclanthology.org/2015.iwslt-evaluation.11/)과 [Servan 등의 도메인 특화 연구](https://arxiv.org/abs/1612.06141)는 넓은 범위의 말뭉치로 학습한 번역기에 목표 분야의 데이터를 추가로 학습시키는 흐름에서 함께 읽을 만하다. 이때 확인할 항목은 추가 데이터의 분야와 번역 방향이다.
+<span id="번역기를-특정-말투에-익숙하게-만드는-경우"></span>뉴스 문장으로 배운 번역기를 강연 자막에 쓰면 긴 문장을 끊는 위치와 구어체 표현이 달라진다. [Luong과 Manning의 IWSLT 시스템](https://aclanthology.org/2015.iwslt-evaluation.11/)은 강연을 번역할 때 학습 데이터의 말투와 실제로 번역할 문장의 말투가 얼마나 가까운지 살펴볼 수 있는 사례다.
 
-## 리뷰 문체와 질문에 답하는 법을 함께 익히기
+## **Domain specialization: a post-training domain adaptation for Neural Machine Translation**
 
-<span id="bert-post-training-for-review-reading-comprehension-and-aspect-based-sentiment-analysis"></span>[Xu 등의 BERT-PT](https://aclanthology.org/N19-1242/)는 ‘배터리가 오래간다’에서 평가 대상이 무엇인지 찾는 문제를 다룬다. 리뷰의 표현을 익히는 학습에는 도메인 리뷰를, 질문에 답하는 구간을 찾는 학습에는 SQuAD를 사용한다. 두 신호를 함께 주는 단계가 post-training이다.
+[Servan 등의 도메인 특화 연구](https://arxiv.org/abs/1612.06141)는 넓은 범위의 말뭉치로 학습한 번역기에 목표 분야의 데이터를 추가로 학습시킨다. 두 번역 연구를 함께 읽을 때는 추가 데이터의 분야와 번역 방향을 먼저 확인할 만하다.
+
+## **BERT Post-Training for Review Reading Comprehension and Aspect-based Sentiment Analysis**
+
+<span id="리뷰-문체와-질문에-답하는-법을-함께-익히기"></span>[Xu 등의 BERT-PT](https://aclanthology.org/N19-1242/)는 ‘배터리가 오래간다’에서 평가 대상이 무엇인지 찾는 문제를 다룬다. 리뷰의 표현을 익히는 학습에는 도메인 리뷰를, 질문에 답하는 구간을 찾는 학습에는 SQuAD를 사용한다. 두 신호를 함께 주는 단계가 post-training이다.
 
 ![Figure 1 · BERT-PT에서 리뷰 말뭉치와 독해 데이터가 들어가는 단계](https://momozzing.github.io/assets/images/paper-2021-04-15/f1-p4.png)
 
@@ -50,6 +54,6 @@ header:
 
 *[원문 Table 5 · PDF 9쪽](https://arxiv.org/pdf/1904.02232v2#page=9) — 리뷰에서 평가 대상을 추출한 결과.*
 
-## 상담 대화에서 가져갈 기준
+## **An Effective Domain Adaptive Post-Training Method for BERT in Response Selection**
 
-<span id="an-effective-domain-adaptive-post-training-method-for-bert-in-response-selection"></span>[Whang 등의 응답 선택 연구](https://arxiv.org/abs/1908.04812)는 Ubuntu와 Advising 각각의 말뭉치에 모델을 적응시킨 뒤 주어진 대화에 알맞은 다음 응답을 고르게 한다. 상담 시스템에서 같은 방법을 검토한다면 내부 용어를 익히는 데 쓸 로그와 정답 후보를 고르는 데 쓸 레이블을 먼저 나누겠다. 두 데이터를 구별해야 개선이 어디서 왔는지 설명할 수 있다.
+<span id="상담-대화에서-가져갈-기준"></span>[Whang 등의 응답 선택 연구](https://arxiv.org/abs/1908.04812)는 Ubuntu와 Advising 각각의 말뭉치에 모델을 적응시킨 뒤 주어진 대화에 알맞은 다음 응답을 고르게 한다. 상담 시스템에서 같은 방법을 검토한다면 내부 용어를 익히는 데 쓸 로그와 정답 후보를 고르는 데 쓸 레이블을 먼저 나누겠다. 두 데이터를 구별해야 개선이 어디서 왔는지 설명할 수 있다.

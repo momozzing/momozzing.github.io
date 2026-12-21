@@ -28,9 +28,9 @@ LongMemEval-V2는 UCLA에서 만든 에이전트 메모리 벤치마크다. 2026
 
 이름만 보면 V1 대신 쓰면 되는 후속판 같은데, 읽어보니 V1과는 다른 문제를 잰다. 둘 중 무엇을 쓸지는 무엇을 재려는지에 따라 다르다.
 
-## 1. 웹에서 배운 경험을 다음 업무에 쓸 수 있을까
+## **1. Introduction**
 
-<span id="1-introduction"></span>V1에서 무엇이 달라졌는지부터 보자. V1은 사용자-어시스턴트 대화에서 사용자에 대한 사실을 기억하는지 물었다. V2는 메모리 시스템이 에이전트를 맞춤 환경을 잘 다루는 숙련자로 만들어주는지를 묻는다.
+<span id="1-웹에서-배운-경험을-다음-업무에-쓸-수-있을까"></span>V1에서 무엇이 달라졌는지부터 보자. V1은 사용자-어시스턴트 대화에서 사용자에 대한 사실을 기억하는지 물었다. V2는 메모리 시스템이 에이전트를 맞춤 환경을 잘 다루는 숙련자로 만들어주는지를 묻는다.
 
 기존 에이전트 메모리 벤치마크는 대부분 사용자 이력, 짧은 궤적, 다운스트림 태스크 성공률을 봤고, 메모리 시스템이 환경마다 다른 경험을 제대로 익히는지를 직접 재는 방법은 없었다고 한다.
 
@@ -44,13 +44,13 @@ LongMemEval-V2는 UCLA에서 만든 에이전트 메모리 벤치마크다. 2026
 
 Table 1에 있는 벤치마크 열네 개(V2 포함) 중에 V2 기준 다섯 능력에 다 체크된 건 V2 하나다.
 
-## 2. 기존 벤치마크가 측정하던 기억
+## **2. Related Work**
 
-<span id="2-related-work"></span>긴 문맥·개인화 메모리 벤치마크(LoCoMo, LongMemEval 등), 에이전트 궤적을 쓰는 메모리 벤치마크(MemoryArena, AMA-Bench 등), LLM이 메모리 읽기·쓰기를 직접 하는 시스템(MemGPT, A-MEM, Mem0 등)을 정리한다. 가장 가까운 AMA-Bench는 궤적 하나를 이해하는지 보고, V2는 여러 궤적에 걸쳐 쌓인 환경 지식을 본다고 한다.
+<span id="2-기존-벤치마크가-측정하던-기억"></span>긴 문맥·개인화 메모리 벤치마크(LoCoMo, LongMemEval 등), 에이전트 궤적을 쓰는 메모리 벤치마크(MemoryArena, AMA-Bench 등), LLM이 메모리 읽기·쓰기를 직접 하는 시스템(MemGPT, A-MEM, Mem0 등)을 정리한다. 가장 가까운 AMA-Bench는 궤적 하나를 이해하는지 보고, V2는 여러 궤적에 걸쳐 쌓인 환경 지식을 본다고 한다.
 
-## 3. 환경 경험을 묻는 LongMemEval-V2
+## **3. LongMemEval-V2**
 
-<span id="3-longmemeval-v2"></span><span id="31-core-memory-ability-definition"></span>한 환경에서 반복해서 일하고 나면 숙련된 동료는 뭘 익히게 되는가? 라는 질문에서 시작한다. 다섯 가지로 나눈다.
+<span id="3-환경-경험을-묻는-longmemeval-v2"></span><span id="31-core-memory-ability-definition"></span>한 환경에서 반복해서 일하고 나면 숙련된 동료는 뭘 익히게 되는가? 라는 질문에서 시작한다. 다섯 가지로 나눈다.
 
 1. Static State Recall : 중요한 랜드마크, 페이지 레이아웃, 모듈 기능, 상태 사이의 작은 차이를 기억
 2. Dynamic State Tracking : 상태와 행동이 주어지면 환경이 어떻게 바뀌는지 앎 (환경의 월드 모델)
@@ -113,9 +113,9 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 
 왼쪽이 질문만 준 프런티어 LLM 정확도이고, 오른쪽이 oracle 궤적을 준 direct QA 결과다. oracle 궤적을 통째로 주는 것보다 정답 상태 주변만 자른 slice와 요약 노트로 줄이거나, 코딩 에이전트 하네스를 쓰면 더 오른다고 한다.
 
-## 4. AgentRunbook이 경험을 기록하는 방식
+## **4. AgentRunbook**
 
-<span id="4-agentrunbook"></span>논문이 같이 내놓은 메모리 방법 두 개다.
+<span id="4-agentrunbook이-경험을-기록하는-방식"></span>논문이 같이 내놓은 메모리 방법 두 개다.
 
 ![Figure 5 · AgentRunbook 메모리 모듈 구조](https://momozzing.github.io/assets/images/longmemeval-v2/fig5-agentrunbook-overview.png)
 
@@ -141,9 +141,9 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 
 원본을 두고 에이전트가 직접 찾게 하는 방식은 뒤에서 볼 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)에서도 나온다.
 
-## 5. 정확도와 대기 시간의 교환 관계
+## **5. Experiments**
 
-<span id="5-experiments"></span>리더는 항상 Qwen3.5-9B다. 메모리가 돌려준 맥락은 200K 토큰에서 자른다.
+<span id="5-정확도와-대기-시간의-교환-관계"></span>리더는 항상 Qwen3.5-9B다. 메모리가 돌려준 맥락은 200K 토큰에서 자른다.
 
 <span id="51-main-results"></span>아래는 논문 Table 2다. 각 방법의 Overall 열(Small, Medium)과 Small의 Latency 열을 보면 된다. "–"로 시작하는 행은 ablation이다. RAG 쪽 컨트롤러는 Qwen3.5-9B, 코딩 에이전트 쪽은 GPT-5.4-mini다.
 
@@ -174,9 +174,9 @@ ablation을 보면 풀마다 역할이 다르다.
 
 코딩 에이전트는 워크플로 안내, manifest, 궤적 검사 도구와 같이 줄 때 메모리 컨트롤러로 더 잘 동작한다고 한다.
 
-## 6. 평가에서 드러난 예외
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>conclusion 부분을 보면, 메모리 시스템은 에이전트가 특정 환경을 잘 다루는 숙련자가 되도록 도와야 한다고 한다. 다섯 능력을 다 다루고, 멀티모달 웹 에이전트 이력으로 1억 토큰이 넘는 맥락 깊이까지 벤치마크를 키웠다.
+<span id="6-평가에서-드러난-예외"></span>conclusion 부분을 보면, 메모리 시스템은 에이전트가 특정 환경을 잘 다루는 숙련자가 되도록 도와야 한다고 한다. 다섯 능력을 다 다루고, 멀티모달 웹 에이전트 이력으로 1억 토큰이 넘는 맥락 깊이까지 벤치마크를 키웠다.
 
 논문이 밝힌 한계는 세 가지다.
 
@@ -188,9 +188,9 @@ ablation을 보면 풀마다 역할이 다르다.
 
 V1이 사용자 대화를 물었다면 V2는 웹 에이전트 궤적을 묻고, 그만큼 규모도 커졌다. 아직 이 벤치마크에서 돌려본 메모리 시스템은 논문이 만든 AgentRunbook 말고는 거의 없다.
 
-## 7. 기존 버전과 새 버전을 고르는 기준
+## **7. 지금 관점: V1과 V2 중 어느 쪽으로 잴지**
 
-<span id="7-지금-관점-v1과-v2-중-어느-쪽으로-잴지"></span>둘은 갈아타는 관계가 아니다. 재는 대상이 다르다. V1은 사용자에 대한 사실을 기억하는지를 115k–1.5M 토큰 규모에서 잰다. 개인화 챗봇이나 선호 추적에 맞고, 앞 리뷰들에서 Zep, MemMachine이 평가한 곳이다. V2는 환경에 대한 경험을 익히는지를 25M–115M 토큰 규모에서 잰다. 웹·도구 에이전트나 반복 작업 자동화에 맞다.
+<span id="7-기존-버전과-새-버전을-고르는-기준"></span>둘은 갈아타는 관계가 아니다. 재는 대상이 다르다. V1은 사용자에 대한 사실을 기억하는지를 115k–1.5M 토큰 규모에서 잰다. 개인화 챗봇이나 선호 추적에 맞고, 앞 리뷰들에서 Zep, MemMachine이 평가한 곳이다. V2는 환경에 대한 경험을 익히는지를 25M–115M 토큰 규모에서 잰다. 웹·도구 에이전트나 반복 작업 자동화에 맞다.
 
 사용자 정보를 기억하고 갱신하는 챗봇이라면 V1이 여전히 맞는 기준 같다. V1의 KU(지식 갱신)와 ABS(모른다고 하기)가 바로 그 일이다. 대신 V2가 보는 쪽은 앞에서 본 논문들에서 거의 비어 있었다. 경험 기억을 제대로 잰 건 [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/) 하나였고, 그것도 합성 태스크(RegAgent) 하나에 기존 에이전트 3개(EHRAgent, AgentDriver, CIC-IoT)를 붙인 규모였다. 도구를 반복해서 부르는 에이전트라면 Gotchas와 Premise Awareness가 바로 해당될 것 같다. 예를 들면 어떤 도구가 특정 조건에서 실패하는 패턴을 에이전트가 익히는지 같은 것.
 

@@ -30,9 +30,9 @@ header:
 
 CoALA가 인지 아키텍처 이론에서 출발했다면, 이 서베이는 2021~2023년에 나온 에이전트 연구들을 읽고 공통점을 묶어 정리했다. 같은 대상을 반대 방향에서 정리한 두 논문이라 같이 읽어보면 좋다.
 
-## 1. 자율 에이전트를 네 부분으로 나눠 보기
+## **1. Introduction**
 
-<span id="1-introduction"></span>예전 자율 에이전트 연구(강화학습 계열)는 고립된 환경에서 제한된 지식으로 정책을 학습했다. LLM 기반 에이전트는 출발점이 다르다. 웹 지식을 학습한 모델이 중심 제어기가 되니까, 도메인 데이터로 학습하지 않아도 행동할 수 있고 자연어로 상호작용할 수 있다.
+<span id="1-자율-에이전트를-네-부분으로-나눠-보기"></span>예전 자율 에이전트 연구(강화학습 계열)는 고립된 환경에서 제한된 지식으로 정책을 학습했다. LLM 기반 에이전트는 출발점이 다르다. 웹 지식을 학습한 모델이 중심 제어기가 되니까, 도메인 데이터로 학습하지 않아도 행동할 수 있고 자연어로 상호작용할 수 있다.
 
 ![Figure 1 · 분야의 성장 추세](https://momozzing.github.io/assets/images/wang-survey/fig1-growth.png)
 
@@ -42,9 +42,9 @@ CoALA가 인지 아키텍처 이론에서 출발했다면, 이 서베이는 2021
 
 Toolformer(2023-2), Generative Agents(2023-4), Voyager(2023-5), ToT(2023-5, Tree of Thoughts)도 전부 이 타임라인 위에 있다. 이렇게 따로따로 나온 연구들을 하나의 틀로 정리하는 게 이 논문의 목표다.
 
-## 2. 프로필과 기억, 계획과 행동
+## **2. LLM-based Autonomous Agent Construction**
 
-<span id="2-llm-based-autonomous-agent-construction"></span><span id="21-agent-architecture-design"></span>에이전트를 4개 모듈로 나눈다.
+<span id="2-프로필과-기억-계획과-행동"></span><span id="21-agent-architecture-design"></span>에이전트를 4개 모듈로 나눈다.
 
 1. Profile : 누구인가
 2. Memory : 무엇을 기억하는가
@@ -131,9 +131,9 @@ mechanism engineering은 모듈과 동작 규칙을 설계해서 능력을 올�
 
 가중치를 안 바꾸고 에이전트를 강하게 만드는 방법들에 이름을 붙였다. 이 시리즈에서 본 논문들 상당수가 여기 들어간다.
 
-## 3. 에이전트를 어디에 썼나
+## **3. LLM-based Autonomous Agent Application**
 
-<span id="3-llm-based-autonomous-agent-application"></span>응용은 세 분야로 나눈다.
+<span id="3-에이전트를-어디에-썼나"></span>응용은 세 분야로 나눈다.
 
 - 사회과학 : 사회 시뮬레이션, 심리, 법
 - 자연과학 : 문서 관리, 실험 보조, 교육
@@ -145,22 +145,22 @@ mechanism engineering은 모듈과 동작 규칙을 설계해서 능력을 올�
 
 그림 오른쪽은 다음 장에서 다루는 평가 전략이다.
 
-## 4. 무엇을 기준으로 평가했나
+## **4. LLM-based Autonomous Agent Evaluation**
 
-<span id="4-llm-based-autonomous-agent-evaluation"></span>평가는 두 가지로 나눈다.
+<span id="4-무엇을-기준으로-평가했나"></span>평가는 두 가지로 나눈다.
 
 - 주관 평가 : 사람 채점, 튜링 테스트류
 - 객관 평가 : 메트릭, 프로토콜, 벤치마크
 
 스몰빌의 believability(사람다워 보이는 정도) 인터뷰가 주관 평가, Voyager의 테크 트리 진행이 객관 평가다.
 
-## 5. 다른 서베이와의 관계
+## **5. Related Surveys**
 
-<span id="5-related-surveys"></span>LLM 전반, 응용, alignment, reasoning, 도구를 쓰는 Augmented Language Models, 평가를 다룬 기존 서베이들을 소개한다. 다만 LLM 기반 에이전트만 따로 다룬 서베이는 이 논문 전에는 없었다고 한다.
+<span id="5-다른-서베이와의-관계"></span>LLM 전반, 응용, alignment, reasoning, 도구를 쓰는 Augmented Language Models, 평가를 다룬 기존 서베이들을 소개한다. 다만 LLM 기반 에이전트만 따로 다룬 서베이는 이 논문 전에는 없었다고 한다.
 
-## 6. 실제 서비스에서 남는 과제
+## **6. Challenges**
 
-<span id="6-challenges"></span>서베이가 꼽은 풀리지 않은 과제 6개다.
+<span id="6-실제-서비스에서-남는-과제"></span>서베이가 꼽은 풀리지 않은 과제 6개다.
 
 1. Role-playing : 웹에 잘 안 나오는 역할이나 새로 생긴 역할은 잘 연기하지 못한다.
 2. Generalized human alignment : 시뮬레이션에는 나쁜 가치관을 가진 사람도 필요한데, 지금 모델은 한 가지 가치관에 맞춰 정렬돼 있다.
@@ -171,15 +171,15 @@ mechanism engineering은 모듈과 동작 규칙을 설계해서 능력을 올�
 
 2번이랑 5번은 모델이 좋아질수록 시뮬레이션이 더 어려워지는 쪽의 문제다. 성능이 올라간다고 다 풀리진 않을 것 같다.
 
-## 7. 네 모듈로 읽는 연구 흐름
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>2021년부터 2023년까지의 LLM 에이전트 연구를 Profile, Memory, Planning, Action 4모듈로 정리하고, 응용과 평가까지 묶은 서베이다. 새 기법을 만든 논문은 아니고, 흩어져 있던 기법들을 한 틀로 모아 이름을 붙인 논문이다.
+<span id="7-네-모듈로-읽는-연구-흐름"></span>2021년부터 2023년까지의 LLM 에이전트 연구를 Profile, Memory, Planning, Action 4모듈로 정리하고, 응용과 평가까지 묶은 서베이다. 새 기법을 만든 논문은 아니고, 흩어져 있던 기법들을 한 틀로 모아 이름을 붙인 논문이다.
 
 능력 획득을 파라미터 학습, 프롬프트 엔지니어링, mechanism engineering으로 나눈 구분도 기억해둘 만하다.
 
-## 8. CoALA와 함께 읽는 법
+## **8. 지금 관점: CoALA와 비교**
 
-<span id="8-지금-관점-coala와-비교"></span>이 서베이(2023-8)와 CoALA(2023-9)는 한 달 차이로 나온 같은 분야의 정리다. 서베이는 나온 논문들을 읽고 공통점을 묶었고, CoALA는 인지 아키텍처라는 오래된 이론에서 틀을 가져와 적용했다.
+<span id="8-coala와-함께-읽는-법"></span>이 서베이(2023-8)와 CoALA(2023-9)는 한 달 차이로 나온 같은 분야의 정리다. 서베이는 나온 논문들을 읽고 공통점을 묶었고, CoALA는 인지 아키텍처라는 오래된 이론에서 틀을 가져와 적용했다.
 
 나누는 방식도 다르다. 서베이는 Profile, Memory, Planning, Action 4개, CoALA는 기억, 행동 공간, 의사결정 3개다. 흔히 보는 Planning, Memory, Tool Use 3분류는 둘 다와 또 다르다. Lilian Weng의 2023년 블로그 글 "LLM Powered Autonomous Agents"에서 나온 정리다.
 

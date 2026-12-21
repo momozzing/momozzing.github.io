@@ -29,9 +29,9 @@ Jev-Mem은 University of Texas at Dallas에서 만든 에이전트 메모리 구
 
 앞에서 본 [REFLEX](https://momozzing.github.io/paper%20review/REFLEX-Paper-review/)에서는 에이전트 스텝의 '고르는 일'을 작은 결정 모델에 맡겼는데, 이 논문은 같은 생각을 메모리 파이프라인 안쪽에 적용한다.
 
-## 1. 기억을 정리할 때도 문장을 생성해야 할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>에이전트가 오래 돌수록 사용자 선호, 작업 이력, 환경 지식이 쌓이고 컨텍스트 창에 다 넣을 수 없게 된다. 컨텍스트 길이를 늘려도 모델이 긴 입력의 모든 위치를 고르게 쓰지는 못하기 때문에 외부 메모리가 필요하다는 게 출발점이다.
+<span id="1-기억을-정리할-때도-문장을-생성해야-할까"></span>에이전트가 오래 돌수록 사용자 선호, 작업 이력, 환경 지식이 쌓이고 컨텍스트 창에 다 넣을 수 없게 된다. 컨텍스트 길이를 늘려도 모델이 긴 입력의 모든 위치를 고르게 쓰지는 못하기 때문에 외부 메모리가 필요하다는 게 출발점이다.
 
 ![Figure 1 · 에이전트 메모리의 일반적인 흐름. 상호작용, 메모리 갱신, 메모리, 검색과 추론](https://momozzing.github.io/assets/images/jev-mem/fig1-workflow-agentic-memory.png)
 
@@ -54,9 +54,9 @@ Jev가 어떤 모델인지(크기, 구조, 학습 방법)는 본문과 부록 �
 - 쓰기와 읽기에 같은 컨트롤러를 쓰는 통합 제어 계층
 - 비교한 베이스라인 중 가장 높은 정확도와 가장 좋은 효율
 
-## 2. 검색과 갱신에 들어가는 판단
+## **2. Background and Motivation**
 
-<span id="2-background-and-motivation"></span><span id="21-agentic-memory"></span>에이전트 메모리를 식 세 개로 적는다. 시점 $t$ 의 메모리를 $M_t$ 라 하면, 질의 $q_t$ 로 증거를 꺼내고($E_t = R(q_t, M_t)$), LLM이 답을 만들고($o_t = L(q_t, E_t)$), 그 결과로 메모리를 갱신한다($M_{t+1} = U(M_t, q_t, o_t)$).
+<span id="2-검색과-갱신에-들어가는-판단"></span><span id="21-agentic-memory"></span>에이전트 메모리를 식 세 개로 적는다. 시점 $t$ 의 메모리를 $M_t$ 라 하면, 질의 $q_t$ 로 증거를 꺼내고($E_t = R(q_t, M_t)$), LLM이 답을 만들고($o_t = L(q_t, E_t)$), 그 결과로 메모리를 갱신한다($M_{t+1} = U(M_t, q_t, o_t)$).
 
 저자들의 질문은 $U$ 와 $R$ 안에 들어 있는 판단을 어떤 계산 장치가 실행해야 하느냐다. 쓰기에서는 새 정보를 어떻게 규정하고 기존 지식과 어떻게 이을지를 정해야 한다. 읽기에서는 어디를 찾을지, 어떤 후보가 쓸모 있는지, 더 찾을지, 증거가 충분한지를 정해야 한다.
 
@@ -68,9 +68,9 @@ Self-RAG, Adaptive-RAG 같은 적응형 RAG 연구는 검색을 제어되는 결
 
 FrugalGPT, RouteLLM 같은 캐스케이드·라우팅 연구는 요청 단위로 싼 모델과 비싼 모델을 나눠 쓴다. Jev-Mem은 그보다 잘게, 요청 하나 안에 들어 있는 제어 결정과 생성 추론을 나눈다.
 
-## 3. 작은 제어기와 언어 모델의 역할
+## **3. Jev-Mem Algorithm Design**
 
-<span id="3-jev-mem-algorithm-design"></span>구성 요소는 셋이다. System One 컨트롤러, 공유 메모리 평면, System Two 추론 모델.
+<span id="3-작은-제어기와-언어-모델의-역할"></span>구성 요소는 셋이다. System One 컨트롤러, 공유 메모리 평면, System Two 추론 모델.
 
 ![Figure 2 · Jev-Mem 전체 구조. 쓰기 경로, 네 가지 관계 뷰를 가진 메모리 평면, 반복 검색 경로](https://momozzing.github.io/assets/images/jev-mem/fig2-overview-jev-mem-lightweight.png)
 
@@ -141,9 +141,9 @@ $\lambda_1$ 부터 $\lambda_5$ 의 값은 본문에도 부록에도 없다. 논�
 
 제어 비용에는 상한이 있다. 쓰기 한 번은 타입 분류 배치 요청 하나와, 후보가 있을 때 관계 판단 배치 요청 하나다. 질의 한 번은 라우팅 요청 하나와, 라운드마다 증거 평가 최대 하나, 후보 점수 배치 최대 하나다. 부록의 한도는 깊이 8, 방문 노드 60, 검사 간선 2400, Jev 호출 16번, 검색 시간 15초다. 이 한도에 걸리면 증거가 불완전해도 검색이 끝난다.
 
-## 4. LoCoMo에서의 효과와 불확실성
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>데이터는 LoCoMo(여러 세션에 걸친 아주 긴 대화를 주고 시간·인과·세션 간 추론이 필요한 질문을 묻는 장기 대화 메모리 벤치마크)다. 본문에서는 두 벤치마크를 언급하지만 결과와 실험 조건을 확인할 수 있는 것은 LoCoMo다. 아래 해석은 이 평가에 한정한다.
+<span id="4-locomo에서의-효과와-불확실성"></span><span id="41-experimental-setup"></span>데이터는 LoCoMo(여러 세션에 걸친 아주 긴 대화를 주고 시간·인과·세션 간 추론이 필요한 질문을 묻는 장기 대화 메모리 벤치마크)다. 본문에서는 두 벤치마크를 언급하지만 결과와 실험 조건을 확인할 수 있는 것은 LoCoMo다. 아래 해석은 이 평가에 한정한다.
 
 베이스라인은 다섯이다.
 
@@ -181,9 +181,9 @@ Adversarial 격차가 다른 유형의 두 배 이상이라 Overall 차이의 �
 
 지연 0.93초에는 gpt-4o-mini 답변 생성 시간도 들어 있다. 그중 Jev 호출이 얼마이고 라운드를 평균 몇 번 도는지는 나오지 않는다. 부록의 코드명(TypeSafeClient)을 보면 Jev도 외부 제공자를 호출하는 형태로 보이는데, 호출 수와 요금은 논문에서 확인하기 어렵다.
 
-## 5. 검증에 더 필요한 정보
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>Jev-Mem은 빈도가 높은 메모리 제어 결정을 가벼운 구조화 예측으로 처리하고 System Two는 추론과 답변 합성에만 쓴다. LoCoMo에서 LLM-as-a-Judge 0.777, 메모리 구축 158초, 질의 지연 0.93초를 보고한다. 저자들은 메모리 제어와 생성 추론의 분리가 유망한 방향이라고 맺는다.
+<span id="5-검증에-더-필요한-정보"></span>Jev-Mem은 빈도가 높은 메모리 제어 결정을 가벼운 구조화 예측으로 처리하고 System Two는 추론과 답변 합성에만 쓴다. LoCoMo에서 LLM-as-a-Judge 0.777, 메모리 구축 158초, 질의 지연 0.93초를 보고한다. 저자들은 메모리 제어와 생성 추론의 분리가 유망한 방향이라고 맺는다.
 
 논문에 Limitations 절은 없다. 읽으면서 걸린 한계를 적어 둔다.
 
@@ -194,9 +194,9 @@ Adversarial 격차가 다른 유형의 두 배 이상이라 Overall 차이의 �
 - 토큰 사용량과 비용, Jev 호출 횟수가 없다. 효율 지표는 시간 두 가지뿐이다
 - 분산이나 반복 실행 결과가 없다
 
-## 6. 메모리 제어를 분리하기 전에
+## **6. 지금 관점: 메모리 제어를 LLM 밖으로 빼는 게 맞는 방향인가**
 
-<span id="6-지금-관점-메모리-제어를-llm-밖으로-빼는-게-맞는-방향인가"></span>블로그에서 본 [Anatomy of Agentic Memory](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)는 메모리 시스템이 에이전트답게 굴수록 붙는 비용을 실측했고, 참고문헌을 보면 이 논문과 1저자가 같다. 그 비용을 줄이는 쪽으로 낸 답이 Jev-Mem 이라고 읽으면 흐름이 이어진다.
+<span id="6-메모리-제어를-분리하기-전에"></span>블로그에서 본 [Anatomy of Agentic Memory](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)는 메모리 시스템이 에이전트답게 굴수록 붙는 비용을 실측했고, 참고문헌을 보면 이 논문과 1저자가 같다. 그 비용을 줄이는 쪽으로 낸 답이 Jev-Mem 이라고 읽으면 흐름이 이어진다.
 
 [REFLEX](https://momozzing.github.io/paper%20review/REFLEX-Paper-review/)가 에이전트 스텝에서 선택지와 확신도만 내는 결정 모델을 둔 것과 구조가 같고, 적용 위치가 메모리의 쓰기·읽기 경로라는 점이 다르다. 원본 관측을 지우지 않고 다 남긴다는 선택은 [MemMachine](https://momozzing.github.io/paper%20review/MemMachine-Paper-review/)과 같은 쪽이다.
 

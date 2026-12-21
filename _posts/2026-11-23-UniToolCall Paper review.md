@@ -33,9 +33,9 @@ UniToolCall은 University of Science and Technology of China, Eastern Institute 
 
 Toolformer: LM이 문장 중간에 API 호출을 스스로 끼워 넣어 보고, 다음 토큰 예측이 쉬워지는 호출만 남겨 학습 데이터로 쓰는 자기지도 방식의 도구 사용 학습 방법
 
-## 1. 도구 호출을 같은 기준으로 비교하는 법
+## **1. Introduction**
 
-<span id="1-introduction"></span>도구 사용(tool use)은 자연어 지시를 실행 가능한 함수 호출로 바꾸는 능력이다. 지금은 이 능력을 데이터로 가르치는데, 그 데이터는 에이전트가 외부 환경과 주고받은 궤적(trajectory)이다.
+<span id="1-도구-호출을-같은-기준으로-비교하는-법"></span>도구 사용(tool use)은 자연어 지시를 실행 가능한 함수 호출로 바꾸는 능력이다. 지금은 이 능력을 데이터로 가르치는데, 그 데이터는 에이전트가 외부 환경과 주고받은 궤적(trajectory)이다.
 
 초기에는 ToolLLM\*, API-Bank처럼 실제 API를 실행해서 궤적을 모았다. 현실적인 신호를 주지만 외부 시스템에 의존해서 규모를 키우기 어렵고 불안정하다. 그래서 최근에는 도구 환경을 흉내 내고 궤적을 자동으로 합성하는 쪽(ToolForge\*, LoopTool\*, ASTRA\*)으로 넘어왔다. 평가 쪽에서도 ComplexFuncBench, HammerBench, ACEBench 같은 벤치마크가 따로따로 나왔다.
 
@@ -65,9 +65,9 @@ LoopTool: 학습한 모델이 틀리는 지점을 보고 데이터 생성을 다
 
 ASTRA: 에이전트 궤적과 강화학습용 환경(arena)을 함께 자동 합성하는 방법
 
-## 2. 기존 학습 자료가 나뉘어 있던 이유
+## **2. Related work**
 
-<span id="2-related-work"></span>합성 데이터 쪽에서는 ToolACE\*, ToolMind\*, APIGen-MT\*, BUTTON\* 이 멀티 에이전트 시뮬레이션으로 대화를 만들고, MAGNET\*, ToolDial\*, ToolFlow\* 는 그래프 경로로 multi-hop을 합성한다. 저자들은 이 파이프라인들이 serial과 parallel을 명시적으로 통제하지 않고, 멀티턴에서 상태를 이어 가는 일을 LLM의 안정성에 맡긴다고 본다.
+<span id="2-기존-학습-자료가-나뉘어-있던-이유"></span>합성 데이터 쪽에서는 ToolACE\*, ToolMind\*, APIGen-MT\*, BUTTON\* 이 멀티 에이전트 시뮬레이션으로 대화를 만들고, MAGNET\*, ToolDial\*, ToolFlow\* 는 그래프 경로로 multi-hop을 합성한다. 저자들은 이 파이프라인들이 serial과 parallel을 명시적으로 통제하지 않고, 멀티턴에서 상태를 이어 가는 일을 LLM의 안정성에 맡긴다고 본다.
 
 벤치마크 쪽에서는 TRAJECT-Bench가 parallel과 sequential 궤적을 나눠 평가하지만, 벤치마크마다 스키마와 채점 규칙이 달라 서로 비교하기 어렵다는 점을 든다.
 
@@ -85,9 +85,9 @@ ToolDial: API 사이의 입출력 관계를 그래프로 만들고, 그 그래�
 
 ToolFlow: 도구 그래프에서 관련 도구 묶음을 뽑고, 그 경로를 따라 multi-hop 도구 사용 대화를 합성하는 방법
 
-## 3. 데이터와 평가를 잇는 UniToolCall
+## **3. UniToolCall**
 
-<span id="3-unitoolcall"></span>프레임워크는 도구 모음, 데이터 생성 파이프라인, 구조 조립 단계로 이루어지고 여기에 통합 벤치마크가 붙는다. 모든 데이터는 QAOA 형식으로 적는다. Query(사용자 질의), Action(함수 호출), Observation(도구 반환값), Answer(최종 답) 네 칸이다.
+<span id="3-데이터와-평가를-잇는-unitoolcall"></span>프레임워크는 도구 모음, 데이터 생성 파이프라인, 구조 조립 단계로 이루어지고 여기에 통합 벤치마크가 붙는다. 모든 데이터는 QAOA 형식으로 적는다. Query(사용자 질의), Action(함수 호출), Observation(도구 반환값), Answer(최종 답) 네 칸이다.
 
 ![Figure 2 · UniToolCall 전체 구조. 도구 모음 구축, 합성 엔진, 구조 통합, 평가 프로토콜](https://momozzing.github.io/assets/images/unitoolcall/fig2-overall-architecture-unitoolcall.png)
 
@@ -153,9 +153,9 @@ Anchor Linkage는 세 단계로 구현된다.
 
 평가셋의 70%가 HammerBench single-turn 이다. 본문 표가 micro 평균이라 single-turn 수치는 사실상 HammerBench 점수에 가깝다. 저자들도 이를 알고 데이터셋별 macro 평균을 부록에 따로 둔다.
 
-## 4. 호출 구조별 정답률과 일반화
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>Qwen3-8B를 LoRA\*로 rank 8, alpha 16, 1 epoch, learning rate 1e-5, 최대 길이 8192 토큰으로 학습한다. 학습 데이터는 390,060건으로 공개 387,123건과 합성 2,937건(single-hop, multi-hop, multi-turn 각 979건)이다.
+<span id="4-호출-구조별-정답률과-일반화"></span><span id="41-experimental-setup"></span>Qwen3-8B를 LoRA\*로 rank 8, alpha 16, 1 epoch, learning rate 1e-5, 최대 길이 8192 토큰으로 학습한다. 학습 데이터는 390,060건으로 공개 387,123건과 합성 2,937건(single-hop, multi-hop, multi-turn 각 979건)이다.
 
 합성 데이터는 전체의 0.75% 다. 본 결과의 향상 폭을 합성 파이프라인의 효과로 읽으면 안 되고, 대부분은 표준화한 공개 데이터 38만 건으로 학습한 효과로 읽어야 한다.
 
@@ -236,9 +236,9 @@ Clarity, Naturalness, Success 같은 일반 항목은 -0.25에서 +0.21 사이�
 
 이 ablation은 데이터 품질 점수만 본다. Anchor를 켠 데이터로 학습한 모델이 multi-turn에서 더 잘하는지는 재지 않았다. 표본도 조건당 10개다.
 
-## 5. 통합 평가가 보여 준 범위
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>UniToolCall은 도구 모음 구축부터 데이터 합성, 평가까지를 QAOA 한 형식 아래에 놓았다. 공개 코퍼스에 구조를 통제한 합성 궤적을 더한 390K+ 건으로 학습하면 도구 선택과 인자 생성이 모두 오른다는 것이 실험의 결론이다. 앞으로는 실제 도구를 실행하는 동적 환경과 긴 상호작용으로 넓히겠다고 한다.
+<span id="5-통합-평가가-보여-준-범위"></span>UniToolCall은 도구 모음 구축부터 데이터 합성, 평가까지를 QAOA 한 형식 아래에 놓았다. 공개 코퍼스에 구조를 통제한 합성 궤적을 더한 390K+ 건으로 학습하면 도구 선택과 인자 생성이 모두 오른다는 것이 실험의 결론이다. 앞으로는 실제 도구를 실행하는 동적 환경과 긴 상호작용으로 넓히겠다고 한다.
 
 Limitations는 번호 없는 절로 따로 있다.
 
@@ -247,9 +247,9 @@ Limitations는 번호 없는 절로 따로 있다.
 - QAOA로 바꾸면서 원래 벤치마크의 고유한 특성이 빠질 수 있다
 - 빠진 인자를 후속 턴에서 물어 채우는 대화형 slot-filling은 평가 범위 밖이다
 
-## 6. 도입할 부분과 주의할 부분
+## **6. 지금 관점: 가져다 쓸 부분과 조심해서 읽을 숫자**
 
-<span id="6-지금-관점-가져다-쓸-부분과-조심해서-읽을-숫자"></span>블로그에서 도구 사용을 학습 데이터 쪽에서 다룬 글은 [Toolformer](https://momozzing.github.io/paper%20review/Toolformer-Paper-review/) 하나였다. Toolformer는 도구 호출이 다음 토큰 예측에 도움이 되는지로 데이터를 걸렀고, 도구는 계산기·검색 같은 몇 개였다. 이 논문은 도구가 2만 개를 넘고 필터는 스키마 검사와 LLM 자기 평가다.
+<span id="6-도입할-부분과-주의할-부분"></span>블로그에서 도구 사용을 학습 데이터 쪽에서 다룬 글은 [Toolformer](https://momozzing.github.io/paper%20review/Toolformer-Paper-review/) 하나였다. Toolformer는 도구 호출이 다음 토큰 예측에 도움이 되는지로 데이터를 걸렀고, 도구는 계산기·검색 같은 몇 개였다. 이 논문은 도구가 2만 개를 넘고 필터는 스키마 검사와 LLM 자기 평가다.
 
 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/)\* 식 루프에서 Action 한 줄을 얼마나 정확히 쓰는지만 떼어 내서 본다고 생각하면 위치가 잡힌다. Observation을 받고 다음 행동을 고치는 부분은 범위 밖이다.
 

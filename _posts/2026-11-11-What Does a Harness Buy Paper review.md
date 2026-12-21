@@ -29,9 +29,9 @@ What Does a Harness Buy는 Shandong University에서 쓴 측정 논문이다. �
 
 앞에서 본 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)에서는 하네스가 갱신해 주는 스킬·메모리가 어떤 모델에 득이 되는지를 봤는데, 이 논문은 그보다 한 단계 아래에서 하네스 자체가 점수를 움직이는지를 묻는다.
 
-## 1. 같은 모델을 다른 도구 환경에서 실행하면
+## **1. Introduction**
 
-<span id="1-introduction"></span>코딩 에이전트는 모델 더하기 하네스다. 하네스는 시스템 프롬프트, 호출 가능한 도구, 도구 출력을 되돌려 주는 방식, 대화가 길어졌을 때 자르는 방식까지를 말한다. 논문에 따르면 인기 하네스는 하루에 두 번 넘게 릴리스를 내고, 그 대부분은 프롬프트·도구·컨텍스트 관리의 변경이고 모델 변경은 드물다.
+<span id="1-같은-모델을-다른-도구-환경에서-실행하면"></span>코딩 에이전트는 모델 더하기 하네스다. 하네스는 시스템 프롬프트, 호출 가능한 도구, 도구 출력을 되돌려 주는 방식, 대화가 길어졌을 때 자르는 방식까지를 말한다. 논문에 따르면 인기 하네스는 하루에 두 번 넘게 릴리스를 내고, 그 대부분은 프롬프트·도구·컨텍스트 관리의 변경이고 모델 변경은 드물다.
 
 ![Figure 1 · 같은 모델, 다른 하네스. (a) hard45에서 과제당 입력 토큰 대 통과율, (b) 하네스 쌍별 통과율 차이와 95% 구간](https://momozzing.github.io/assets/images/what-does-a-harness-buy-tokens-mostly/fig1-same-model-different.png)
 
@@ -51,15 +51,15 @@ SWE-bench Verified(사람이 검수한 500개 GitHub 이슈 해결 과제) 중 �
 
 대신 하네스는 비용을 정한다. 같은 모델, 같은 과제, 같은 가격표에서 과제당 비용이 하네스에 따라 초판에서는 최대 3배 차이가 났다. 차이는 매 스텝마다 실어 보내는 시스템 프롬프트와 도구 스키마의 고정 분량에서 나오는데, Claude Code가 16k 토큰, OpenCode가 7k, mini-SWE-agent가 1천 미만이다.
 
-## 2. 실행 환경과 모델의 기여를 나누는 문제
+## **2. Related Work**
 
-<span id="2-related-work"></span>하네스를 통째로 바꾸는 비교 연구들은 큰 차이를 보고하지만 전부 셀당 한두 번 실행이다. 가장 가까운 선행 연구는 세 제품 하네스를 50개 과제에서 한 번씩 돌려 0~8점 차이와 40배의 토큰 차이를 보고했는데, 그 8점이 하네스 때문인지 실행 잡음인지는 그 설계로는 알 수 없다. 하네스 내부 구성요소 연구들은 컨텍스트 창이 좁을 때 컨텍스트 관리가 작은 모델 점수를 거의 두 배로 올린다거나, 도구 표면을 제한해도 통과율은 같고 비용만 바뀐다고 한다.
+<span id="2-실행-환경과-모델의-기여를-나누는-문제"></span>하네스를 통째로 바꾸는 비교 연구들은 큰 차이를 보고하지만 전부 셀당 한두 번 실행이다. 가장 가까운 선행 연구는 세 제품 하네스를 50개 과제에서 한 번씩 돌려 0~8점 차이와 40배의 토큰 차이를 보고했는데, 그 8점이 하네스 때문인지 실행 잡음인지는 그 설계로는 알 수 없다. 하네스 내부 구성요소 연구들은 컨텍스트 창이 좁을 때 컨텍스트 관리가 작은 모델 점수를 거의 두 배로 올린다거나, 도구 표면을 제한해도 통과율은 같고 비용만 바뀐다고 한다.
 
 에이전트 평가의 잡음에 대해서는 같은 설정 열 번 재런이 2.2~6.0점 퍼지고 temperature 0 에서도 표준편차가 1.5점을 넘는다는 보고가 있다. 이 논문은 재런 분산을 자로 삼아 모든 하네스 차이를 그 옆에, 그리고 그 차이를 해소하는 데 필요한 표본 크기와 함께 보고한다.
 
-## 3. 같은 설정의 재실행을 기준으로 삼기
+## **3. Setup**
 
-<span id="3-setup"></span>하네스는 Claude Code 2.1, mini-SWE-agent 2.4.6, OpenCode 1.18 이다. mini-SWE-agent는 bash 도구 하나만 주고 긴 관찰값만 잘라내며 컨텍스트 관리가 없어서 모델 창에 닿으면 멈춘다. Claude Code와 OpenCode는 타입이 있는 파일·검색·편집 도구와 긴 시스템 프롬프트를 주고, 대화가 커지면 자동으로 압축한다. 세 하네스 모두 샘플링 파라미터를 보내지 않으므로 디코딩은 제공자 기본값이다.
+<span id="3-같은-설정의-재실행을-기준으로-삼기"></span>하네스는 Claude Code 2.1, mini-SWE-agent 2.4.6, OpenCode 1.18 이다. mini-SWE-agent는 bash 도구 하나만 주고 긴 관찰값만 잘라내며 컨텍스트 관리가 없어서 모델 창에 닿으면 멈춘다. Claude Code와 OpenCode는 타입이 있는 파일·검색·편집 도구와 긴 시스템 프롬프트를 주고, 대화가 커지면 자동으로 압축한다. 세 하네스 모두 샘플링 파라미터를 보내지 않으므로 디코딩은 제공자 기본값이다.
 
 스텝(모델 호출 1회) 예산은 300으로 통일했고, 벽시계 제한은 안전망으로만 둔다. 다만 로컬 Qwen에서는 Claude Code가 36,000초까지 돌 수 있었던 반면 OpenCode는 자체 소프트 타임아웃 5,760초에서 멈춰서, 이 비대칭은 appendix에 통제 안 된 요인으로 적혀 있다.
 
@@ -73,9 +73,9 @@ SWE-bench Verified(사람이 검수한 500개 GitHub 이슈 해결 과제) 중 �
 
 비용은 각 시도의 토큰 수를 캐시 히트·미스·출력으로 나눠 벤더 정가로 계산하며, 벤더 API 모델 두 개만 실제 청구액이 있다.
 
-## 4. 과제별 통과 여부와 실행 비용
+## **4. Results**
 
-<span id="4-results"></span><span id="41-the-harness-barely-moves-pass-rate"></span>pool447에서 Qwen 두 모델로 세 하네스를 짝지어 비교한 표다.
+<span id="4-과제별-통과-여부와-실행-비용"></span><span id="41-the-harness-barely-moves-pass-rate"></span>pool447에서 Qwen 두 모델로 세 하네스를 짝지어 비교한 표다.
 
 ![Table 1 · pool447 짝지은 비교. b는 A만 통과, c는 B만 통과한 과제 수, Δ 는 Newcombe 95% 구간이 붙은 짝 차이](https://momozzing.github.io/assets/images/what-does-a-harness-buy-tokens-mostly/table1-paired-comparison-pool447.png)
 
@@ -153,9 +153,9 @@ Claude Code는 transcript를 길게 만들지만 모델이 더 깊이 추론하�
 
 찾은 상호작용은 thinking 하나다. Qwen3.6-35B-A3B에서 thinking을 끄면 Claude Code와 OpenCode는 두 실행 평균 +2.2, +3.4점으로 오르내리는 과제 수가 비슷한데, mini-SWE-agent는 11점을 잃는다(p=.04). thinking 의존은 모델 단독이 아니라 모델과 하네스 쌍에 속한다는 것을 시사한다.
 
-## 5. 첫 판본에서 확인할 수 있는 범위
+## **5. Discussion and Conclusion**
 
-<div class="paper-anchor"><span id="5-discussion-and-conclusion"></span></div>
+<div class="paper-anchor"><span id="5-첫-판본에서-확인할-수-있는-범위"></span></div>
 
 *"What a harness buys, on this evidence, is fewer ways to lose a task, and a bill, not pass rate."* 측정된 하네스 효과는 모두 모델이 풀 수 있었을 과제를 잃는 방식이다. 복구 없는 출력 상한, 압축 없는 컨텍스트 창, 오프라인에서 안 도는 검색 도구가 그것이다. 하네스가 과제를 이기는 경우는 찾지 못했으므로 엔지니어링은 손실이 있는 자리에 둬야 한다.
 
@@ -165,9 +165,9 @@ thinking 상호작용은 저자들이 쫓고 싶은 한 가지 단서다. Qwen3.
 
 범위의 한계는 두 가지다. 결과는 벤치마크 하나에서 나왔고, Terminal-Bench 2.1의 단일 모델 점검(appendix L)은 전이 확인일 뿐이며 범용 에이전트는 다른 영역일 수 있다. 닫힌 기준 모델은 Claude Code 에서만 돌았으므로 세 하네스 사다리는 HY4-Preview에서 멈추고, 닫힌 프런티어 모델이 같은 격차를 보이는지는 알 수 없다. 하네스 비교에서 가장 싼 통제는 같은 셀의 두 번째 실행이며, 저자들은 모든 하네스 차이 옆에 그것을 보고하라고 권한다.
 
-## 6. 재실행을 비교군에 넣는 이유
+## **6. 지금 관점: 하네스 비교에 재런 한 번을 끼워 넣기**
 
-<span id="6-지금-관점-하네스-비교에-재런-한-번을-끼워-넣기"></span>[Dynamic Concurrency](https://momozzing.github.io/paper%20review/Dynamic-Concurrency-Paper-review/)는 Claude Code 같은 제품 하네스의 기능 하나를 켜고 끄며 토큰이 1.41~3.31배 늘지만 통과율은 거의 안 움직인다고 했고, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)는 컨텍스트 밀도를 올려 토큰을 덜 쓰면서 더 푼다고 했다.
+<span id="6-재실행을-비교군에-넣는-이유"></span>[Dynamic Concurrency](https://momozzing.github.io/paper%20review/Dynamic-Concurrency-Paper-review/)는 Claude Code 같은 제품 하네스의 기능 하나를 켜고 끄며 토큰이 1.41~3.31배 늘지만 통과율은 거의 안 움직인다고 했고, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)는 컨텍스트 밀도를 올려 토큰을 덜 쓰면서 더 푼다고 했다.
 
 이 논문은 그 둘 사이에 자를 하나 놓는다. 어떤 하네스 변경이 점수를 올렸다고 하려면 재런 분산보다 커야 하고, SWE-bench Verified에서 그 분산은 45개 과제 기준 13% 플립이다. [Anatomy of Agentic Memory](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)가 메모리 벤치마크 수치를 어떻게 읽을지 물었다면, 이 논문은 하네스 벤치마크 수치에 같은 질문을 던진다.
 

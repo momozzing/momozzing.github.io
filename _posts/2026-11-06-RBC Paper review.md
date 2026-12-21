@@ -29,9 +29,9 @@ RBC(Randomized Block Curation)는 Nanyang Technological University와 VinUnivers
 
 앞에서 본 [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)에서는 메모리에 전부 넣으면 고정 메모리보다 못하다는 걸 봤는데, 이 논문은 그 "무엇을 뺄지"를 측정으로 정하는 쪽이다.
 
-## 1. 직접 쓴 교훈을 정말 믿어도 될까
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM 에이전트가 재학습 없이 나아지는 방법 중 하나가 텍스트 메모리다. 과제를 끝낸 뒤 교훈을 적어 두고, 다음 과제의 프롬프트에 읽어 넣는다. 이 논문은 그 교훈 모음을 playbook이라 부른다. ACE(교훈을 한 줄씩 덧붙여 키우는 시스템), Dynamic Cheatsheet(플레이북 전체를 매번 다시 쓰는 시스템), ReasoningBank(과제와 비슷한 교훈을 검색해 쓰는 시스템)가 유지 방식은 다르지만 설계 하나는 같다. 교훈을 쓴 에이전트가 무엇을 남길지도 판단한다.
+<span id="1-직접-쓴-교훈을-정말-믿어도-될까"></span>LLM 에이전트가 재학습 없이 나아지는 방법 중 하나가 텍스트 메모리다. 과제를 끝낸 뒤 교훈을 적어 두고, 다음 과제의 프롬프트에 읽어 넣는다. 이 논문은 그 교훈 모음을 playbook이라 부른다. ACE(교훈을 한 줄씩 덧붙여 키우는 시스템), Dynamic Cheatsheet(플레이북 전체를 매번 다시 쓰는 시스템), ReasoningBank(과제와 비슷한 교훈을 검색해 쓰는 시스템)가 유지 방식은 다르지만 설계 하나는 같다. 교훈을 쓴 에이전트가 무엇을 남길지도 판단한다.
 
 ![Figure 1 · 에이전트가 교훈을 스스로 판단하는 기존 방식(a), 한 답을 설명하려고 부분집합을 재채점하는 context valuation(b), 연습 과제에서 블록을 무작위로 넣고 빼며 효과를 재는 RBC(c)](https://momozzing.github.io/assets/images/reliable-memory-from-unstable-growth/fig1-judging-versus-measuring.png)
 
@@ -45,17 +45,17 @@ RBC는 이 비교를 연습 과제 위의 무작위 실험으로 공급한다. �
 
 두 메모리 시스템, 세 모델, 세 벤치마크에서 평균 성공률 66.9를 보였고, 통째 플레이북은 55.5, 플레이북 없음은 54.1, 에이전트 자체 판단으로 고른 것은 53.8이었다.
 
-## 2. 기존의 기억 선별 방식
+## **2. Related Work**
 
-<span id="2-related-work"></span>Self-written memory 계열(ACE의 태그, Dynamic Cheatsheet의 사용 횟수, Reflexion, ExpeL의 투표 점수 등)은 모두 쓴 쪽이 판단한다는 점이 같다. 성공률로 재는 가장 가까운 일은 RSEA인데, 메모리 재작성 전체를 held-out 성공률이 안 떨어질 때만 받아들이는 방식이다. RBC는 블록 단위로 한 번에 재고, 성장 실행(growth run) 사이와 플레이북 없음까지 포함해 고른다.
+<span id="2-기존의-기억-선별-방식"></span>Self-written memory 계열(ACE의 태그, Dynamic Cheatsheet의 사용 횟수, Reflexion, ExpeL의 투표 점수 등)은 모두 쓴 쪽이 판단한다는 점이 같다. 성공률로 재는 가장 가까운 일은 RSEA인데, 메모리 재작성 전체를 held-out 성공률이 안 떨어질 때만 받아들이는 방식이다. RBC는 블록 단위로 한 번에 재고, 성장 실행(growth run) 사이와 플레이북 없음까지 포함해 고른다.
 
 Context valuation 계열(ContextCite, Data Shapley, SkillSV, DG-Mem)은 항목별 값을 내고 멈추는데, 교훈 하나는 몇백 에피소드의 잡음을 넘길 만큼 성공률을 못 움직인다고 한다. 블록의 효과는 Banzhaf value(다른 블록들의 무작위 조합 위에서 평균한 한계 기여)이며, 무작위 포함이 모든 블록의 값을 한 번에 추정한다.
 
 프롬프트 최적화(DSPy, GEPA)와 데모 선택도 개발 셋 점수로 고르는 점이 같지만, RBC는 교훈을 다시 쓰지 않고 고르기만 하므로 큐레이션 단계에서 LLM을 부르지 않는다.
 
-## 3. 두 시스템과 평가 방법
+## **3. Background and Setup**
 
-<span id="3-background-and-setup"></span><span id="31-memory-systems"></span>메모리 루프는 세 단계다. Grow: 학습 과제 배치마다 모델이 자기 궤적을 읽고 짧은 교훈을 써서 플레이북 $P$를 만든다. Judge: 모델이 어떤 교훈이 도움이 되는지 판단한다. Serve: 부분집합 $S \subseteq P$가 다음 과제의 프롬프트에 들어간다. 부분집합 $S$를 서빙했을 때의 가치는 평균 성공률 $V(S)$이고, 플레이북은 $V(S) > V(\emptyset)$일 때만 도움이 된다. 기준점 둘은 No playbook($S=\emptyset$)과 Whole($S=P$)이다.
+<span id="3-두-시스템과-평가-방법"></span><span id="31-memory-systems"></span>메모리 루프는 세 단계다. Grow: 학습 과제 배치마다 모델이 자기 궤적을 읽고 짧은 교훈을 써서 플레이북 $P$를 만든다. Judge: 모델이 어떤 교훈이 도움이 되는지 판단한다. Serve: 부분집합 $S \subseteq P$가 다음 과제의 프롬프트에 들어간다. 부분집합 $S$를 서빙했을 때의 가치는 평균 성공률 $V(S)$이고, 플레이북은 $V(S) > V(\emptyset)$일 때만 도움이 된다. 기준점 둘은 No playbook($S=\emptyset$)과 Whole($S=P$)이다.
 
 한 번의 growth run은 학습 과제로 플레이북 하나를 처음부터 키우는 것이고, 과제 순서와 샘플링이 바뀌면 같은 절차가 다른 플레이북을 쓴다.
 
@@ -67,9 +67,9 @@ Context valuation 계열(ContextCite, Data Shapley, SkillSV, DG-Mem)은 항목�
 
 ACE는 AppWorld에서 Reflector가 통과 여부만 보는 pass/fail과 단위 테스트별 결과를 보는 per-test를 따로 세고, 9B는 ALFWorld를 거의 못 풀어 빼서 ACE 11개, Dynamic Cheatsheet 8개 setting이다. setting마다 growth run이 셋이다.
 
-## 4. 좋은 평가를 받은 규칙이 실패를 부르는 경우
+## **4. Self-Written Memory Is Unreliable**
 
-<span id="4-self-written-memory-is-unreliable"></span>고치기 전에 고칠 필요가 있는지부터 본다. ACE 11개 setting에서 growth run 셋씩 돌리고, 루프의 각 단계를 성공률과 대조했다. 플레이북 없음보다 5점 넘게 낮으면 harmful로 부르는데, 같은 플레이북을 다시 평가해도 최대 5.0점만 움직였으므로 그 차이는 잡음이 아니라고 한다.
+<span id="4-좋은-평가를-받은-규칙이-실패를-부르는-경우"></span>고치기 전에 고칠 필요가 있는지부터 본다. ACE 11개 setting에서 growth run 셋씩 돌리고, 루프의 각 단계를 성공률과 대조했다. 플레이북 없음보다 5점 넘게 낮으면 harmful로 부르는데, 같은 플레이북을 다시 평가해도 최대 5.0점만 움직였으므로 그 차이는 잡음이 아니라고 한다.
 
 Finding 1: 통째로 서빙하면 해로울 수 있다. 27B ALFWorld에서는 첫 플레이북이 74.9를 97.5로 올렸고, 27B AppWorld pass/fail에서는 세 run 모두 해로웠으며 하나는 69.6점을 깎았다. 11개 setting의 첫 run 중 5개는 돕고, 2개는 비슷하고, 4개는 해롭다. Finding 2: 어느 growth run이냐가 해를 결정한다. 27B AppWorld per-test에서 세 run은 82.5, 58.9, 30.0이고 플레이북 없음은 78.4다.
 
@@ -83,9 +83,9 @@ pass/fail만 보는 Reflector가 "상상 속 검증기"에 맞춰 규칙을 쓰�
 
 세 발견이 요구 사항 셋이 된다. 도움이 되는 부분만, 또는 아예 서빙하지 않기(1), 여러 플레이북을 키워 새 연습 에피소드로 고르기(2), 각 부분의 효과를 성공률로 재기(3).
 
-## 5. 블록을 무작위로 뽑아 효과를 재기
+## **5. Method: Randomized Block Curation**
 
-<span id="5-method-randomized-block-curation"></span>RBC는 성장이 끝난 뒤 평가 과제와 분리된 연습 과제 $D_{pr}$ 위에서 돈다. 교훈 목록만 있으면 되므로 ACE의 교훈이든 Dynamic Cheatsheet의 항목이든 똑같이 쓸 수 있다.
+<span id="5-블록을-무작위로-뽑아-효과를-재기"></span>RBC는 성장이 끝난 뒤 평가 과제와 분리된 연습 과제 $D_{pr}$ 위에서 돈다. 교훈 목록만 있으면 되므로 ACE의 교훈이든 Dynamic Cheatsheet의 항목이든 똑같이 쓸 수 있다.
 
 ![Figure 4 · 성장은 그대로 두고, 블록 효과 측정·예산 내 큐레이션·새 연습 에피소드 검증 세 단계로 서빙할 플레이북을 정한다](https://momozzing.github.io/assets/images/reliable-memory-from-unstable-growth/fig4-overview-rbc-growth.png)
 
@@ -109,9 +109,9 @@ $\lambda$는 과제 하나씩 빼는 교차검증으로 고르고, 균형 설계
 
 이 범위는 저자들 샘플 크기에서 느슨해서 척도의 1/4 정도라고 하는데, 실제 평가에서는 ACE에서 플레이북 없음보다 0.8점 넘게 떨어진 적이 없다. RSEA의 수용 규칙을 Best-Full이라 부르고, 같은 플레이북들을 키워 통째 중 최선 또는 없음을 같은 $\pi$로 고른다. Best-Full은 RBC에서 큐레이션만 뺀 것이어서, 둘의 차이가 큐레이션의 몫이 된다.
 
-## 6. 플레이북 선별과 실행 선택의 효과
+## **6. Experiments**
 
-<span id="6-experiments"></span>RBC의 상수는 ACE 4개 setting에서 평가 과제를 쓰지 않고 정한 뒤 나머지 15개에서 그대로 썼다. $K=3$, 예산은 토큰의 40%(20%와 60%는 더 낮았다), 블록 8개다. 평가는 세 시드로 진행했다. RBC와 Best-Full은 플레이북을 키운 세 실행 중 하나를 고르므로 실행을 고른 효과도 결과에 포함된다.
+<span id="6-플레이북-선별과-실행-선택의-효과"></span>RBC의 상수는 ACE 4개 setting에서 평가 과제를 쓰지 않고 정한 뒤 나머지 15개에서 그대로 썼다. $K=3$, 예산은 토큰의 40%(20%와 60%는 더 낮았다), 블록 8개다. 평가는 세 시드로 진행했다. RBC와 Best-Full은 플레이북을 키운 세 실행 중 하나를 고르므로 실행을 고른 효과도 결과에 포함된다.
 
 베이스라인은 같은 플레이북·같은 과제·같은 시드에서 서빙 결정만 다르다. Own(ACE의 태그 또는 Dynamic Cheatsheet의 사용 횟수), Top-k(ReasoningBank처럼 과제와의 유사도), Random이 같은 40% 예산으로 자른다. Best-Full은 통째 중 최선 또는 없음을 고른다. RBC-cut은 growth run 하나를 큐레이션한 것이고, RBC는 거기에 run 사이 선택을 더한 것이다.
 
@@ -159,9 +159,9 @@ Best-Full이 66.8로 따라오려면 run이 둘 더 필요하고 토큰은 27% �
 
 AppWorld의 연습 과제는 다른 split에서 왔고, Dynamic Cheatsheet의 AppWorld 두 setting이 없음 아래에 머문 것이 대부분 이것으로 설명된다. 평가 split의 held-out 과제로 고르면 Dynamic Cheatsheet에서 2.2점, ACE에서 0.4점 더 오른다.
 
-## 7. 실험으로 얻은 결론
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>스스로 쓴 플레이북은 불안정하고, 에이전트의 판단은 어느 쪽인지 구별하지 못한다. RBC는 연습 과제에서 블록을 무작위로 서빙해 각 블록이 하는 일을 보고, 큐레이션 집합을 통째·없음과 대조한 뒤 서빙한다. 성공률은 통째 55.5에서 66.9로 올랐고, 큐레이션은 선택 위에 적은 토큰으로 몫을 더하며 긴 성장에서 가장 크다. 마지막 문장은 *"An agent's memory should be measured, not judged."*이다.
+<span id="7-실험으로-얻은-결론"></span>스스로 쓴 플레이북은 불안정하고, 에이전트의 판단은 어느 쪽인지 구별하지 못한다. RBC는 연습 과제에서 블록을 무작위로 서빙해 각 블록이 하는 일을 보고, 큐레이션 집합을 통째·없음과 대조한 뒤 서빙한다. 성공률은 통째 55.5에서 66.9로 올랐고, 큐레이션은 선택 위에 적은 토큰으로 몫을 더하며 긴 성장에서 가장 크다. 마지막 문장은 *"An agent's memory should be measured, not judged."*이다.
 
 **Limitations** 증거는 메모리 시스템 둘, 벤치마크 셋, 오픈 모델 셋과 저자들이 직접 키운 플레이북에 한정된다. 다른 시스템, 도메인, 더 큰 모델이나 프로프라이어터리 모델은 남아 있다. 블록의 가치를 다른 블록 위의 평균 이득으로 정하므로 효과가 더해질 때 정확하고, 교훈이 분리되지 않는 전체 재작성 메모리에서는 통째 선택으로 후퇴해 컨텍스트를 못 줄인다. 신뢰성의 대가로 에피소드를 더 쓴다. 플레이북 여러 개를 키우고, 연습 라운드를 돌리고, 결과를 관측할 수 있는 연습 과제가 필요하다.
 
@@ -169,9 +169,9 @@ Appendix E.4를 보면 $K=3$에서 RBC-cut 대비 에피소드 3.3~4.1배, Best-
 
 "서빙 중에 자라는 메모리"가 빠진 건 실무에서 가장 큰 공백이다. 대부분의 에이전트 메모리는 배포 뒤에도 계속 쌓이는데, 그때마다 연습 라운드를 다시 돌릴 수 있는가는 원문이 답하지 않는다.
 
-## 8. 메모리를 비교 실험한다면
+## **8. 지금 관점: 메모리에 A/B 테스트 붙이기**
 
-<span id="8-지금-관점-메모리에-ab-테스트-붙이기"></span>이 논문은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)에서 시작한 "말로 남기는 교훈" 계열에 측정을 붙인 것이다.
+<span id="8-메모리를-비교-실험한다면"></span>이 논문은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)에서 시작한 "말로 남기는 교훈" 계열에 측정을 붙인 것이다.
 
 [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)가 메모리 갱신을 옛것과 새것 중 나은 쪽을 남기는 배포 결정으로 봤다면, 여기서는 그 단위가 메모리 전체에서 블록으로 내려갔고 후보에 "없음"이 항상 들어간다.
 

@@ -28,9 +28,9 @@ A-MEM은 Rutgers University 등에서 만든 LLM 에이전트용 메모리 시�
 
 앞에서 본 [Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 에피소드-엔티티-커뮤니티 3계층을 사람이 설계했다. 구조를 사람이 정해두고 기억을 거기에 넣는다. A-MEM은 구조를 에이전트가 스스로 만들게 한다.
 
-## 1. 새 기억의 등장으로 지난 기록이 바뀐다면
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면 문제 제기가 Zep이랑 좀 다르다. 지금 메모리 시스템들은 저장과 검색은 되는데 메모리를 정교하게 조직하지는 못한다고 한다. 그래프 DB를 쓴 최근 시도들도 마찬가지고, 연산과 구조가 고정돼 있어서 태스크가 바뀌면 적응을 못 한다.
+<span id="1-새-기억의-등장으로-지난-기록이-바뀐다면"></span>introduction 부분을 보면 문제 제기가 Zep이랑 좀 다르다. 지금 메모리 시스템들은 저장과 검색은 되는데 메모리를 정교하게 조직하지는 못한다고 한다. 그래프 DB를 쓴 최근 시도들도 마찬가지고, 연산과 구조가 고정돼 있어서 태스크가 바뀌면 적응을 못 한다.
 
 Figure 1이 이 차이를 보여준다. 기존 메모리 시스템은 워크플로에 메모리 접근 패턴을 미리 정해둬야 한다. 그래서 새 환경에서 일반화가 안 되고 장기 상호작용에서 효과가 떨어진다.
 
@@ -40,13 +40,13 @@ Figure 1이 이 차이를 보여준다. 기존 메모리 시스템은 워크플�
 
 (a)는 에이전트가 메모리를 단순히 읽고 쓰기만 하고, (b)는 메모리 쪽에도 에이전트가 붙어 있다. A-MEM은 메모리 연산을 동적으로 해서 에이전트를 더 유연하게 만든다고 한다.
 
-## 2. 기억을 연결하던 기존 방법
+## **2. Related Work**
 
-<span id="2-related-work"></span>LLM 에이전트 메모리(MemGPT, MemoryBank, SCM 등)와 RAG를 정리한다. 기존 메모리는 정해진 구조와 고정된 워크플로에 묶여 있고, agentic RAG는 언제 뭘 검색할지는 스스로 정하지만 메모리 구조 자체를 바꾸지는 않는다고 한다.
+<span id="2-기억을-연결하던-기존-방법"></span>LLM 에이전트 메모리(MemGPT, MemoryBank, SCM 등)와 RAG를 정리한다. 기존 메모리는 정해진 구조와 고정된 워크플로에 묶여 있고, agentic RAG는 언제 뭘 검색할지는 스스로 정하지만 메모리 구조 자체를 바꾸지는 않는다고 한다.
 
-## 3. 노트를 만들고 연결을 갱신하는 과정
+## **3. Methodolodgy**
 
-<span id="3-methodology"></span>설계를 제텔카스텐에서 가져왔다. 원자적 노트 작성과 유연한 조직화, 이 두 원칙이다. 노트끼리 동적 색인과 링크로 이어서 지식 네트워크를 만든다.
+<span id="3-노트를-만들고-연결을-갱신하는-과정"></span><span id="3-methodology"></span>설계를 제텔카스텐에서 가져왔다. 원자적 노트 작성과 유연한 조직화, 이 두 원칙이다. 노트끼리 동적 색인과 링크로 이어서 지식 네트워크를 만든다.
 
 ![Figure 2 · A-MEM 아키텍처](https://momozzing.github.io/assets/images/a-mem/fig2-architecture.png)
 
@@ -96,9 +96,9 @@ m*_j ← LLM( m_n ∥ M_near \ m_j ∥ m_j ∥ P_s3 )
 
 <span id="34-retrieve-relative-memory"></span>질의도 노트와 같은 인코더로 임베딩하고, 코사인 유사도로 상위 k개 메모리를 꺼내 프롬프트에 넣는다.
 
-## 4. 답변 품질과 검색 비용
+## **4. Experiment**
 
-<span id="4-experiment"></span><span id="41-dataset-and-evaluation"></span>LoCoMo를 주로 쓰고 DialSim도 같이 본다. LoCoMo는 대화 하나가 평균 9K 토큰, 최대 35세션이고 질문은 single-hop, multi-hop, temporal, open-domain, adversarial 다섯 범주다. 지표는 F1과 BLEU-1이다.
+<span id="4-답변-품질과-검색-비용"></span><span id="41-dataset-and-evaluation"></span>LoCoMo를 주로 쓰고 DialSim도 같이 본다. LoCoMo는 대화 하나가 평균 9K 토큰, 최대 35세션이고 질문은 single-hop, multi-hop, temporal, open-domain, adversarial 다섯 범주다. 지표는 F1과 BLEU-1이다.
 
 <span id="42-implementation-details"></span>시스템 프롬프트는 공통이고 작은 Qwen과 Llama는 Ollama에서 실행했다. Table 1의 GPT 계열은 질문 유형별로 검색 개수를 40~50개로 조정했고, 일부 3B 모델도 범주별로 다르게 설정했다. 점수와 토큰 소비를 함께 읽을 때는 부록 A.5의 검색 설정을 기준으로 삼아야 한다.
 
@@ -166,23 +166,23 @@ GPT 모델에서는 다르다. GPT-4o의 Single Hop은 LOCOMO가 더 높고(61.5
 
 파란 점이 A-MEM, 빨간 점이 링크·진화를 뺀 Base다. 논문은 Dialogue 2에서 가운데 군집이 특히 잘 보인다고 한다.
 
-## 5. 연결이 남기는 효과
+## **5. Conclusions**
 
-<span id="5-conclusions"></span>conclusion 부분을 보면 제텔카스텐의 조직 원리에 에이전트가 직접 판단하는 유연성을 합친 메모리 시스템이라고 정리한다. 노트 구성, 링크 생성, 메모리 진화 세 모듈로 돌아간다. 논문은 파운데이션 모델 여섯 개에서 기존 SOTA를 넘었다고 하는데, 평균 순위 기준이고 GPT-4o의 Single Hop과 두 GPT 모델의 Adversarial은 LoCoMo가 더 높았다.
+<span id="5-연결이-남기는-효과"></span>conclusion 부분을 보면 제텔카스텐의 조직 원리에 에이전트가 직접 판단하는 유연성을 합친 메모리 시스템이라고 정리한다. 노트 구성, 링크 생성, 메모리 진화 세 모듈로 돌아간다. 논문은 파운데이션 모델 여섯 개에서 기존 SOTA를 넘었다고 하는데, 평균 순위 기준이고 GPT-4o의 Single Hop과 두 GPT 모델의 Adversarial은 LoCoMo가 더 높았다.
 
 새 기억이 들어올 때 링크만 거는 데서 그치지 않고, 옛 기억의 설명까지 다시 쓰는 게 이 논문에서 새로운 부분이다.
 
-## 6. 계속 고쳐 쓰는 기억의 한계
+## **6. Limitations**
 
-<span id="6-limitations"></span>한계도 직접 적어두었다. 메모리를 동적으로 조직하긴 하지만 그 품질이 기반 언어모델 능력에 달려 있고, 모델이 다르면 맥락 서술이나 연결이 다르게 만들어질 수 있다고 한다.
+<span id="6-계속-고쳐-쓰는-기억의-한계"></span>한계도 직접 적어두었다. 메모리를 동적으로 조직하긴 하지만 그 품질이 기반 언어모델 능력에 달려 있고, 모델이 다르면 맥락 서술이나 연결이 다르게 만들어질 수 있다고 한다.
 
 구조를 에이전트한테 맡기면 구조가 모델에 따라 달라진다. 나중에 볼 [Memory Portability](https://momozzing.github.io/paper%20review/Memory-Portability-Paper-review/) 논문에서 다루는 문제랑 이어진다.
 
 지금 구현은 텍스트만 다루고, 이미지나 오디오 같은 멀티모달로 넓히는 건 앞으로 할 일로 남겨둔다.
 
-## 7. 자동 갱신을 켜기 전에
+## **7. 지금 관점: 진화 기능을 켤지 정할 때 볼 것**
 
-<span id="7-지금-관점-진화-기능을-켤지-정할-때-볼-것"></span>A-MEM은 원본은 남기고 해석은 덮어쓰는 쪽이다. Zep이 원본을 에피소드로 남기고 모순은 무효화로 처리했다면, A-MEM은 원본 `c_i`는 남기되 키워드·태그·맥락 서술은 새 기억이 들어올 때마다 고쳐 쓴다.
+<span id="7-자동-갱신을-켜기-전에"></span>A-MEM은 원본은 남기고 해석은 덮어쓰는 쪽이다. Zep이 원본을 에피소드로 남기고 모순은 무효화로 처리했다면, A-MEM은 원본 `c_i`는 남기되 키워드·태그·맥락 서술은 새 기억이 들어올 때마다 고쳐 쓴다.
 
 진화가 연쇄되는 게 걸린다. 새 메모리가 들어올 때마다 이웃 k개의 맥락이 바뀌고, 그 이웃들이 또 다른 메모리의 이웃이다. 해석이 고쳐지고 또 고쳐지면서 원래 뜻에서 멀어질 수 있을 것 같은데, 논문은 이걸 재지 않았다. ablation은 진화를 켰을 때 한 번 더 좋아진다는 결과다. 진화가 오래 쌓여도 괜찮은지는 모르겠다.
 

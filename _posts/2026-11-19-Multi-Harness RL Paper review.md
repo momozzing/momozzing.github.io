@@ -30,9 +30,9 @@ Multi-Harness RL은 New York University, University of Washington, University of
 
 새 방법을 내놓는 논문은 아니고, 같은 데이터에서 보상 정규화 묶음 하나만 바꿔 비교한 측정 논문이다. 앞에서 본 [What Does a Harness Buy](https://momozzing.github.io/paper%20review/What-Does-a-Harness-Buy-Paper-review/)는 같은 모델을 하네스 세 개에 넣고 추론 결과를 비교했는데, 이 논문은 같은 질문을 학습 쪽으로 가져간다.
 
-## 1. 다른 실행 환경에서도 학습 효과가 남을까
+## **1. Introduction**
 
-<span id="1-introduction"></span>최근 시스템들은 여러 하네스에서 모은 궤적으로 하나의 정책을 강화학습(RL)시킨다. 그런데 학습에 쓴 하네스에서 점수가 올랐다는 사실만으로는 모델이 문제를 더 잘 풀게 된 것인지, 그 하네스의 도구와 피드백을 더 잘 쓰게 된 것인지 가릴 수 없다. 논문은 이 둘을 나누려면 학습 하네스에서의 이득과 다른 실행 인터페이스로 옮겨 가는 이득을 따로 재야 한다고 본다.
+<span id="1-다른-실행-환경에서도-학습-효과가-남을까"></span>최근 시스템들은 여러 하네스에서 모은 궤적으로 하나의 정책을 강화학습(RL)시킨다. 그런데 학습에 쓴 하네스에서 점수가 올랐다는 사실만으로는 모델이 문제를 더 잘 풀게 된 것인지, 그 하네스의 도구와 피드백을 더 잘 쓰게 된 것인지 가릴 수 없다. 논문은 이 둘을 나누려면 학습 하네스에서의 이득과 다른 실행 인터페이스로 옮겨 가는 이득을 따로 재야 한다고 본다.
 
 ![Figure 1 · 같은 궤적 데이터를 Within과 Cross 두 방식으로 재생해 학습하고, 학습에 쓴 하네스 네 개와 안 쓴 하네스 하나에서 평가하는 실험 구조](https://momozzing.github.io/assets/images/what-does-multi/fig1-controlled-study-multi-harness.png)
 
@@ -54,15 +54,15 @@ Multi-Harness RL은 New York University, University of Washington, University of
 
 pp는 퍼센트포인트, SFT는 성공 궤적을 따라 하도록 지도학습으로 미세조정한 모델이다.
 
-## 2. 여러 환경의 기록을 쓰는 이유
+## **2. Related work**
 
-<span id="2-related-work"></span>세 갈래로 정리한다. LLM 에이전트 RL 쪽에서는 SWE-RL, SWE-Gym, Polar, OpenForgeRL 같은 코딩 에이전트 학습 연구와, 여러 하네스를 섞는 Kimi K3·HarnessBandit·HarnessX·ClawGym II를 든다. 보상 설계와 advantage 추정 쪽에서는 GRPO, Dr. GRPO, DAPO, GiGPO를 들고, 이 논문은 보상은 그대로 두고 평균과 표준편차를 계산하는 묶음만 바꾼다고 위치를 잡는다.
+<span id="2-여러-환경의-기록을-쓰는-이유"></span>세 갈래로 정리한다. LLM 에이전트 RL 쪽에서는 SWE-RL, SWE-Gym, Polar, OpenForgeRL 같은 코딩 에이전트 학습 연구와, 여러 하네스를 섞는 Kimi K3·HarnessBandit·HarnessX·ClawGym II를 든다. 보상 설계와 advantage 추정 쪽에서는 GRPO, Dr. GRPO, DAPO, GiGPO를 들고, 이 논문은 보상은 그대로 두고 평균과 표준편차를 계산하는 묶음만 바꾼다고 위치를 잡는다.
 
 평가 쪽에서는 Harness-Bench처럼 모델-하네스 조합에 따라 성공률이 달라진다는 연구를 들고, 이 논문은 그 이동을 RL 학습 뒤에 잰다고 한다.
 
-## 3. 같은 궤적에서 보상 묶음만 바꾸기
+## **3. Study Design**
 
-<span id="3-study-design"></span>RL 변형 두 개가 학습 데이터, 초기 체크포인트, 최적화 설정을 공유하고 보상 정규화만 다르다.
+<span id="3-같은-궤적에서-보상-묶음만-바꾸기"></span>RL 변형 두 개가 학습 데이터, 초기 체크포인트, 최적화 설정을 공유하고 보상 정규화만 다르다.
 
 <span id="31-policy-optimization-and-advantage-estimation"></span>GRPO 목적함수에서 advantage는 보상에 따라 달라지는 항의 가중치다. advantage가 양수면 그 궤적에서 뽑힌 토큰의 확률을 올리고, 음수면 내린다. 0 이면 그 궤적은 보상 항에 기여하지 않고, 기준 정책에서 멀어지지 않게 하는 KL 정규화 항만 남는다.
 
@@ -93,9 +93,9 @@ Within은 평균과 표준편차를 과제-하네스 쌍마다 구하고, Cross�
 
 채점은 sealed oracle이 한다. 에이전트가 실행 중에 볼 수 있는 피드백 테스트와 분리된 숨은 테스트로, 다섯 하네스 모두 같은 테스트로 패치를 채점한다. 지표는 avg@k 다. 과제당 k 번 시도해서 과제별 성공률을 구하고, 그걸 과제 전체에서 평균한다. 차이는 과제 단위로 짝지어 구하고, 과제를 재표집하는 bootstrap으로 95% 신뢰구간(CI)을 붙인다. 인프라 오류로 채점이 안 된 시도는 분모에서 뺀다.
 
-## 4. 환경별 성공률과 전이 효과
+## **4. Performance and Portability**
 
-<span id="4-performance-and-portability"></span>source 하네스에서의 이득, held-out 하네스로의 이전, 행동 분포 순서로 본다.
+<span id="4-환경별-성공률과-전이-효과"></span>source 하네스에서의 이득, held-out 하네스로의 이전, 행동 분포 순서로 본다.
 
 <span id="41-training-gains-and-harness-dependence"></span>아래 그림은 SWE-bench Verified에서 모델 변형 여섯 개를 source 하네스 네 개에 넣고 과제당 2회 시도(avg@2)로 잰 해결률이다. 시도한 에피소드는 모두 24,000개다.
 
@@ -154,9 +154,9 @@ Aider는 로그가 도구 호출 없는 일반 대화 형식이라 이 분석에
 
 행동 비율을 정하는 쪽은 RL 81,200 step보다 하네스가 내주는 도구 목록과 프롬프트다. 다만 턴당 라벨 하나만 붙이는 파서라 "편집 후 테스트" 같은 복합 명령은 edit 으로만 잡힌다. 부록에 따르면 수작업 점검에서 160턴 중 11턴이 잘못 라벨됐다.
 
-## 5. 보상 정규화에 따른 가중치 변화
+## **5. Analysis of Advantage Estimates**
 
-<span id="5-analysis-of-advantage-estimates"></span>held-out 성능 차이는 작았지만, 두 방식이 만드는 학습 신호 자체는 측정 가능하게 다르다.
+<span id="5-보상-정규화에-따른-가중치-변화"></span>held-out 성능 차이는 작았지만, 두 방식이 만드는 학습 신호 자체는 측정 가능하게 다르다.
 
 <span id="51-effects-of-cross-harness-normalization"></span>아래 표는 고정된 학습 데이터(183개 과제)에서 RL 변형 네 개의 정규화 묶음 수, 보상 분산이 0이 아닌 묶음 비율, advantage가 0 인 궤적 비율을 정리한 것이다.
 
@@ -190,9 +190,9 @@ Cross의 advantage 중 55.1%를 0으로 만들어 Within과 개수를 맞춘다.
 
 대조군 두 개가 모두 의도대로 작동하지 않았다는 걸 본문에 그대로 적어 두었다. 이 절에서 얻을 수 있는 건 "어느 성질 때문인지 모른다"까지다.
 
-## 6. 실험이 보여 준 범위
+## **6. Discussion and Conclusion**
 
-<span id="6-discussion-and-conclusion"></span>source 하네스에서 multi-harness RL은 두 정규화 방식 모두 SFT 대비 작은 이득을 냈고, 평가 하네스에 따른 차이는 그보다 훨씬 컸다. 하네스를 합쳐 정규화하면 같은 경험이 정책 갱신에 기여하는 방식은 달라지지만, held-out 하네스에서 일관된 우위는 없었다. 논문은 정책 최적화와 실행 하네스를 에이전트 성능의 공동 구성 요소로 다뤄야 하고, source 하네스 이득과 그 이전 가능성은 따로 평가해야 하는 별개의 결과라고 말한다.
+<span id="6-실험이-보여-준-범위"></span>source 하네스에서 multi-harness RL은 두 정규화 방식 모두 SFT 대비 작은 이득을 냈고, 평가 하네스에 따른 차이는 그보다 훨씬 컸다. 하네스를 합쳐 정규화하면 같은 경험이 정책 갱신에 기여하는 방식은 달라지지만, held-out 하네스에서 일관된 우위는 없었다. 논문은 정책 최적화와 실행 하네스를 에이전트 성능의 공동 구성 요소로 다뤄야 하고, source 하네스 이득과 그 이전 가능성은 따로 평가해야 하는 별개의 결과라고 말한다.
 
 후속으로는 궤적을 반복해서 다시 모으는 설정과, held-out 하네스를 돌아가며 바꾸는 설정을 든다.
 
@@ -209,9 +209,9 @@ Cross의 advantage 중 55.1%를 0으로 만들어 Within과 개수를 맞춘다.
 
 held-out 하네스가 weak-ReAct 하나다. 도구가 최소한인 하네스로의 이전만 본 것이라, 도구가 풍부한 다른 하네스(예를 들어 네 개 중 하나를 빼고 학습)에서는 다를 수 있다. 저자들도 후속 과제로 적었다.
 
-## 7. 하네스 교체와 학습을 구별하는 방법
+## **7. 지금 관점: 하네스를 바꾸는 것과 모델을 학습시키는 것 비교**
 
-<span id="7-지금-관점-하네스를-바꾸는-것과-모델을-학습시키는-것-비교"></span>[What Does a Harness Buy](https://momozzing.github.io/paper%20review/What-Does-a-Harness-Buy-Paper-review/)는 같은 모델을 세 하네스에 넣고 같은 설정을 한 번 더 돌려 잡음 크기를 쟀다. 이 논문도 비슷한 태도로 측정한다.
+<span id="7-하네스-교체와-학습을-구별하는-방법"></span>[What Does a Harness Buy](https://momozzing.github.io/paper%20review/What-Does-a-Harness-Buy-Paper-review/)는 같은 모델을 세 하네스에 넣고 같은 설정을 한 번 더 돌려 잡음 크기를 쟀다. 이 논문도 비슷한 태도로 측정한다.
 
 부록 B.2에 따르면 같은 평가를 다시 돌렸을 때 과제 단위 결과의 약 6%가 달라졌고, 에이전트가 실행 중에 본 테스트 결과와 숨은 테스트 채점이 2.58% 어긋났는데 어긋난 건 전부 실행 중 결과가 낙관적인 쪽이었다. held-out 하네스가 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/) 루프 하나짜리 구현이라는 점도 이어진다.
 

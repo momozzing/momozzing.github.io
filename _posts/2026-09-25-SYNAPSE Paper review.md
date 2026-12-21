@@ -30,21 +30,21 @@ SYNAPSE는 University of Georgia 외 3개 기관에서 만든 에이전트 메�
 
 이 논문은 episodic(개별 대화 턴)이랑 semantic(추상 개념) 계층을 어떻게 잇느냐를 다룬다. 그리고 그 연결을 미리 계산해두지 않고 질의가 올 때 찾는다. 두 계층을 나눠 두는 구조는 뒤에서 볼 [Multi-Layered Memory](https://momozzing.github.io/paper%20review/Multi-Layered-Memory-Paper-review/)에서 다시 나온다.
 
-## 1. 비슷한 단어를 넘어 연결된 기억 찾기
+## **1. Introduction**
 
-<span id="1-introduction"></span>문제를 Contextual Tunneling(또는 Contextual Isolation)이라고 부른다. 장기 에이전트 메모리의 기억들이 서로 끊겨 있는 문제다. RAG(검색 증강 생성)는 이력을 벡터 DB에 넣고 의미 유사도로 꺼낸다. 사실 하나를 찾는 데는 괜찮은데, 서로 떨어진 기억을 엮어야 하는 상황에서는 안 된다는 게 논문의 주장이다.
+<span id="1-비슷한-단어를-넘어-연결된-기억-찾기"></span>문제를 Contextual Tunneling(또는 Contextual Isolation)이라고 부른다. 장기 에이전트 메모리의 기억들이 서로 끊겨 있는 문제다. RAG(검색 증강 생성)는 이력을 벡터 DB에 넣고 의미 유사도로 꺼낸다. 사실 하나를 찾는 데는 괜찮은데, 서로 떨어진 기억을 엮어야 하는 상황에서는 안 된다는 게 논문의 주장이다.
 
 그래서 인지과학 쪽에서 방법을 가져온다. 메모리를 동적 그래프로 두고, 관련성은 미리 계산해둔 링크 대신 활성 확산에서 나오게 한다. 앞에서 본 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/)은 LLM으로 링크를 미리 걸어뒀는데, SYNAPSE는 질의가 올 때 에너지를 흘려서 그때그때 관련된 부분그래프를 찾는다.
 
-## 2. 그래프 검색에 필요한 장치
+## **2. Related Work**
 
-<span id="2-related-work"></span>MemGPT, MemoryOS 같은 메모리 배치 쪽 연구는 기억을 서로 독립된 텍스트로 다루고, 그래프 쪽에서는 A-Mem·HippoRAG가 그래프로 링크를 걸고, GraphRAG는 전역 요약에 맞춰져 있어 특정 에피소드를 짚기 어렵다고 본다.
+<span id="2-그래프-검색에-필요한-장치"></span>MemGPT, MemoryOS 같은 메모리 배치 쪽 연구는 기억을 서로 독립된 텍스트로 다루고, 그래프 쪽에서는 A-Mem·HippoRAG가 그래프로 링크를 걸고, GraphRAG는 전역 요약에 맞춰져 있어 특정 에피소드를 짚기 어렵다고 본다.
 
 벡터 유사도 검색은 의미가 먼 사건을 잇지 못하고, 기존 그래프 시스템은 처음 벡터 검색이 빗나가면 회복하지 못한다고 한다. 활성 확산으로 이 둘을 풀겠다는 게 이 논문의 위치다.
 
-## 3. 활성을 퍼뜨리고 불필요한 경로를 줄이는 과정
+## **3. Methodology**
 
-<span id="3-methodology"></span><span id="31-unified-episodic-semantic-graph"></span>메모리를 방향 그래프 `G = (V, E)`로 두고, 노드를 두 종류로 나눈다.
+<span id="3-활성을-퍼뜨리고-불필요한-경로를-줄이는-과정"></span><span id="31-unified-episodic-semantic-graph"></span>메모리를 방향 그래프 `G = (V, E)`로 두고, 노드를 두 종류로 나눈다.
 
 - Episodic `V_E` : 턴 하나하나를 `(c_i, h_i, τ_i)`(텍스트, 임베딩, 타임스탬프)로 턴마다 만듦
 - Semantic `V_S` : 엔티티·선호 같은 추상 개념. LLM으로 N=5턴마다 추출
@@ -121,9 +121,9 @@ S(v_i) = λ₁·sim(h_i,h_q) + λ₂·a^(T)_i + λ₃·PageRank(v_i)
 
 생성 모델이 파라미터 지식으로 지어낸 것과 검색에 근거한 것을 구분하게 만든다. 앞에서 본 [LongMemEval](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)에서는 ABS(회피)를 다섯 능력 중 하나로 뒀는데, 여기서는 그걸 시스템에서 직접 구현했다.
 
-## 4. 정답이 없는 질문을 거절할 수 있을까
+## **4. Experiments**
 
-<span id="4-experiments"></span>LoCoMo(긴 다회차 대화 기억을 묻는 QA 벤치마크)에서 GPT-4o-mini로 평가한다. 이 글의 표는 F1만 옮겼다.
+<span id="4-정답이-없는-질문을-거절할-수-있을까"></span>LoCoMo(긴 다회차 대화 기억을 묻는 QA 벤치마크)에서 GPT-4o-mini로 평가한다. 이 글의 표는 F1만 옮겼다.
 
 <span id="41-experimental-setup"></span>LoCoMo의 다섯 범주(Single-Hop, Temporal, Open-Domain, Multi-Hop, Adversarial)에서 F1과 BLEU-1을 잰다. 베이스라인은 시스템·그래프·검색·에이전트/압축 네 계열에서 열 개를 골랐다. 재현 가능한 베이스라인은 GPT-4o-mini로 다시 돌렸다. HippoRAG는 정적 코퍼스용이라 온라인으로 읽고 쓰는 LoCoMo에 맞지 않는다며 뺐다고 한다.
 
@@ -185,9 +185,9 @@ MemoryOS는 계층형 메모리 OS, LangMem은 LangChain의 메모리 라이브�
 
 LangMem도 비용 효율이 150.7로 비슷한데, F1이 34.3으로 낮다. 그래프를 만드는 비용은 에이전트를 쓰는 기간 전체에 나눠지니까 질의당으로 보면 무시할 만하다고 한다.
 
-## 5. 필요한 단서까지 억제한 실패 사례
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>conclusion 부분을 보면, 생물학적 활성 확산을 흉내 내서 기존 검색 시스템의 맥락 고립 문제를 푸는 구조를 제안했다고 한다. 메모리를 동적 연상 그래프로 두고, 끊겨 있는 사실을 잇고 관련 없는 잡음은 거른다.
+<span id="5-필요한-단서까지-억제한-실패-사례"></span>conclusion 부분을 보면, 생물학적 활성 확산을 흉내 내서 기존 검색 시스템의 맥락 고립 문제를 푸는 구조를 제안했다고 한다. 메모리를 동적 연상 그래프로 두고, 끊겨 있는 사실을 잇고 관련 없는 잡음은 거른다.
 
 알고리즘 쪽 한계는 셋이다.
 
@@ -207,9 +207,9 @@ LangMem도 비용 효율이 150.7로 비슷한데, F1이 34.3으로 낮다. 그�
 
 정리하면, SYNAPSE는 잘 찾는 것에 더해 못 찾았을 때 모른다고 하는 걸 기능으로 넣었고, 거기서 Adversarial 96.6 F1을 냈다. 챗봇에서는 모르는 걸 지어내는 쪽이 더 큰 문제일 때가 많아서, 이 부분이 제일 쓸모 있어 보인다.
 
-## 6. 검색 단계에 따로 적용한다면
+## **6. 지금 관점: 검색에 따로 떼어 써볼 만한 부분**
 
-<span id="6-지금-관점-검색에-따로-떼어-써볼-만한-부분"></span>장치 중에 따로 떼어 쓸 수 있는 것과 같이 써야 하는 것이 나뉜다. 시간 감쇠는 따로 쓸 수 있을 것 같다. 논문 ablation에서 Temporal을 맡은 건 노드 감쇠 `δ`다. 그래도 엣지 쪽 `e^{−ρ|Δτ|}`처럼 시간 차이만큼 점수를 깎는 건 그래프가 없어도 검색 점수에 곱하면 된다.
+<span id="6-검색-단계에-따로-적용한다면"></span>장치 중에 따로 떼어 쓸 수 있는 것과 같이 써야 하는 것이 나뉜다. 시간 감쇠는 따로 쓸 수 있을 것 같다. 논문 ablation에서 Temporal을 맡은 건 노드 감쇠 `δ`다. 그래도 엣지 쪽 `e^{−ρ|Δτ|}`처럼 시간 차이만큼 점수를 깎는 건 그래프가 없어도 검색 점수에 곱하면 된다.
 
 "스웨덴에 산다" 같은 오래된 정보 오류를 막는 제일 싼 방법 같다. 앞에서 본 Zep의 양시간 모델링이 더 정확하긴 한데 구현이 크고, 이쪽은 한 줄이다.
 

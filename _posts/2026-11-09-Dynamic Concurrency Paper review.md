@@ -29,9 +29,9 @@ header:
 
 앞에서 본 [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)에서는 Claude Code 같은 범용 에이전트의 컨텍스트 밀도를 다뤘는데, 이 논문은 같은 에이전트의 병렬 실행 쪽을 본다.
 
-## 1. 코딩 작업을 동시에 나누면 빨라질까
+## **1. Introduction**
 
-<span id="1-introduction"></span>코딩 에이전트가 다루는 과제가 길어지면 에이전트 하나의 컨텍스트와 실행 용량이 모자라게 된다. 그래서 여러 서브에이전트로 일을 나누는 멀티에이전트가 나왔는데, 논문은 이걸 두 세대로 나눈다. 앞 세대는 static concurrency 다. TRAE, OpenHands처럼 서브에이전트의 수와 역할, 동기화 지점을 개발자가 미리 워크플로로 정해 둔다.
+<span id="1-코딩-작업을-동시에-나누면-빨라질까"></span>코딩 에이전트가 다루는 과제가 길어지면 에이전트 하나의 컨텍스트와 실행 용량이 모자라게 된다. 그래서 여러 서브에이전트로 일을 나누는 멀티에이전트가 나왔는데, 논문은 이걸 두 세대로 나눈다. 앞 세대는 static concurrency 다. TRAE, OpenHands처럼 서브에이전트의 수와 역할, 동기화 지점을 개발자가 미리 워크플로로 정해 둔다.
 
 최근의 frontier 코딩 에이전트는 dynamic concurrency로 간다. 메인 에이전트가 실행 도중에 과제 상태를 보고 서브에이전트를 띄울지, 언제, 어떻게 띄울지 정한다.
 
@@ -47,9 +47,9 @@ Claude Code의 Dynamic Workflow는 메인 에이전트가 JavaScript 워크플�
 
 과제 통과율의 변화는 11.9 퍼센트포인트 하락에서 2.3 포인트 상승 사이고, 토큰은 순차 모드의 1.41~3.31배다. 가장 긴 과제인 LoopsBench에서는 이득이 있고 SWE-bench Verified에서는 없다. 실패 궤적을 사람이 읽어 4개 대분류, 13개 소분류, 28개 패턴의 분류표를 만들었다(Cohen's κ = 0.77). 이득이 나는 조건으로는 상보적 작업, 대안 탐색, 독립 검증 셋을 꼽는다.
 
-## 2. 위임과 동시 실행을 구별하는 기준
+## **2. Background and Related Work**
 
-<span id="2-background-and-related-work"></span>ChatDev, MetaGPT는 역할과 개발 워크플로를 미리 정하고, CodeR은 태스크 그래프를 미리 정하고, Multiagent Debate와 SWE-Debate는 토론 라운드를 반복한다. 전부 static 쪽이다. 실패 분석 쪽으로는 단일 에이전트 궤적을 본 TRAJEVAL 계열, 멀티에이전트의 정보 손실과 실패 전파를 본 MAST·AgentFail, 자동 진단을 하는 TrajAudit·CodeTracer를 든다. 이 논문은 그중 아무도 안 다룬 dynamic concurrency를 대상으로 삼는다.
+<span id="2-위임과-동시-실행을-구별하는-기준"></span>ChatDev, MetaGPT는 역할과 개발 워크플로를 미리 정하고, CodeR은 태스크 그래프를 미리 정하고, Multiagent Debate와 SWE-Debate는 토론 라운드를 반복한다. 전부 static 쪽이다. 실패 분석 쪽으로는 단일 에이전트 궤적을 본 TRAJEVAL 계열, 멀티에이전트의 정보 손실과 실패 전파를 본 MAST·AgentFail, 자동 진단을 하는 TrajAudit·CodeTracer를 든다. 이 논문은 그중 아무도 안 다룬 dynamic concurrency를 대상으로 삼는다.
 
 Related Work 안에 예시가 하나 들어 있다. ProgramBench의 seqtk(생물 서열 처리용 커맨드라인 도구) 재구현 과제를 Kimi Code가 AgentSwarm으로 푸는 과정이다. 메인 에이전트가 서열 리더와 명령 디스패처, 빌드 스크립트를 먼저 쓰고, 40분 예산 중 17.5분 지점에서 22개 서브커맨드를 20개 서브에이전트에 한 배치로 나눠준다. 서브에이전트 타임아웃을 2시간으로 잡아서 과제 예산 40분을 넘긴다.
 
@@ -57,9 +57,9 @@ listhet와 split 두 서브에이전트가 22.3분, 26.7분에 완료를 보고�
 
 병렬화 자체는 합리적이었는데 합류 시점 하나 때문에 통합과 최종 테스트 단계에 아예 못 간 사례다. 뒤의 분류표에서 B1 Wrong Start, Join, or Result Timing의 대표 예시로 다시 나온다.
 
-## 3. 같은 과제에서 병렬 실행을 켜고 끄기
+## **3. Methodology**
 
-<div class="paper-anchor"><span id="3-methodology"></span><span id="31-research-questions"></span></div>
+<div class="paper-anchor"><span id="3-같은-과제에서-병렬-실행을-켜고-끄기"></span><span id="31-research-questions"></span></div>
 
 - RQ1: 켰을 때 과제 결과와 자원 사용이 어떻게 달라지는가
 - RQ2: 에이전트가 서브에이전트를 언제 얼마나 띄우고 어떻게 조율하는가
@@ -86,9 +86,9 @@ Figure 3은 정답 구현의 코드 줄 수 분포다. SWE-bench Verified 평균
 
 끈 모드에서는 어느 에이전트도 서브에이전트를 만들지 않는 걸 보장한다. 메인과 서브에이전트 전체 궤적, 제출물, 공식 테스트 결과를 모은다.
 
-## 4. 통과율과 토큰 사용량
+## **4. Effectiveness and Efficiency (RQ1)**
 
-<span id="4-effectiveness-and-efficiency-rq1"></span>주 결과는 Table 2에 있다. Task pass는 전부 해결한 과제의 비율이고 Test pass는 과제별 테스트 통과율의 평균이다.
+<span id="4-통과율과-토큰-사용량"></span>주 결과는 Table 2에 있다. Task pass는 전부 해결한 과제의 비율이고 Test pass는 과제별 테스트 통과율의 평균이다.
 
 <span id="41-effectiveness"></span>LoopsBench에서 이득이 가장 넓다. Codex는 21.4%에서 25.0%로, Claude Code는 7.1%에서 21.4%로 오르고(14.3 포인트), Kimi Code는 25.0% 그대로다. Test pass는 셋 다 오르고 최대 6.0 포인트다. 다른 long-horizon 벤치마크는 섞여 있다. NL2Repo에서 Codex(34.6 → 57.7)와 Claude Code(57.7 → 65.4)는 오르고 Kimi Code(57.7 → 46.2)는 내린다.
 
@@ -112,9 +112,9 @@ Finding 1: dynamic concurrency는 long-horizon 과제에서 sequential이 못 �
 
 Finding 2: 평균적으로 자원과 시간을 많이 쓰고 이득은 제한적이지만, 12.6%의 과제에서처럼 제대로 되면 속도가 난다.
 
-## 5. 실제 분업과 조율 방식
+## **5. Delegation and Coordination Behavior (RQ2)**
 
-<span id="5-delegation-and-coordination-behavior-rq2"></span>결과 대신 과정을 본다. concurrent 모드의 실행 354개 × 3 에이전트 궤적에서 서브에이전트가 언제 몇 개 만들어지고 얼마나 겹치는지 잰다.
+<span id="5-실제-분업과-조율-방식"></span>결과 대신 과정을 본다. concurrent 모드의 실행 354개 × 3 에이전트 궤적에서 서브에이전트가 언제 몇 개 만들어지고 얼마나 겹치는지 잰다.
 
 <span id="51-delegation-scale"></span>생성·종료 타임스탬프로 두 서브에이전트의 시간 창이 겹치면 overlap으로 센다. 생성 수는 누적이고 peak는 동시에 살아 있는 수라서, 여러 차례 나눠 띄우면 생성 수만 늘고 peak는 안 는다.
 
@@ -142,9 +142,9 @@ Codex는 결과가 하나씩 오고 메인이 그때그때 재개할 수 있어�
 
 Finding 4: 세 에이전트의 시간 전략이 다르다. Codex는 일찍 띄우고 적게 겹치고, Claude Code는 늦게 띄우고 오래 겹치고, Kimi Code는 짧게 겹친다.
 
-## 6. 실패한 실행에서 찾은 패턴
+## **6. Taxonomy of Concurrency Failure Patterns (RQ3)**
 
-<span id="6-taxonomy-of-concurrency-failure-patterns-rq3"></span><span id="61-methodology"></span>concurrent 모드 궤적 1,062개를 전부 사람이 읽는다. 각 궤적을 같은 에이전트·같은 과제의 sequential 궤적과 나란히 놓고, 메인과 중첩 서브에이전트까지 전체 궤적, 워크플로 기록, 산출물, 공식 테스트 결과를 함께 본다. 두 명이 50개로 open coding을 해서 코드북을 만들고, 세 명 중 두 명씩 독립 주석을 단다. 패턴 라벨 하나 이상을 고르고 근거를 적는다. 패턴은 소분류와 대분류에 하나씩 속하니 상위 라벨은 따라온다.
+<span id="6-실패한-실행에서-찾은-패턴"></span><span id="61-methodology"></span>concurrent 모드 궤적 1,062개를 전부 사람이 읽는다. 각 궤적을 같은 에이전트·같은 과제의 sequential 궤적과 나란히 놓고, 메인과 중첩 서브에이전트까지 전체 궤적, 워크플로 기록, 산출물, 공식 테스트 결과를 함께 본다. 두 명이 50개로 open coding을 해서 코드북을 만들고, 세 명 중 두 명씩 독립 주석을 단다. 패턴 라벨 하나 이상을 고르고 근거를 적는다. 패턴은 소분류와 대분류에 하나씩 속하니 상위 라벨은 따라온다.
 
 Cohen's κ 는 0.77 이고, 불일치는 토론 뒤 선임 저자가 조정한다.
 
@@ -178,9 +178,9 @@ D2 Shared Environment Contamination은 공유 환경을 격리 없이 건드린 
 
 Finding 5: dynamic concurrency는 sequential 실행에는 없는 실패 패턴을 들여온다.
 
-## 7. 병렬 실행이 도움이 된 경우
+## **7. Benefit Analysis of Dynamic Concurrency (RQ4)**
 
-<span id="7-benefit-analysis-of-dynamic-concurrency-rq4"></span>concurrent가 더 나았던 쌍 131개를 고른다. 기준은 Test pass가 높거나, sequential이 못 푼 과제를 풀었거나, Test pass를 안 떨어뜨리면서 시간을 60초 이상·20% 이상 줄인 경우다. 세 가지 상황이 반복해서 나온다.
+<span id="7-병렬-실행이-도움이-된-경우"></span>concurrent가 더 나았던 쌍 131개를 고른다. 기준은 Test pass가 높거나, sequential이 못 푼 과제를 풀었거나, Test pass를 안 떨어뜨리면서 시간을 60초 이상·20% 이상 줄인 경우다. 세 가지 상황이 반복해서 나온다.
 
 Complementary Work는 서브에이전트가 서로 다른 부분을 맡고 메인이 통합에 성공한 경우다. NL2Repo justext에서 Kimi Code의 서브에이전트 8개가 전달 파일과 점검을 맡고 메인이 본문 추출 알고리즘을 짰다. 양쪽 다 전부 통과했지만 시간이 734초에서 468초로 줄었다.
 
@@ -190,23 +190,23 @@ Independent Validation은 서브에이전트가 가정이나 구현을 따로 �
 
 Finding 6: 메인 에이전트가 병렬 결과를 실제로 쓸 때, 즉 통합하거나 고르거나 교정 증거로 삼을 때 이득이 난다.
 
-## 8. 결과를 옮기기 어려운 조건
+## **8. Discussion**
 
-<span id="8-discussion"></span><span id="81-implications"></span>연구자 쪽으로는 분류표의 네 대분류가 그대로 네 과제다. 분해·소유권·부하 균형, 런타임 모니터링과 개입, 컨텍스트 간 요구사항·인터페이스·진척 전달, 그리고 공유 파일과 환경의 격리·동기화·충돌 감지다. 실무자 쪽으로는 기본값으로 켜지 말고 선택적으로 켜라고 권한다. 어렵고 긴 과제, 독립 부품으로 명확히 나뉘는 과제, 같은 문제를 여러 번 시도할 수 있는 과제, 서브에이전트가 메인 구현을 독립 검증할 수 있는 과제에서 고려하라고 한다. 그 이득을 토큰·도구 호출·시간 증가와 같이 놓고 보라는 말이 붙는다.
+<span id="8-결과를-옮기기-어려운-조건"></span><span id="81-implications"></span>연구자 쪽으로는 분류표의 네 대분류가 그대로 네 과제다. 분해·소유권·부하 균형, 런타임 모니터링과 개입, 컨텍스트 간 요구사항·인터페이스·진척 전달, 그리고 공유 파일과 환경의 격리·동기화·충돌 감지다. 실무자 쪽으로는 기본값으로 켜지 말고 선택적으로 켜라고 권한다. 어렵고 긴 과제, 독립 부품으로 명확히 나뉘는 과제, 같은 문제를 여러 번 시도할 수 있는 과제, 서브에이전트가 메인 구현을 독립 검증할 수 있는 과제에서 고려하라고 한다. 그 이득을 토큰·도구 호출·시간 증가와 같이 놓고 보라는 말이 붙는다.
 
 <span id="82-threats-to-validity"></span>외적 타당성은 에이전트 셋과 벤치마크 다섯에 한정된다. 내적 타당성에서 가장 큰 건 실행이 확률적인데 각 설정을 한 번씩만 돌렸다는 점이다. 비용 때문에 반복을 못 했고, 대신 Codex의 LoopsBench sequential 결과가 원 LoopsBench 논문의 보고치와 가깝다는 점, 원 논문이 반복 시도에서 안정적 추세를 보고한다는 점을 근거로 든다. 수작업 주석의 주관성은 50개 파일럿, 2인 독립 주석, 근거 기록, 선임 조정으로 다뤘다고 쓴다.
 
 단일 실행이라는 점은 수치를 읽을 때 계속 붙여 둬야 한다. NL2Repo는 표본이 26개라 과제 2개 차이가 7.7 포인트다. Claude Code의 SWE-bench Verified 24포인트 하락은 100개 표본에 McNemar 유의성이 붙어 있어 노이즈로 보기 어렵지만, 벤치마크별 작은 차이들은 방향만 참고하는 게 맞다.
 
-## 9. 비용과 효과를 함께 읽는 법
+## **9. Conclusion**
 
-<span id="9-conclusion"></span>세 frontier 코딩 에이전트의 dynamic concurrency를 2,124회 실행으로 비교했다. 켜면 토큰이 늘고 성공률 변화는 도구와 과제에 따라 갈린다. 실패 분류표는 task orchestration, execution governance, global context management, shared state and merge 네 대분류다.
+<span id="9-비용과-효과를-함께-읽는-법"></span>세 frontier 코딩 에이전트의 dynamic concurrency를 2,124회 실행으로 비교했다. 켜면 토큰이 늘고 성공률 변화는 도구와 과제에 따라 갈린다. 실패 분류표는 task orchestration, execution governance, global context management, shared state and merge 네 대분류다.
 
 이득은 complementary work, alternative attempts and selection, independent validation 세 메커니즘에서 나오며, 공통점은 메인 에이전트가 병렬 결과를 통합·선택·교정에 실제로 썼다는 점이다. 궤적, 주석 코드북, 재현 스크립트를 GitHub에 공개한다.
 
-## 10. 서브에이전트를 동시에 실행하기 전에
+## **10. 지금 관점: 서브에이전트 병렬화를 언제 켤까**
 
-<span id="10-지금-관점-서브에이전트-병렬화를-언제-켤까"></span>이 블로그에서 Claude Code가 등장한 건 [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)와 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)이었다. 둘 다 에이전트 하나의 컨텍스트와 스킬을 다뤘고, 이 논문은 에이전트를 여럿으로 늘리는 쪽이다.
+<span id="10-서브에이전트를-동시에-실행하기-전에"></span>이 블로그에서 Claude Code가 등장한 건 [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)와 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)이었다. 둘 다 에이전트 하나의 컨텍스트와 스킬을 다뤘고, 이 논문은 에이전트를 여럿으로 늘리는 쪽이다.
 
 [ARIA](https://momozzing.github.io/paper%20review/ARIA-Paper-review/)가 "언제 비싼 모델에게 물을까"를 워크플로 신호로 배웠다면, 이 논문이 비운 자리는 "언제 서브에이전트를 띄울까"다. 지금은 메인 에이전트가 그 판단을 프롬프트와 모델 감각으로 하고 있고, 그 결과가 SWE-bench Verified에서 24포인트 하락이다.
 

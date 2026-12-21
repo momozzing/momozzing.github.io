@@ -29,9 +29,9 @@ CoALA는 Princeton에서 만든 언어 에이전트 프레임워크 논문이다
 
 앞에서 리뷰한 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/), Voyager, [Generative Agents](https://momozzing.github.io/paper%20review/Generative-Agents-Paper-review/)가 이 논문의 사례로 나와서, 시리즈 중간 정리로 읽어볼 만하다.
 
-## 1. 도구 목록만으로 에이전트를 설명하기 어려운 이유
+## **1. Introduction**
 
-<span id="1-introduction"></span>에이전트 연구는 빠르게 쌓였는데 용어가 제각각이다. 어떤 논문은 메모리를 말하고, 어떤 논문은 스킬을 말하고, 어떤 논문은 반성을 말한다. 서로 뭐가 같고 뭐가 다른지 비교할 공통 언어가 없다.
+<span id="1-도구-목록만으로-에이전트를-설명하기-어려운-이유"></span>에이전트 연구는 빠르게 쌓였는데 용어가 제각각이다. 어떤 논문은 메모리를 말하고, 어떤 논문은 스킬을 말하고, 어떤 논문은 반성을 말한다. 서로 뭐가 같고 뭐가 다른지 비교할 공통 언어가 없다.
 
 에이전트를 Planning, Memory, Tool Use 세 가지로 나누는 정리가 많이 쓰이긴 한다. 출처는 Lilian Weng의 2023년 블로그 글 "LLM Powered Autonomous Agents"다. 논문이 아니라 블로그 글이다.
 
@@ -60,9 +60,9 @@ CoALA는 Princeton에서 만든 언어 에이전트 프레임워크 논문이다
 
 이 논문의 대상은 C다. 그림 C에 인용된 세 개가 ReAct, [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/), Voyager다. 앞에서 리뷰한 논문들이 딱 이 단계에 있다.
 
-## 2. 문자열을 다루던 시스템의 역사
+## **2. Background: From Strings to Symbolic AGI**
 
-<span id="2-background-from-strings-to-symbolic-agi"></span>출발점은 Post(1943)의 production system이다. 원래는 계산의 한계를 따지려고 만든 형식으로, "조건이 맞으면 이 문자열을 저 문자열로 바꾼다"는 규칙의 집합이다.
+<span id="2-문자열을-다루던-시스템의-역사"></span>출발점은 Post(1943)의 production system이다. 원래는 계산의 한계를 따지려고 만든 형식으로, "조건이 맞으면 이 문자열을 저 문자열로 바꾼다"는 규칙의 집합이다.
 
 AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식으로 가져다 쓰면서 널리 퍼졌다. Newell과 Simon의 책(1972)에 나오는 온도조절기 예시가 대표적이다.
 
@@ -77,9 +77,9 @@ AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식�
 
 이 그림을 기억해두면 뒤에 나오는 CoALA 그림이 낯설지 않다. 구조가 거의 같다.
 
-## 3. 언어 모델과 생성 규칙의 접점
+## **3. Connections between Language Models and Production Systems**
 
-<span id="3-connections-between-language-models-and-production-systems"></span><span id="31-language-models-as-probabilistic-production-systems"></span>논문은 LLM을 확률적 production system으로 본다. production이 문자열을 조건에 따라 다른 문자열로 바꾸는 규칙이라면, LLM은 입력 문자열 뒤에 이어질 내용을 확률적으로 생성하는 production이다.
+<span id="3-언어-모델과-생성-규칙의-접점"></span><span id="31-language-models-as-probabilistic-production-systems"></span>논문은 LLM을 확률적 production system으로 본다. production이 문자열을 조건에 따라 다른 문자열로 바꾸는 규칙이라면, LLM은 입력 문자열 뒤에 이어질 내용을 확률적으로 생성하는 production이다.
 
 <span id="32-prompt-engineering-as-control-flow"></span>이렇게 보면 프롬프팅 기법들은 production을 나열한 것이 된다. Table 1은 대표적인 프롬프팅 기법을 production 순서로 옮겨 적은 표다.
 
@@ -105,9 +105,9 @@ AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식�
 
 ReAct가 딱 3번이었다.
 
-## 4. CoALA가 기억과 행동을 연결하는 방법
+## **4. Cognitive Architectures for Language Agents (CoALA): A Conceptual Framework**
 
-<span id="4-cognitive-architectures-for-language-agents-coala-a-conceptual-framework"></span>CoALA는 언어 에이전트를 기억, 행동 공간, 의사결정 세 가지로 정의한다. LLM은 이 아키텍처의 중심 부품이지 전부는 아니다.
+<span id="4-coala가-기억과-행동을-연결하는-방법"></span>CoALA는 언어 에이전트를 기억, 행동 공간, 의사결정 세 가지로 정의한다. LLM은 이 아키텍처의 중심 부품이지 전부는 아니다.
 
 ![Figure 4 · CoALA 프레임워크](https://momozzing.github.io/assets/images/coala/fig4-coala.png)
 
@@ -165,9 +165,9 @@ Reflexion의 반성문은 경험 기록처럼 보이는데, 논문은 실패한 
 
 논문은 이걸 프로그램의 main 루프에 비유한다. 단순한 에이전트는 제안 하나를 바로 실행하고(ReAct), 복잡한 에이전트는 여러 후보를 평가해서 고른다. ToT(Tree of Thoughts, 생각을 트리로 펼쳐 탐색하는 방법)가 이 자리에 들어간다.
 
-## 5. 같은 기준으로 본 여러 에이전트
+## **5. Case Studies**
 
-<span id="5-case-studies"></span>Table 2는 최근 에이전트 다섯 개(SayCan, ReAct, Voyager, Generative Agents, ToT)를 장기 기억, 외부 행동, 내부 행동, 의사결정 네 칸으로 나눠 적은 표다. 결과 수치는 없다.
+<span id="5-같은-기준으로-본-여러-에이전트"></span>Table 2는 최근 에이전트 다섯 개(SayCan, ReAct, Voyager, Generative Agents, ToT)를 장기 기억, 외부 행동, 내부 행동, 의사결정 네 칸으로 나눠 적은 표다. 결과 수치는 없다.
 
 ![Table 2 · CoALA로 분류한 에이전트들](https://momozzing.github.io/assets/images/coala/table2-casestudies.png)
 
@@ -183,9 +183,9 @@ Reflexion의 반성문은 경험 기록처럼 보이는데, 논문은 실패한 
 
 Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + learning이 채워진 행이 될 것 같다.
 
-## 6. 설계에서 달라지는 선택
+## **6. Actionable Insights**
 
-<span id="6-actionable-insights"></span>6장은 프레임워크에서 뽑은 실천 방향이다. 전부 "~를 넘어 생각하라(thinking beyond)" 형식이다.
+<span id="6-설계에서-달라지는-선택"></span>6장은 프레임워크에서 뽑은 실천 방향이다. 전부 "~를 넘어 생각하라(thinking beyond)" 형식이다.
 
 <span id="modular-agents-thinking-beyond-monoliths"></span>RL(강화학습)에는 MDP(마르코프 결정 과정)라는 이론과 OpenAI Gym이라는 표준 인터페이스가 있다. 에이전트에도 Memory, Action, Agent 같은 표준 클래스가 필요하다는 주장이다. 산업 쪽에는 팀마다 따로 에이전트를 만드는 대신 회사 공용 에이전트 라이브러리 하나를 유지하라고 권한다.
 
@@ -234,9 +234,9 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 
 2023년에 나온 제안인데 지금 보면 꽤 많이 현실이 됐다. 구조화 출력은 function calling으로 흔해졌고, 에이전트 프레임워크 상당수가 Memory/Agent 같은 추상을 갖췄다.
 
-## 7. 분류의 경계와 남는 문제
+## **7. Discussion**
 
-<span id="7-discussion"></span>7장은 프레임워크를 놓고 보면 드러나는 풀리지 않은 질문들이다. 2023년의 질문인데 대부분 아직도 질문이다.
+<span id="7-분류의-경계와-남는-문제"></span>7장은 프레임워크를 놓고 보면 드러나는 풀리지 않은 질문들이다. 2023년의 질문인데 대부분 아직도 질문이다.
 
 <span id="llms-vs-vlms"></span>추론은 언어로만 해야 하나? 관찰을 캡셔닝 모델로 텍스트로 바꾸는 모듈형과, 이미지를 VLM(이미지와 텍스트를 같이 받는 모델)의 표현 공간에 바로 투영하는 통합형이 있다. 논문은 둘 다 "비언어 모달리티를 추론 모델의 언어 영역으로 토크나이징하는 방식의 차이"로 본다.
 
@@ -250,15 +250,15 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 
 프레임워크 논문이 자기 프레임워크가 덜 중요해지는 조건을 직접 적어둔 게 재밌다.
 
-## 8. 구조를 비교하는 세 가지 질문
+## **8. Conclusion**
 
-<span id="8-conclusion"></span>에이전트 연구가 각자 만들어내던 개념들(기억, 스킬, 반성, 계획)이 인지 아키텍처가 수십 년 전에 정리한 구조와 거의 그대로 맞아떨어진다. 기억 4종, 내부/외부 행동, 제안-평가-선택 사이클이라는 말을 쓰면 흩어진 논문들이 한 장의 표로 정리된다.
+<span id="8-구조를-비교하는-세-가지-질문"></span>에이전트 연구가 각자 만들어내던 개념들(기억, 스킬, 반성, 계획)이 인지 아키텍처가 수십 년 전에 정리한 구조와 거의 그대로 맞아떨어진다. 기억 4종, 내부/외부 행동, 제안-평가-선택 사이클이라는 말을 쓰면 흩어진 논문들이 한 장의 표로 정리된다.
 
 ReAct에서 시작해 Voyager와 스몰빌까지 온 이 시리즈의 논문들도 그 표의 행이었다. 다음에 새 에이전트를 볼 때도 어떤 기억을 쓰는지, 행동 공간에 뭐가 있는지, 의사결정이 얼마나 복잡한지부터 보면 위치가 잡힐 것 같다.
 
-## 9. 계획·기억·도구 사용이라는 분류와 비교하면
+## **9. 지금 관점: 흔히 쓰는 Planning/Memory/Tool Use 분류와 비교**
 
-<span id="9-지금-관점-흔히-쓰는-planningmemorytool-use-분류와-비교"></span>이 논문에는 벤치마크 수치가 없다. 기여는 전부 개념 정리다. 처음엔 Planning/Memory/Tool Use 3분류로도 같은 걸 물을 수 있지 않나 싶었다. 그런데 에이전트를 하나씩 놓고 보면 차이가 난다. 3분류로 물으면 "Memory 있음/없음"에서 답이 끝난다.
+<span id="9-계획기억도구-사용이라는-분류와-비교하면"></span>이 논문에는 벤치마크 수치가 없다. 기여는 전부 개념 정리다. 처음엔 Planning/Memory/Tool Use 3분류로도 같은 걸 물을 수 있지 않나 싶었다. 그런데 에이전트를 하나씩 놓고 보면 차이가 난다. 3분류로 물으면 "Memory 있음/없음"에서 답이 끝난다.
 
 Voyager와 Generative Agents는 둘 다 "Memory 있음"이다. CoALA로 보면 Voyager의 기억은 절차 기억(실행할 수 있는 코드)이고 Generative Agents의 기억은 일화·의미 기억(자연어)이다. 하나는 기억을 다시 실행하고 하나는 기억을 참고한다는 차이까지 나온다.
 

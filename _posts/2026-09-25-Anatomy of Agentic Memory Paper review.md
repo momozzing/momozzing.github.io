@@ -28,9 +28,9 @@ Anatomy of Agentic Memory는 UT Dallas · UC Davis · Texas A&M에서 쓴 에이
 
 앞 리뷰들에서 수치를 많이 가져왔다. Mem0의 66.88, Zep의 71.2, A-MEM의 순위 1.0 같은 것들이다. 이 논문은 그 수치들을 어떻게 읽어야 하는지를 따진다. 읽어보면 생각보다 약한 근거인 게 많다.
 
-## 1. 메모리 성능표를 읽기 전에
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면 아키텍처는 빠르게 발전했는데 실험적 근거는 약하다는 문제의식에서 출발한다. 벤치마크는 대부분 작고, 평가 지표는 의미랑 어긋나고, 성능이 백본 모델에 따라 크게 달라지고, 시스템 비용은 잘 안 본다.
+<span id="1-메모리-성능표를-읽기-전에"></span>introduction 부분을 보면 아키텍처는 빠르게 발전했는데 실험적 근거는 약하다는 문제의식에서 출발한다. 벤치마크는 대부분 작고, 평가 지표는 의미랑 어긋나고, 성능이 백본 모델에 따라 크게 달라지고, 시스템 비용은 잘 안 본다.
 
 이걸 질문 네 개로 정리한다.
 
@@ -39,13 +39,13 @@ Anatomy of Agentic Memory는 UT Dallas · UC Davis · Texas A&M에서 쓴 에이
 3. 시스템 효율 : 지연과 비용의 "agency tax"(메모리 유지보수 때문에 더 드는 지연·비용)
 4. 백본 민감도 : 오픈웨이트 모델에서 메모리 연산이 조용히 실패하는 "silent failure"
 
-## 2. 메모리를 관리하는 에이전트
+## **2. Background**
 
-<span id="2-background"></span>에이전트 메모리를 모델 가중치는 그대로 두고, 외부 메모리 상태를 검색해 프롬프트에 붙이는 방식으로 정의한다. 매 단계마다 메모리에서 꺼내 쓰는 recall과, 저장·갱신·통합하는 update 두 과정이 맞물려 돈다고 본다.
+<span id="2-메모리를-관리하는-에이전트"></span>에이전트 메모리를 모델 가중치는 그대로 두고, 외부 메모리 상태를 검색해 프롬프트에 붙이는 방식으로 정의한다. 매 단계마다 메모리에서 꺼내 쓰는 recall과, 저장·갱신·통합하는 update 두 과정이 맞물려 돈다고 본다.
 
-## 3. 기록을 조직하는 방식에 따른 분류
+## **3. Taxonomy of Agentic Memory**
 
-<span id="3-taxonomy-of-agentic-memory"></span>Memory-Augmented Generation(MAG, 외부 메모리를 붙여 생성하는 시스템)을 메모리 구조에 따라 넷으로 나눈다.
+<span id="3-기록을-조직하는-방식에-따른-분류"></span>Memory-Augmented Generation(MAG, 외부 메모리를 붙여 생성하는 시스템)을 메모리 구조에 따라 넷으로 나눈다.
 
 - Lightweight Semantic Memory : 가벼운 의미 저장소
 - Entity-Centric and Personalized Memory : 엔티티 중심 개인화
@@ -62,9 +62,9 @@ A-MEM은 노트끼리 링크를 거는 구조라 그래프 쪽일 줄 알았는�
 
 분류는 앞에서 본 [서베이](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)랑 크게 다르지 않다. 실제 분석은 뒤에서부터 나온다.
 
-## 4. 포화와 채점, 기반 모델과 비용의 영향
+## **4. Evaluation and Pain Points**
 
-<span id="4-evaluation-and-pain-points"></span><span id="41-experimental-setup"></span>분류 네 갈래에 걸쳐 AMem, MemoryOS, Nemori, MAGMA, SimpleMEM, MemSkill 여섯 시스템을 고른다. 각 시스템은 기본 설정을 따르고, 에이전트 컨트롤러로 gpt-4o-mini와 Qwen-2.5-3B를 쓴다.
+<span id="4-포화와-채점-기반-모델과-비용의-영향"></span><span id="41-experimental-setup"></span>분류 네 갈래에 걸쳐 AMem, MemoryOS, Nemori, MAGMA, SimpleMEM, MemSkill 여섯 시스템을 고른다. 각 시스템은 기본 설정을 따르고, 에이전트 컨트롤러로 gpt-4o-mini와 Qwen-2.5-3B를 쓴다.
 
 <span id="42-benchmark-scalability-the-context-saturation-risk"></span>벤치마크 포화 문제다. 에이전트 메모리를 쓰는 이유는 유한한 컨텍스트 창을 넘어서 추론하려는 것이다. 그런데 컨텍스트 창이 128k에서 1M으로 늘어나면서 많은 벤치마크가 포화될 위험이 생겼다. 필요한 정보가 전부 프롬프트 하나에 들어가면 외부 메모리가 필요 없어 보인다.
 
@@ -152,9 +152,9 @@ Table 4가 형식 오류를 센 시스템은 SimpleMem과 Nemori 두 가지다. 
 
 토큰 쪽에서는 "intelligence tax"라는 말을 쓴다. 메모리 품질을 올리는 대신 운영 비용을 더 내는 걸 말한다. Nemori는 구축에 토큰을 7.04M 써서 SimpleMem(1.3M)의 5배쯤 된다. 정확도는 높지만 그만큼 비싸다. MAGMA는 2.7M으로 균형이 더 낫다고 한다. 유지보수 비용은 비동기로 처리되는 경우가 많아서 표에서 뺐다. 그러니까 이 표도 전체 비용은 아니다.
 
-## 5. 비교를 위해 공개해야 할 조건
+## **5. Conclusion and Future Directions**
 
-<span id="5-conclusion-and-future-directions"></span>conclusion 부분을 보면 에이전트 메모리가 아키텍처뿐 아니라 평가 타당성, 확장성, 강건성에서도 제약을 받는다고 정리한다. 제안은 두 가지다.
+<span id="5-비교를-위해-공개해야-할-조건"></span>conclusion 부분을 보면 에이전트 메모리가 아키텍처뿐 아니라 평가 타당성, 확장성, 강건성에서도 제약을 받는다고 정리한다. 제안은 두 가지다.
 
 1. 벤치마크와 평가를 다시 설계할 것.
 2. 확장 가능하고 강건한 시스템을 설계할 것.
@@ -165,9 +165,9 @@ Table 4가 형식 오류를 센 시스템은 SimpleMem과 Nemori 두 가지다. 
 
 새 시스템을 내는 논문은 아니고, 앞 논문들이 낸 수치를 어떻게 읽을지 다시 따져본 논문이다.
 
-## 6. 메모리 논문에서 먼저 확인할 숫자
+## **6. 지금 관점: 메모리 논문 수치를 볼 때 확인할 것**
 
-<span id="6-지금-관점-메모리-논문-수치를-볼-때-확인할-것"></span>이 논문을 읽고 나니 앞 리뷰들 수치가 좀 다르게 보인다. Mem0는 ∆가 −6.02다. Mem0 리뷰에서 본 것처럼 Mem0의 장점은 정확도보다 지연 쪽이었다. 검색 p95(느린 쪽 5% 경계 지연)가 0.2초, 응답까지 합친 전체 p95가 1.44초로 full-context의 17.1초보다 훨씬 빠르다.
+<span id="6-메모리-논문에서-먼저-확인할-숫자"></span>이 논문을 읽고 나니 앞 리뷰들 수치가 좀 다르게 보인다. Mem0는 ∆가 −6.02다. Mem0 리뷰에서 본 것처럼 Mem0의 장점은 정확도보다 지연 쪽이었다. 검색 p95(느린 쪽 5% 경계 지연)가 0.2초, 응답까지 합친 전체 p95가 1.44초로 full-context의 17.1초보다 훨씬 빠르다.
 
 같은 백본의 full-context 점수가 옆에 없으면, 컨텍스트 창으로 풀리는 문제를 메모리로 푼 걸 수도 있다.
 

@@ -28,9 +28,9 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 
 앞에서 본 [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)에서는 메모리 갱신을 옛 메모리와 붙여 보고 나은 쪽만 남겼는데, 이 논문은 같은 생각을 프롬프트 최적화에 적용한다.
 
-## 1. 새 프롬프트가 어제의 정답을 망칠 때
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM continual learning은 새 지식과 기술을 배우면서 이미 배운 것을 잃지 않아야 한다. 기존 방법은 대부분 파라미터를 어떻게 갱신할지를 설계한다. LoRA(저랭크 어댑터 학습), replay(옛 데이터를 섞어 다시 학습), GRPO(그룹 내 상대 보상으로 하는 강화학습) 같은 것들이다. 효과는 있지만 학습 비용이 크다.
+<span id="1-새-프롬프트가-어제의-정답을-망칠-때"></span>LLM continual learning은 새 지식과 기술을 배우면서 이미 배운 것을 잃지 않아야 한다. 기존 방법은 대부분 파라미터를 어떻게 갱신할지를 설계한다. LoRA(저랭크 어댑터 학습), replay(옛 데이터를 섞어 다시 학습), GRPO(그룹 내 상대 보상으로 하는 강화학습) 같은 것들이다. 효과는 있지만 학습 비용이 크다.
 
 ![Figure 1 · EFRE 개요. 배치마다 후보 프롬프트를 만들고, 현재 과제 개선과 과거 사례 유지를 모두 통과하면 refinement, 과거 사례를 못 지키면 다른 함수로 reuse, 그것도 안 되면 새 함수 emergence](https://momozzing.github.io/assets/images/from-a-prompt-to-repertoires/fig1-overview-evolving-functional.png)
 
@@ -44,13 +44,13 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 
 기여는 세 가지로 정리한다. 프롬프트 최적화의 두 한계(덮어쓰기, 사례별 규칙 축적) 확인, EFRE 제안, 그리고 continual learning과 단일 과제 양쪽에서의 실증.
 
-## 2. 기존 프롬프트 최적화의 제약
+## **2. Related Work**
 
-<span id="2-related-work"></span>Continual learning 쪽은 replay·정규화·파라미터 격리·PEFT·RL로 stability–plasticity 트레이드오프를 다뤄 왔고, 최근에는 LLM과 언어 에이전트로 범위가 넓어졌다. 비파라미터 최적화 쪽은 프롬프트·컨텍스트·메모리 같은 텍스트 상태를 피드백과 반성으로 고치는 방법들이다. GEPA와 ACE가 대표다. EFRE는 이 텍스트 상태를 하나가 아니라 function 들의 repertoire로 조직한다는 점이 다르다.
+<span id="2-기존-프롬프트-최적화의-제약"></span>Continual learning 쪽은 replay·정규화·파라미터 격리·PEFT·RL로 stability–plasticity 트레이드오프를 다뤄 왔고, 최근에는 LLM과 언어 에이전트로 범위가 넓어졌다. 비파라미터 최적화 쪽은 프롬프트·컨텍스트·메모리 같은 텍스트 상태를 피드백과 반성으로 고치는 방법들이다. GEPA와 ACE가 대표다. EFRE는 이 텍스트 상태를 하나가 아니라 function 들의 repertoire로 조직한다는 점이 다르다.
 
-## 3. 여러 프롬프트를 유지하고 선택하는 절차
+## **3. Methodology**
 
-<span id="3-methodology"></span><span id="31-problem-statement"></span>파라미터가 고정된 모델 Φ 가 있다. 단계 t 마다 학습 배치가 들어오고, 학습기는 외부 텍스트 상태 S를 갱신한다. S에는 프롬프트·스킬 같은 텍스트가 들어간다. 평가는 각 단계의 held-out 평가셋에서 하고, 이 평가셋은 S 갱신에 절대 쓰지 않는다.
+<span id="3-여러-프롬프트를-유지하고-선택하는-절차"></span><span id="31-problem-statement"></span>파라미터가 고정된 모델 Φ 가 있다. 단계 t 마다 학습 배치가 들어오고, 학습기는 외부 텍스트 상태 S를 갱신한다. S에는 프롬프트·스킬 같은 텍스트가 들어간다. 평가는 각 단계의 held-out 평가셋에서 하고, 이 평가셋은 S 갱신에 절대 쓰지 않는다.
 
 지표는 continual learning의 고전 두 가지다. plasticity는 현재 과제 점수가 학습 전후로 얼마나 올랐는가. stability는 이전 과제들의 점수가 이번 단계 전후로 평균 얼마나 변했는가. 음수면 잊은 것, 0 이면 변화 없음, 양수면 뒤로 전이된 것이다. 부록을 보면 stability는 "이번 단계 직전 대비"라서, 처음 배웠을 때 대비로 재는 누적 backward transfer 와는 다르다고 명시한다.
 
@@ -74,9 +74,9 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 
 historical consistency는 "직전 버전 대비 10% 이내 하락"이다. 부록 D.2에서 저자들도 이 손실이 갱신을 거듭하며 누적될 수 있다고 인정하고, 그래서 시스템 수준 유지는 held-out 셋의 stability로 따로 잰다고 쓴다.
 
-## 4. 과제를 순차적으로 학습한 결과
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>continual learning 열은 ToolUse(ToolAlpaca에서 뽑은 도구 선택·인자 구성) → FinQA(재무 보고서 표·텍스트에서 수치 계산) → SciKE-Bio(SciKnowEval의 생물 객관식) 순서다. 데이터와 평가 프로토콜은 Harrington et al.(2026)을 따른다. 단계마다 끝나면 현재 과제와 이전 과제를 모두 평가한다.
+<span id="4-과제를-순차적으로-학습한-결과"></span><span id="41-experimental-setup"></span>continual learning 열은 ToolUse(ToolAlpaca에서 뽑은 도구 선택·인자 구성) → FinQA(재무 보고서 표·텍스트에서 수치 계산) → SciKE-Bio(SciKnowEval의 생물 객관식) 순서다. 데이터와 평가 프로토콜은 Harrington et al.(2026)을 따른다. 단계마다 끝나면 현재 과제와 이전 과제를 모두 평가한다.
 
 단일 과제 실험은 HotpotQA(위키 기반 다중홉 QA), IFBench(검증 가능한 제약을 지키는 지시 따르기), AIME-2025(2025년 미국 수학 초청 시험 30문제), LiveBench-Math 네 개. 에이전트 continual learning은 Continual Learning Bench의 환경 여섯 개다.
 
@@ -134,9 +134,9 @@ EFRE는 평균 49.04로 GEPA 46.22, ACE 44.87, GRPO 42.12를 넘고, GPT-5.6-Lun
 
 AIME-2025에서는 GRPO가 38.00으로 가장 높고 EFRE†는 36.00이다. Table 3에서 GEPA+Merge가 규칙을 병합하는 구체적인 절차는 설명이 부족해 해석에서 제외했다.
 
-## 5. 새 환경으로 넓힌 실험
+## **5. Extension: EFRE for Agent Continual Learning**
 
-<span id="5-extension-efre-for-agent-continual-learning"></span>Continual Learning Bench의 가벼운 scaffold를 그대로 쓰고, 모든 방법을 같은 agent–environment 루프에 넣는다. EFRE에서는 frozen LLM 하나가 과제 실행, function 선택, refinement를 다 한다. 관찰이 들어오면 function을 고르고 그 프롬프트 아래서 행동을 만든다. 상호작용 피드백으로 function을 갱신하고, 과거 상호작용을 재생(replay)해서 historical consistency를 확인한다.
+<span id="5-새-환경으로-넓힌-실험"></span>Continual Learning Bench의 가벼운 scaffold를 그대로 쓰고, 모든 방법을 같은 agent–environment 루프에 넣는다. EFRE에서는 frozen LLM 하나가 과제 실행, function 선택, refinement를 다 한다. 관찰이 들어오면 function을 고르고 그 프롬프트 아래서 행동을 만든다. 상호작용 피드백으로 function을 갱신하고, 과거 상호작용을 재생(replay)해서 historical consistency를 확인한다.
 
 여섯 환경은 Blind Spectrum Monitoring, Codebase Adaptation, Cohort Studies, Database Exploration, Exploitable Poker, Sales Prediction 이다. 점수는 벤치마크가 정한 기준 보상을 0, 상한 보상을 100으로 둔 정규화 보상이라 음수가 나올 수 있다. 정확도가 아니다.
 
@@ -150,9 +150,9 @@ ACE는 두 백본 모두에서 ICL보다 못한 환경이 여럿이다(Qwen3-8B�
 
 표준편차가 4~8인데 Qwen3-8B의 Exploitable Poker(6.0 ± 5.1 대 GEPA 0.0 ± 5.9)처럼 차이가 표준편차 안에 드는 칸도 있다. 세 번 반복한 결과다.
 
-## 6. 이전 과제를 다시 푸는 이유
+## **6. Conclusions**
 
-<span id="6-conclusions"></span>EFRE는 LLM을 고정한 채 프롬프트로 표현된 function 들의 repertoire를 진화시키는 비파라미터 continual learning 방법이다. historical consistency 검사가 refinement·reuse·emergence를 결정한다. 실험에서 망각이 줄고 최종 평균이 오르며, 단일 과제에서도 이득이 있었고, 최소 에이전트 확장에서도 개선을 봤다고 정리한다.
+<span id="6-이전-과제를-다시-푸는-이유"></span>EFRE는 LLM을 고정한 채 프롬프트로 표현된 function 들의 repertoire를 진화시키는 비파라미터 continual learning 방법이다. historical consistency 검사가 refinement·reuse·emergence를 결정한다. 실험에서 망각이 줄고 최종 평균이 오르며, 단일 과제에서도 이득이 있었고, 최소 에이전트 확장에서도 개선을 봤다고 정리한다.
 
 원문에 Limitations 절은 없다. 부록 곳곳에 흩어진 단서를 모으면 이렇다. continual learning 열은 과제 세 개짜리 하나뿐이고, 순서를 바꾼 실험은 없다. historical consistency는 직전 버전 대비라 손실이 누적될 수 있다(D.2). reuse 탐색이 실패했다는 것은 "만든 후보들이 조건을 못 넘었다"는 것이지 "어떤 수정도 양립 불가"라는 뜻은 아니다(D.2). 비용 표(Table 10)는 API 입력 토큰을 뺀 금액이고, 추론 시 selector 호출 비용은 어디에도 없다.
 
@@ -160,9 +160,9 @@ ACE는 두 백본 모두에서 ICL보다 못한 환경이 여럿이다(Qwen3-8B�
 
 50개 상한에 실제로 닿은 경우가 있는지, 닿으면 어떻게 되는지는 실험이 없다. 과제 세 개에서 최대 19개까지 생겼으니 과제가 열 개쯤 되면 상한이 문제가 될 수 있다.
 
-## 7. 프롬프트 갱신의 회귀 검사
+## **7. 지금 관점: 프롬프트 갱신에 회귀 테스트를 붙이는 방법**
 
-<span id="7-지금-관점-프롬프트-갱신에-회귀-테스트를-붙이는-방법"></span>이 논문을 메모리 글로 읽으면 "갱신을 언제 받아들일 것인가"의 문제다. [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)는 후보 갱신을 옛 메모리와 비교해 나은 쪽을 남겼고, [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)는 playbook의 어떤 교훈을 남길지를 무작위 실험으로 정했다.
+<span id="7-프롬프트-갱신의-회귀-검사"></span>이 논문을 메모리 글로 읽으면 "갱신을 언제 받아들일 것인가"의 문제다. [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)는 후보 갱신을 옛 메모리와 비교해 나은 쪽을 남겼고, [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)는 playbook의 어떤 교훈을 남길지를 무작위 실험으로 정했다.
 
 EFRE는 여기에 "과거에 성공한 사례 20개에서 점수가 10% 넘게 빠지면 반려"라는 규칙을 둔다. 소프트웨어로 치면 프롬프트 변경 PR에 회귀 테스트를 붙인 것이고, 테스트가 깨지면 다른 모듈에 넣어 보고, 그래도 안 되면 모듈을 새로 판다. [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)가 성공한 행동을 코드로 저장해 skill library를 키웠다면, 여기서는 프롬프트가 그 단위다.
 

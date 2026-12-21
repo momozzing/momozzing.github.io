@@ -30,9 +30,9 @@ header:
 
 앞에서 본 [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)가 성공한 행동을 스킬로 저장하는 쪽이었다면, 이 논문은 그 저장이 누구한테 얼마나 도움이 되는지를 묻는다.
 
-## 1. 좋은 지시를 만드는 모델과 잘 쓰는 모델
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM 에이전트는 모델 하나로 돌지 않는다. 프롬프트·스킬·메모리·도구로 이루어진 harness 위에서 돈다. 논문은 이 harness를 "모델 파라미터를 바꾸지 않고 실행 방식을 정하는, 편집 가능한 바깥쪽 상태"로 정의한다. 사람이 손으로 짠 harness는 배포 환경에서 잘 깨진다. 과제 분포가 바뀌고, 엣지 케이스가 나오고, 쓸 만한 절차는 실제 과제를 돌려 본 뒤에야 보인다.
+<span id="1-좋은-지시를-만드는-모델과-잘-쓰는-모델"></span>LLM 에이전트는 모델 하나로 돌지 않는다. 프롬프트·스킬·메모리·도구로 이루어진 harness 위에서 돈다. 논문은 이 harness를 "모델 파라미터를 바꾸지 않고 실행 방식을 정하는, 편집 가능한 바깥쪽 상태"로 정의한다. 사람이 손으로 짠 harness는 배포 환경에서 잘 깨진다. 과제 분포가 바뀌고, 엣지 케이스가 나오고, 쓸 만한 절차는 실제 과제를 돌려 본 뒤에야 보인다.
 
 그래서 실행 증거(실패, 피드백, 궤적, 성공한 절차)를 harness에 다시 써 넣는 방식이 나왔고, 논문은 이를 harness self-evolution이라 부른다. 갱신을 만드는 LLM 역할을 evolver 라 부른다.
 
@@ -50,15 +50,15 @@ Qwen3-32B의 이득은 MCP에서 1.0점이지만 SWE에서는 4.4점으로 Claud
 
 *[원문 Figure 2 · PDF 2쪽](https://arxiv.org/pdf/2605.30621v1#page=2) — 실행 환경을 갱신하는 능력과 갱신된 환경에서 얻는 효과를 비교한 결과.*
 
-## 2. 스스로 실행 환경을 고치는 연구
+## **2. Related Work**
 
-<span id="2-related-work"></span>harness engineering 쪽은 프롬프트, 도구, 메모리, 스킬, 코드 등 어떤 산출물을 에이전트에 노출하느냐로 갈린다. 자기진화 쪽은 Reflexion, Self-Refine 같은 에피소드 단위 언어 피드백에서 출발해, 최근에는 프롬프트·메모리·스킬·도구 자체를 갱신 단위로 삼는다. 논문은 이 계열의 평가가 "갱신 절차 하나 + 에이전트 하나 + 벤치마크 하나"의 end-to-end 점수를 보고하기 때문에, base 능력·갱신 능력·득 능력 세 가지가 섞인다고 본다.
+<span id="2-스스로-실행-환경을-고치는-연구"></span>harness engineering 쪽은 프롬프트, 도구, 메모리, 스킬, 코드 등 어떤 산출물을 에이전트에 노출하느냐로 갈린다. 자기진화 쪽은 Reflexion, Self-Refine 같은 에피소드 단위 언어 피드백에서 출발해, 최근에는 프롬프트·메모리·스킬·도구 자체를 갱신 단위로 삼는다. 논문은 이 계열의 평가가 "갱신 절차 하나 + 에이전트 하나 + 벤치마크 하나"의 end-to-end 점수를 보고하기 때문에, base 능력·갱신 능력·득 능력 세 가지가 섞인다고 본다.
 
 여기서는 에이전트와 evolver를 독립적으로 바꿔 가며 두 능력을 따로 잰다.
 
-## 3. 갱신 능력과 활용 능력을 분리하는 실험
+## **3. Harness-Evolution Capabilities**
 
-<span id="3-harness-evolution-capabilities"></span>실행 경험을 살펴보고 다음 시도에 쓸 지시와 도구 구성을 바꾸는 한 주기는 다음과 같다.
+<span id="3-갱신-능력과-활용-능력을-분리하는-실험"></span>실행 경험을 살펴보고 다음 시도에 쓸 지시와 도구 구성을 바꾸는 한 주기는 다음과 같다.
 
 ![Figure 1 · 경험을 진단해 프롬프트와 도구, 스킬을 바꾸는 순환](https://momozzing.github.io/assets/images/harness-updating-is-not-harness-benefit/fig1-p1.png)
 
@@ -74,9 +74,9 @@ harness-updating 능력 $\Delta_{update}(e)$는 고정된 anchor 에이전트 �
 
 갱신 능력은 평균으로, 활용 능력은 세 가지 갱신 중 최댓값으로 잰다. 특정 갱신 하나만 잘 맞아도 점수가 올라가므로 약한 모델의 활용 능력이 낮다는 해석에는 보수적인 기준이다.
 
-## 4. 모델과 과제에 따라 달라진 이득
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>벤치마크는 셋이다. SWE-bench Verified(SWE, 실제 GitHub 이슈를 패치로 고치는 소프트웨어 엔지니어링 벤치마크, 500개), MCP-Atlas(MCP, 실제 MCP 서버 36개·도구 220개 위에서 3~6번의 도구 호출로 과제를 푸는 벤치마크, 500개), SkillsBench(SB, 11개 도메인에서 스킬을 써서 과제를 푸는 벤치마크, 86개)다. 세 벤치마크의 구성은 아래 표에 있다.
+<span id="4-모델과-과제에-따라-달라진-이득"></span><span id="41-experimental-setup"></span>벤치마크는 셋이다. SWE-bench Verified(SWE, 실제 GitHub 이슈를 패치로 고치는 소프트웨어 엔지니어링 벤치마크, 500개), MCP-Atlas(MCP, 실제 MCP 서버 36개·도구 220개 위에서 3~6번의 도구 호출로 과제를 푸는 벤치마크, 500개), SkillsBench(SB, 11개 도메인에서 스킬을 써서 과제를 푸는 벤치마크, 86개)다. 세 벤치마크의 구성은 아래 표에 있다.
 
 ![Table 4 · 세 벤치마크의 과제 수, 도메인 수, 과제당 제공 자원](https://momozzing.github.io/assets/images/harness-updating-is-not-harness-benefit/table4-dataset-statistics-nb.png)
 
@@ -146,23 +146,23 @@ HFR과 단계별 점수 모두 Sonnet 4.6 한 모델의 판정이다. 같은 Cla
 
 Take-away는 에이전트 학습 목표 둘이다. harness 호출을 학습에 넣을 것, 긴 궤적에서의 지시 준수를 강화할 것.
 
-## 5. 두 능력을 따로 측정하는 이유
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>harness self-evolution을 갱신 능력과 득 능력으로 나눠 7개 모델, 3개 벤치마크에서 쟀다. 갱신 능력은 base 능력과 무관하게 평평하고, 9B evolver도 Opus 4.6 evolver와 비슷한 이득을 낸다. 갱신으로 얻는 이득은 모델 크기 순서와 일치하지 않는다. 실행 중 지시를 꺼내 쓰고 끝까지 지키는지도 확인해야 한다. 예산은 evolver보다 에이전트에, 학습은 harness 호출과 긴 지시 준수에 쓰라는 게 결론이다.
+<span id="5-두-능력을-따로-측정하는-이유"></span>harness self-evolution을 갱신 능력과 득 능력으로 나눠 7개 모델, 3개 벤치마크에서 쟀다. 갱신 능력은 base 능력과 무관하게 평평하고, 9B evolver도 Opus 4.6 evolver와 비슷한 이득을 낸다. 갱신으로 얻는 이득은 모델 크기 순서와 일치하지 않는다. 실행 중 지시를 꺼내 쓰고 끝까지 지키는지도 확인해야 한다. 예산은 evolver보다 에이전트에, 학습은 harness 호출과 긴 지시 준수에 쓰라는 게 결론이다.
 
-## 6. 최댓값과 표본 크기의 영향
+## **6. Limitations**
 
-<span id="6-limitations"></span>가중치를 고치는 fine-tuning, RL, 가중치 갱신과 harness 갱신을 섞는 하이브리드는 다루지 않는다. 모델 7개는 대표적이지만 전부는 아니고, 모델 계열·크기·학습 레시피·배포 비용에 따라 두 능력이 어떻게 변하는지는 더 넓은 격자가 필요하다고 적는다.
+<span id="6-최댓값과-표본-크기의-영향"></span>가중치를 고치는 fine-tuning, RL, 가중치 갱신과 harness 갱신을 섞는 하이브리드는 다루지 않는다. 모델 7개는 대표적이지만 전부는 아니고, 모델 계열·크기·학습 레시피·배포 비용에 따라 두 능력이 어떻게 변하는지는 더 넓은 격자가 필요하다고 적는다.
 
 논문이 안 적은 한계도 있다. evolver 프롬프트는 하나로 고정이고 진화 예산도 같다. 9B가 Opus만큼 한다는 결론은 "이 프롬프트, 이 예산, 이 세 벤치마크에서"라는 조건이 붙는다. 또 benefit의 정점이 SWE에서는 Qwen3-235B, MCP에서는 GPT-OSS-120B로 다르니 "중간 체급"이 어디인지는 벤치마크마다 다르다.
 
-## 7. 실험의 윤리적 고려
+## **7. Ethics Statement**
 
-<span id="7-ethics-statement"></span>실험은 벤치마크 과제로만 했고 개인 데이터는 쓰지 않았다. 다만 갱신된 harness가 이후 과제에 남으므로, 틀린 교훈·안전하지 않은 도구 사용 규칙·민감 정보가 harness에 써져 재사용될 수 있다고 적는다. 실험에서는 갱신을 모두 로그로 남기고 evolver가 평가 스크립트와 가중치를 못 건드리게 했지만, 실제 배포에서는 되돌리기·감사·사람 감독을 설계 요건으로 둬야 한다고 쓴다.
+<span id="7-실험의-윤리적-고려"></span>실험은 벤치마크 과제로만 했고 개인 데이터는 쓰지 않았다. 다만 갱신된 harness가 이후 과제에 남으므로, 틀린 교훈·안전하지 않은 도구 사용 규칙·민감 정보가 harness에 써져 재사용될 수 있다고 적는다. 실험에서는 갱신을 모두 로그로 남기고 evolver가 평가 스크립트와 가중치를 못 건드리게 했지만, 실제 배포에서는 되돌리기·감사·사람 감독을 설계 요건으로 둬야 한다고 쓴다.
 
-## 8. 어느 역할에 강한 모델을 쓸까
+## **8. 지금 관점: evolver에 큰 모델을 쓸 필요가 있나**
 
-<span id="8-지금-관점-evolver에-큰-모델을-쓸-필요가-있나"></span>이 블로그에서 본 자기진화 계열은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)의 반성문에서 [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)의 스킬 라이브러리, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)의 SOP와 코드로 이어진다.
+<span id="8-어느-역할에-강한-모델을-쓸까"></span>이 블로그에서 본 자기진화 계열은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)의 반성문에서 [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)의 스킬 라이브러리, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)의 SOP와 코드로 이어진다.
 
 전부 "경험을 harness에 써 넣으면 좋아진다"를 보인 논문이다. 이 논문은 그 좋아짐을 쓰는 쪽과 받는 쪽으로 쪼갠다. [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)이 메모리에 무엇을 넣느냐가 행동을 바꾼다고 했다면, 여기서는 같은 걸 넣어도 받는 모델에 따라 행동이 달라진다.
 

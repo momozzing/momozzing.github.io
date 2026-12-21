@@ -30,9 +30,9 @@ Experience-Following은 Harvard, University of Georgia, Michigan State, Universi
 
 결론부터 말하면 실행 결과를 전부 넣으면 고정 메모리보다 못하다.
 
-## 1. 전에 성공한 사례가 새 시도를 방해할 때
+## **1. Introduction**
 
-<span id="1-introduction"></span>memory addition(추가)이랑 memory deletion(삭제) 두 가지 연산만 본다. 많은 에이전트 프레임워크가 쓰는 제일 기본적인 조작이다.
+<span id="1-전에-성공한-사례가-새-시도를-방해할-때"></span>memory addition(추가)이랑 memory deletion(삭제) 두 가지 연산만 본다. 많은 에이전트 프레임워크가 쓰는 제일 기본적인 조작이다.
 
 ![Figure 1 · 실행 뒤 메모리 추가·삭제 흐름](https://momozzing.github.io/assets/images/experience-following/fig1-memory-management-workflow.png)
 
@@ -47,13 +47,13 @@ Experience-Following은 Harvard, University of Georgia, Michigan State, Universi
 1. Error propagation (오류 전파) : 과거 경험에 있던 오류가 쌓여서 미래 성능을 떨어뜨림
 2. Misaligned experience replay (어긋난 경험 재생) : 제대로 된 실행처럼 보여도 경험으로 다시 쓰면 도움이 안 되거나 잘못 이끎
 
-## 2. 과거 행동을 따르는 경향
+## **2. Background and Related Works**
 
-<span id="2-background-and-related-works"></span>에이전트 메모리를 단기·장기로 나누고, 장기 메모리 중 과거 태스크 경험을 담는 episodic memory만 다룬다고 밝힌다. 메모리 연산은 질의와 비슷한 (질의, 실행) 쌍 K개를 꺼내 데모로 쓰는 읽기, 그리고 추가·삭제로 정리한다. 기존 연구는 특정 에이전트용 설계가 많고 추가·삭제가 장기 성능에 주는 영향은 보지 않았다고 한다.
+<span id="2-과거-행동을-따르는-경향"></span>에이전트 메모리를 단기·장기로 나누고, 장기 메모리 중 과거 태스크 경험을 담는 episodic memory만 다룬다고 밝힌다. 메모리 연산은 질의와 비슷한 (질의, 실행) 쌍 K개를 꺼내 데모로 쓰는 읽기, 그리고 추가·삭제로 정리한다. 기존 연구는 특정 에이전트용 설계가 많고 추가·삭제가 장기 성능에 주는 영향은 보지 않았다고 한다.
 
-## 3. 어떤 경험을 추가해야 할까
+## **3. Addition of Memory**
 
-<span id="3-addition-of-memory"></span><span id="31-setup"></span>에이전트 네 개를 쓴다. 하나는 통제용으로 만든 합성 에이전트고, 셋은 실제 에이전트다.
+<span id="3-어떤-경험을-추가해야-할까"></span><span id="31-setup"></span>에이전트 네 개를 쓴다. 하나는 통제용으로 만든 합성 에이전트고, 셋은 실제 에이전트다.
 
 - RegAgent (합성) : 데모를 보고 선형 함수의 출력을 회귀로 근사
 - EHRAgent : 전자의무기록 질의
@@ -109,9 +109,9 @@ RegAgent에서는 메모리가 커지면 입력·출력 유사도 상관이 거�
 
 메모리를 다시 쓰는 루프에서는 손실이 계속 쌓이는 것 같다. 뒤에서 볼 [Rate-Distortion 리뷰](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 비슷한 이야기가 다시 나온다.
 
-## 4. 무엇을 지워야 할까
+## **4. Deletion of Memory**
 
-<span id="4-deletion-of-memory"></span><span id="41-setup-for-memory-deletion-experiments"></span>삭제 전략은 세 가지다.
+<span id="4-무엇을-지워야-할까"></span><span id="41-setup-for-memory-deletion-experiments"></span>삭제 전략은 세 가지다.
 
 - Periodical : 일정 기간 동안 검색 횟수가 기준 이하인 레코드를 지움
 - History-based : n번 이상 검색됐는데 그때 실행 결과 평균 효용이 기준보다 낮으면 지움
@@ -156,9 +156,9 @@ RegAgent에서는 이걸 직접 볼 수 있다. 예측값이랑 정답값 차이
 
 넣을 때는 좋은 레코드인지 모르지만, 나중에 그 레코드가 검색됐을 때 결과가 어땠는지 기록해두면 라벨이 저절로 쌓인다는 얘기로 읽었다.
 
-## 5. 추가와 삭제를 함께 결정하기
+## **5. Memory Management under Challenging Scenarios**
 
-<span id="5-memory-management-under-challenging-scenarios"></span>어려운 상황 두 가지를 본다.
+<span id="5-추가와-삭제를-함께-결정하기"></span>어려운 상황 두 가지를 본다.
 
 <span id="51-memory-management-with-task-distribution-shift"></span>EHRAgent랑 AgentDriver의 테스트셋 순서를 바꿔서 중간에 분포가 바뀌게 만든다.
 
@@ -174,9 +174,9 @@ AgentDriver에서는 엄격한 평가로 추가만 한 버전(strict addition)�
 
 <span id="52-memory-management-with-resource-constraints"></span>메모리 용량을 초기 크기(EHRAgent 100, AgentDriver 180)로 고정한다. 주기적 삭제를 먼저 하고, 그래도 넘치면 평균 효용이 제일 낮은 레코드 하나만 지우도록 combined 정책을 바꾼다. 이렇게 하면 고정 메모리 버전보다 성능이 높다. 저장 공간이 작아도 관련 있고 품질 좋은 레코드만 남기면 된다.
 
-## 6. 고정 메모리와의 비교가 알려 주는 것
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>conclusion 부분을 보면, 추가와 삭제로 에이전트 메모리 관리를 연구했고, experience-following 현상과 거기서 나오는 두 문제(오류 전파, 어긋난 경험 재생)를 보였다고 한다. 그리고 평가기를 얼마나 믿을 수 있느냐가 결정적이고, 메모리 관리에 평가기 신호를 같이 써야 한다고 한다.
+<span id="6-고정-메모리와의-비교가-알려-주는-것"></span>conclusion 부분을 보면, 추가와 삭제로 에이전트 메모리 관리를 연구했고, experience-following 현상과 거기서 나오는 두 문제(오류 전파, 어긋난 경험 재생)를 보였다고 한다. 그리고 평가기를 얼마나 믿을 수 있느냐가 결정적이고, 메모리 관리에 평가기 신호를 같이 써야 한다고 한다.
 
 논문이 밝힌 한계는 두 가지다.
 
@@ -189,9 +189,9 @@ AgentDriver에서는 엄격한 평가로 추가만 한 버전(strict addition)�
 
 정리하면 메모리를 키우는 것보다 무엇을 넣고 무엇을 지우는지가 성능을 더 크게 바꾼다는 실험 논문이다.
 
-## 7. 경험을 재사용하기 전에 볼 지표
+## **7. 지금 관점: 경험 메모리를 붙일 때 확인할 것**
 
-<span id="7-지금-관점-경험-메모리를-붙일-때-확인할-것"></span>경험 메모리를 붙일 때 제일 먼저 하는 구현이 "일단 다 넣자"인데, Add all이 Fixed보다 못하다는 게 네 에이전트에서 다 나왔다. 평가기 차이도 크다. RegAgent에서 Coarse(C1) 63.18, Strict 70.95로 7점 넘게 차이 난다.
+<span id="7-경험을-재사용하기-전에-볼-지표"></span>경험 메모리를 붙일 때 제일 먼저 하는 구현이 "일단 다 넣자"인데, Add all이 Fixed보다 못하다는 게 네 에이전트에서 다 나왔다. 평가기 차이도 크다. RegAgent에서 Coarse(C1) 63.18, Strict 70.95로 7점 넘게 차이 난다.
 
 무엇을 넣을지 거르는 평가기를 대충 만들면 메모리를 붙인 의미가 없을 것 같다.
 

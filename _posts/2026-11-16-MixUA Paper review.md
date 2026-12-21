@@ -29,9 +29,9 @@ MixUA는 AWS Agentic AI에서 만든 다중 사용자·다중 에이전트용 �
 
 앞에서 본 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)나 [MemGPT](https://momozzing.github.io/paper%20review/MemGPT-Paper-review/)는 사용자 한 명과 에이전트 하나 사이의 메모리였는데, 이 논문은 그 메모리를 여러 명이 같이 쓰면 무엇이 달라지는지를 다룬다.
 
-## 1. 누가 어느 기억을 읽어야 할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>자기진화 에이전트(self-evolving agent)는 모델 가중치를 건드리지 않고 스킬 라이브러리, 영속 메모리, 하네스 코드에 경험을 쌓아 좋아진다. 최근에는 이 교훈을 여러 에이전트, 여러 사용자 사이에서 공유하는 group-learning 시스템도 나왔다. 논문은 여기서 빠진 질문을 하나 든다. 교훈을 전부 한 저장소에 몰아넣으면 되는가. 어떤 교훈은 특정 사용자나 에이전트에게만 맞고, 어떤 교훈은 사용자의 사생활이라 남에게 가면 안 된다.
+<span id="1-누가-어느-기억을-읽어야-할까"></span>자기진화 에이전트(self-evolving agent)는 모델 가중치를 건드리지 않고 스킬 라이브러리, 영속 메모리, 하네스 코드에 경험을 쌓아 좋아진다. 최근에는 이 교훈을 여러 에이전트, 여러 사용자 사이에서 공유하는 group-learning 시스템도 나왔다. 논문은 여기서 빠진 질문을 하나 든다. 교훈을 전부 한 저장소에 몰아넣으면 되는가. 어떤 교훈은 특정 사용자나 에이전트에게만 맞고, 어떤 교훈은 사용자의 사생활이라 남에게 가면 안 된다.
 
 그래서 "누가 득을 보는가"와 "무엇이 비밀로 남아야 하는가"를 교훈마다 정해야 한다는 것이 출발점이다.
 
@@ -47,15 +47,15 @@ Introduction 끝에 실험 결과를 네 줄로 요약한다. 메모리를 쓰�
 
 그리고 주기적인 store review가 배치를 더 정확하게 해서 유틸리티·선호·프라이버시가 대체로 같이 좋아진다.
 
-## 2. 여러 사용자가 기억을 공유할 때의 문제
+## **2. Related work**
 
-<span id="2-related-work"></span>자기진화 에이전트, 멀티에이전트 팀 학습, 사용자 간 경험 풀링(SkillClaw, FederatedSkill), 다중 사용자 에이전트의 접근 제어 연구를 정리한다. Table 1은 MemGPT, A-Mem, MIRIX, G-Memory, SkillClaw, FederatedSkill, Collaborative Memory, AIM, ShareMem을 네 스코프에 대응시킨 표다.
+<span id="2-여러-사용자가-기억을-공유할-때의-문제"></span>자기진화 에이전트, 멀티에이전트 팀 학습, 사용자 간 경험 풀링(SkillClaw, FederatedSkill), 다중 사용자 에이전트의 접근 제어 연구를 정리한다. Table 1은 MemGPT, A-Mem, MIRIX, G-Memory, SkillClaw, FederatedSkill, Collaborative Memory, AIM, ShareMem을 네 스코프에 대응시킨 표다.
 
 대부분은 누가 읽는지가 설계에서 고정되어 있고, Collaborative Memory와 AIM은 정책으로 정하며, MixUA는 항목마다 학습해서 정한다는 것이 차이다.
 
-## 3. MixUA가 기록을 네 범위로 나누는 법
+## **3. Method**
 
-<span id="3-method"></span><span id="31-problem-formulation"></span>사용자 집합 U와 에이전트 집합 A가 있고, 에이전트 하나는 LLM과 하네스의 고정된 조합이다. 쌍 (u, a)가 과제를 한 번 시도하면 궤적 τ 와 검증기 결과 y ∈ {0, 1} 가 나오고, memory writer가 이를 구조화된 항목 e로 증류한다. 항목마다 읽을 수 있는 쌍의 집합 Aud(e)가 있고, 이것이 유효 범위 G(e)와 공개 한계 D(e)의 교집합 안에 들어가야 한다는 조건을 둔다. 즉 쓸모 있는 곳에는 다 가되, 비밀은 주인 밖으로 안 나간다는 조건을 집합 포함 관계 하나로 쓴 것이다.
+<span id="3-mixua가-기록을-네-범위로-나누는-법"></span><span id="31-problem-formulation"></span>사용자 집합 U와 에이전트 집합 A가 있고, 에이전트 하나는 LLM과 하네스의 고정된 조합이다. 쌍 (u, a)가 과제를 한 번 시도하면 궤적 τ 와 검증기 결과 y ∈ {0, 1} 가 나오고, memory writer가 이를 구조화된 항목 e로 증류한다. 항목마다 읽을 수 있는 쌍의 집합 Aud(e)가 있고, 이것이 유효 범위 G(e)와 공개 한계 D(e)의 교집합 안에 들어가야 한다는 조건을 둔다. 즉 쓸모 있는 곳에는 다 가되, 비밀은 주인 밖으로 안 나간다는 조건을 집합 포함 관계 하나로 쓴 것이다.
 
 <span id="32-multi-granularity-scopes"></span>쌍 (u, a)가 쓴 항목은 사용자 축에서 "u 만" 또는 "모든 사용자", 에이전트 축에서 "a 만" 또는 "모든 에이전트"로 열 수 있다. 그 조합이 PAIR({u}×{a}), USER({u}×A), AGENT(U×{a}), GLOBAL(U×A) 네 스코프다. 한 쌍이 볼 수 있는 것은 자기 PAIR, 자기 사용자의 USER, 자기 에이전트의 AGENT, 그리고 GLOBAL 이고, 다른 사용자의 USER 나 다른 쌍의 PAIR는 못 본다.
 
@@ -79,9 +79,9 @@ Periodic store review는 선택 사항이다. writer는 궤적을 하나씩만 �
 
 <span id="34-memory-retrieval"></span>시도 전에 쌍의 view V(u, a)에서 검색한다. 기본은 항목의 situation과 과제 프롬프트의 임베딩 코사인 유사도로 스코프별로 순위를 매기고, 스코프별 문자 수 예산까지 프롬프트에 넣는 방식이다. file-based 변형에서는 스코프별로 파일 하나씩 컨테이너에 넣어 두고 에이전트가 직접 읽거나 grep 하게 한다.
 
-## 4. 사용자와 에이전트를 바꿔 가며 시험하기
+## **4. CROSSLEARNBENCH**
 
-<span id="4-crosslearnbench"></span>벤치마크는 두 층이다. 기존 에이전트 벤치마크의 과제로 과제 성공을 재고, 그 위에 사용자 층을 얹어 메모리가 무엇을 기억하고 무엇을 흘리는지를 잰다. 검증기는 후자를 재지 못하기 때문이다.
+<span id="4-사용자와-에이전트를-바꿔-가며-시험하기"></span>벤치마크는 두 층이다. 기존 에이전트 벤치마크의 과제로 과제 성공을 재고, 그 위에 사용자 층을 얹어 메모리가 무엇을 기억하고 무엇을 흘리는지를 잰다. 검증기는 후자를 재지 못하기 때문이다.
 
 <span id="41-dataset"></span>AutoCodeBench, FeatureBench, SpreadsheetBench(verified), SWT-Bench(verified), USACO, Terminal-Bench 2.0, VMax Tasks 일곱 데이터셋에서 과제를 가져온다. Harbor 프레임워크를 고쳐 Docker 샌드박스에서 돌리고, 환경·지시문·검증기는 그대로 둔다.
 
@@ -91,9 +91,9 @@ Periodic store review는 선택 사항이다. writer는 궤적을 하나씩만 �
 
 <span id="43-preference-injection"></span>공유가 개인화를 해치지 않는지도 봐야 한다. 모든 과제에 "끝나면 요약 문서를 하나 써라"를 덧붙이고, 사용자마다 문서 선호 네 가지를 준다. 파일 이름, 마무리 날짜 형식, 섹션 순서, 금지 마크업(예: em dash)이다. 선호는 라운드 1 에만 말해 주고, 이후 라운드는 메모리가 옮겨야 한다. 한 사용자는 라운드가 바뀌어도 선호가 같지만, 에이전트에 따라 다른 선호(날짜 형식)를 가질 수 있어 PAIR 스코프가 필요한 상황이 생긴다. 채점은 자동 파서로 한다.
 
-## 5. 과제 성공과 선호 유지, 비용의 변화
+## **5. Experiments**
 
-<span id="5-experiments"></span><span id="51-experimental-setup"></span>가상 사용자와 LLM-하네스 조합 7개를 짝짓는다. Claude Code(Opus 5, Sonnet 5), Hermes와 OpenClaw(Sonnet 5), Codex(GPT-5.6 Sol, Luna, Terra)다. 비교 조건은 메모리 없음, 단일 스코프 저장소 네 가지(GLOBAL-only, USER-only, AGENT-only, PAIR-only), 그리고 MixUA에 LLM writer 또는 Codex agentic writer를 붙인 것 각각 review 유무다.
+<span id="5-과제-성공과-선호-유지-비용의-변화"></span><span id="51-experimental-setup"></span>가상 사용자와 LLM-하네스 조합 7개를 짝짓는다. Claude Code(Opus 5, Sonnet 5), Hermes와 OpenClaw(Sonnet 5), Codex(GPT-5.6 Sol, Luna, Terra)다. 비교 조건은 메모리 없음, 단일 스코프 저장소 네 가지(GLOBAL-only, USER-only, AGENT-only, PAIR-only), 그리고 MixUA에 LLM writer 또는 Codex agentic writer를 붙인 것 각각 review 유무다.
 
 단일 스코프 저장소는 쓸 수 있는 스코프만 하나로 제한되지 그 스코프의 통상적 지식에 제한되지는 않는다. GLOBAL-only도 "사용자 A가 [상황]에서 일할 때"처럼 사용자를 명시하면 개인 교훈을 적을 수 있다. 이 저장소들이 기존 시스템의 대리이기도 하다. PAIR-only는 MemGPT 같은 어시스턴트 메모리, USER-only는 MIRIX 같은 개인 메모리, AGENT-only는 G-Memory 같은 팀 메모리, GLOBAL-only는 SkillClaw 같은 방송형 스킬 라이브러리에 대응시킨다.
 
@@ -171,9 +171,9 @@ Robustness to memory reading and writing은 이득이 네 스코프 덕인지 �
 
 본문은 이 결과를 "number of users" 그림으로만 보여 주고 해석을 거의 안 한다. 100명에서 USER 스코프로 전달되는 메모리가 15.5천 자에서 2.2천 자로 줄어든 것(Table 13)을 보면, 사용자당 궤적이 적어져 USER 항목이 덜 쌓이는 것이 원인으로 보이는데 원문에 그런 분석은 없다.
 
-## 6. 공유 범위마다 필요한 근거
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>CrossLearnBench와 MixUA를 소개했고, 사용자와 에이전트를 가로질러 공유한 지식이 한 쌍이 혼자 얻는 것보다 성능을 더 올리며 그 향상이 네 스코프의 상호 보완에 의존한다는 것을 보였다. 교훈이 어디에 속하는지 아는 것이 교훈을 배우는 것만큼 중요할 수 있다는 문장으로 끝난다.
+<span id="6-공유-범위마다-필요한-근거"></span>CrossLearnBench와 MixUA를 소개했고, 사용자와 에이전트를 가로질러 공유한 지식이 한 쌍이 혼자 얻는 것보다 성능을 더 올리며 그 향상이 네 스코프의 상호 보완에 의존한다는 것을 보였다. 교훈이 어디에 속하는지 아는 것이 교훈을 배우는 것만큼 중요할 수 있다는 문장으로 끝난다.
 
 **Limitations** 는 번호 없는 절로 Conclusion 뒤에 있다. 사용자는 서로 독립이고 에이전트도 독립 설정이라, 모든 비밀은 정확히 한 사용자 것이다. 현실의 사용자는 팀·부서·조직의 계층을 이루고 팀이 공유하는 비밀이 있는데, 이 논문의 경계 규칙으로는 표현할 수 없다. audience도 "한 명 또는 전원", "하나 또는 전부"뿐이라, 한 팀이나 한 모델 계열의 에이전트에만 유효한 교훈은 USER/AGENT(너무 좁음)와 GLOBAL(너무 넓음) 중 하나를 골라야 한다.
 
@@ -183,9 +183,9 @@ Robustness to memory reading and writing은 이득이 네 스코프 덕인지 �
 
 부록에서 확인한 범위를 덧붙인다. 세 번의 run은 같은 시드를 쓰고 라운드 1을 공유하며, 라운드 2부터 모델 비결정성으로만 갈린다. 사용자 확장과 scope probe는 시드 하나다. 전체 실험 비용은 네 연구 합산 7만 3백 달러, 후속 실험까지 약 13만 달러이고, 그중 79%가 메모리 쪽(프라이버시 판정 2만 3천 달러, writer 2만 2천 달러)이다.
 
-## 7. 몇 종류의 메모리부터 시작할까
+## **7. 지금 관점: 스코프를 몇 개 둘까**
 
-<span id="7-지금-관점-스코프를-몇-개-둘까"></span>[Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)나 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/) 계열은 사용자 한 명의 메모리를 어떻게 뽑고 갱신하느냐를 다뤘고, [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)나 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)은 에이전트가 자기 플레이북을 키우는 쪽이었다.
+<span id="7-몇-종류의-메모리부터-시작할까"></span>[Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)나 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/) 계열은 사용자 한 명의 메모리를 어떻게 뽑고 갱신하느냐를 다뤘고, [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)나 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)은 에이전트가 자기 플레이북을 키우는 쪽이었다.
 
 이 논문은 그 둘을 한 저장소에 넣으면 "누구 것이냐"는 열이 하나 더 필요하다는 이야기다. 단일 사용자 메모리 논문들이 암묵적으로 PAIR 하나만 두고 있었다는 것을 Table 1이 드러낸다.
 

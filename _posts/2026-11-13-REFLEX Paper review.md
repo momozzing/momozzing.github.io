@@ -30,9 +30,9 @@ REFLEX는 Nanyang Technological University에서 만든 에이전트 구조다. 
 
 앞에서 본 [ARIA](https://momozzing.github.io/paper%20review/ARIA-Paper-review/)에서는 싼 모델이 언제 비싼 모델에게 물어볼지를 Q-table로 배웠는데, 이 논문은 그 자리에 텍스트를 아예 생성하지 않는 모델을 놓고 어디까지 되는지를 잰다.
 
-## 1. 선택하는 일과 작성하는 일을 나눠 보면
+## **1. Introduction**
 
-<span id="1-introduction"></span>도구를 쓰는 에이전트는 보통 생성형 LLM 하나가 거의 모든 스텝을 맡는다. 상태를 읽고, 도구를 고르고, 인자를 채우고, 계속할지 정하고, 답을 쓴다. 저자들은 이 중 많은 스텝이 "정해진 집합에서 하나 고르기"에 불과하다고 본다. 그러면 비싼 생성형 추론은 정말 필요한 상태에만 쓸 수 있지 않을까가 출발점이다.
+<span id="1-선택하는-일과-작성하는-일을-나눠-보면"></span>도구를 쓰는 에이전트는 보통 생성형 LLM 하나가 거의 모든 스텝을 맡는다. 상태를 읽고, 도구를 고르고, 인자를 채우고, 계속할지 정하고, 답을 쓴다. 저자들은 이 중 많은 스텝이 "정해진 집합에서 하나 고르기"에 불과하다고 본다. 그러면 비싼 생성형 추론은 정말 필요한 상태에만 쓸 수 있지 않을까가 출발점이다.
 
 ![Figure 1 · REFLEX 구조. 상태를 보고 Jev가 선택지와 확신도를 내고, 확신도가 임계값 이상이면 싼 실행기가, 아니면 강한 LLM이 그 스텝을 맡는다](https://momozzing.github.io/assets/images/reflex-with-jev/fig1-reflex-separates-bounded.png)
 
@@ -44,13 +44,13 @@ introduction에 적힌 결과는 두 갈래다. 자체 벤치마크 REFLEX-Sim 1
 
 논문이 abstract부터 부정적 결과를 같이 내놓는 구조다. 어디서 안 되는지를 같이 보고하는 논문은 읽을 때 믿을 범위를 정하기 쉽다.
 
-## 2. 모델 호출을 아끼는 기존 방법
+## **2. Related Work**
 
-<span id="2-related-work"></span>비용 인식 라우팅(FrugalGPT, RouteLLM, RouterBench, LLMRouterBench)은 질의마다 모델을 고르는 문제고, REFLEX는 한 궤적 안에서 두 추론 방식이 번갈아 나오게 한다. 도구 사용 평가는 BFCL, DialogTool, τ-bench, τ²-bench를 쓰는데, BFCL 로는 도구 선택 자체가 병목인지를, τ 계열로는 궤적 전체가 좋아지는지를 본다. 확신도 기반 선택적 예측 연구를 이어받아, 정확도 외에 risk-coverage 관계도 같이 보고한다.
+<span id="2-모델-호출을-아끼는-기존-방법"></span>비용 인식 라우팅(FrugalGPT, RouteLLM, RouterBench, LLMRouterBench)은 질의마다 모델을 고르는 문제고, REFLEX는 한 궤적 안에서 두 추론 방식이 번갈아 나오게 한다. 도구 사용 평가는 BFCL, DialogTool, τ-bench, τ²-bench를 쓰는데, BFCL 로는 도구 선택 자체가 병목인지를, τ 계열로는 궤적 전체가 좋아지는지를 본다. 확신도 기반 선택적 예측 연구를 이어받아, 정확도 외에 risk-coverage 관계도 같이 보고한다.
 
-## 3. 작은 결정 모델이 맡는 역할
+## **3. REFLEX**
 
-<span id="3-reflex"></span><span id="31-agent-control-as-a-selective-decision-problem"></span>스텝 $t$ 에서 관측 가능한 상태를 $s_t$, 허용된 유한 결정 집합(도구나 제어 동작)을 $A_t$ 라 하면 결정 모델 $J$ 는 선택지와 확신도를 돌려준다.
+<span id="3-작은-결정-모델이-맡는-역할"></span><span id="31-agent-control-as-a-selective-decision-problem"></span>스텝 $t$ 에서 관측 가능한 상태를 $s_t$, 허용된 유한 결정 집합(도구나 제어 동작)을 $A_t$ 라 하면 결정 모델 $J$ 는 선택지와 확신도를 돌려준다.
 
 $$(\hat a_t, c_t) = J(s_t, A_t)$$
 
@@ -70,9 +70,9 @@ $$GMR = 1 - \frac{N^{REFLEX}_{strong}}{N^{strong\text{-}only}_{strong}}$$
 
 싼 생성 모델도 스스로 "이건 강한 모델에 넘기자"고 할 수 있다. 이걸 baseline B3로 두고, 논문은 처음부터 B3를 중심 비교 대상으로 삼는다. 특화 결정 계층이 B3보다 나을 거라고 가정하지 않는다고 못 박는다.
 
-## 4. 비교군과 호출 비용을 세는 기준
+## **4. Experimental Setup**
 
-<span id="4-experimental-setup"></span>모델은 결정 계층에 버전 고정된 jev-1.13.0 API, 작은 생성 모델에 Qwen3.8-Flash, 강한 모델에 Qwen3.8-Max를 쓴다. cross-family 검증에서는 강한 모델만 Kimi K3 나 DeepSeek-V4-Pro로 바꾸고 Jev·임계값·도구·평가기는 고정한다.
+<span id="4-비교군과-호출-비용을-세는-기준"></span>모델은 결정 계층에 버전 고정된 jev-1.13.0 API, 작은 생성 모델에 Qwen3.8-Flash, 강한 모델에 Qwen3.8-Max를 쓴다. cross-family 검증에서는 강한 모델만 Kimi K3 나 DeepSeek-V4-Pro로 바꾸고 Jev·임계값·도구·평가기는 고정한다.
 
 REFLEX-Sim은 직접 만든 결정적 도구 환경이다. 직접 행동, 의미 기반 도구 선택, 짧은 워크플로, 정책이 걸린 행동, 추론이 많이 필요한 모호한 과제(C0~C4)를 덮는다. 채점은 종료 상태 assertion과 정책 제약으로 하고, 참조 궤적과의 일치는 보지 않는다. 두 번의 평가기 감사를 거쳐 v1.2.0으로 동결했고, 테스트셋은 held-out 100개 과제다.
 
@@ -86,9 +86,9 @@ REFLEX-Sim은 직접 만든 결정적 도구 환경이다. 직접 행동, 의미
 
 외부 평가는 BFCL(Berkeley Function Calling Leaderboard, 함수 선택과 "함수를 불러야 하는지" 판단을 재는 벤치마크)과 τ-style 다중 턴 검증이다. 후자는 사용자 시뮬레이터를 붙여 60개 paired 과제 × 5조건 = 300 에피소드를 돌리고, 리더보드 제출이 아닌 외부 검증으로 다룬다.
 
-## 5. 과제마다 달라지는 위임 효과
+## **5. Results**
 
-<span id="5-results"></span><span id="51-reflex-improves-the-tradeoff-between-success-and-computation"></span>동결된 REFLEX-Sim 100개 과제에서 조건별 성공률과 과제당 강한 모델 호출 수를 잰 표다.
+<span id="5-과제마다-달라지는-위임-효과"></span><span id="51-reflex-improves-the-tradeoff-between-success-and-computation"></span>동결된 REFLEX-Sim 100개 과제에서 조건별 성공률과 과제당 강한 모델 호출 수를 잰 표다.
 
 ![Table 1 · REFLEX-Sim 에서의 성공률·강한 모델 호출·GMR](https://momozzing.github.io/assets/images/reflex-with-jev/table1-quality-compute-frontier.png)
 
@@ -160,9 +160,9 @@ Kimi는 strong-only가 100%라 REFLEX 98%는 두 과제 손실이다. 토큰 감
 
 이 결과가 이 설계의 실제 가치다. 게이트가 특정 강한 모델을 흉내 내는 게 아니라 과제의 성질을 보고 자르니, 뒤 모델을 갈아 끼워도 앞단을 다시 튜닝할 필요가 없다. 모델 교체가 잦은 운영에서는 이 성질이 비용 절감보다 중요할 수 있다.
 
-## 6. 함수 선택과 전체 성공률의 차이
+## **6. Discussion**
 
-<span id="6-discussion"></span>저자들은 세 가지로 정리한다. 첫째, 유한한 제어는 별도의 계산 형태로 분리할 수 있다. REFLEX-Sim에서 66% 부분집합이 세 fallback에서 실패 0으로 자율 처리됐다.
+<span id="6-함수-선택과-전체-성공률의-차이"></span>저자들은 세 가지로 정리한다. 첫째, 유한한 제어는 별도의 계산 형태로 분리할 수 있다. REFLEX-Sim에서 66% 부분집합이 세 fallback에서 실패 0으로 자율 처리됐다.
 
 둘째, 이득은 어려움의 출처에 달렸다. BFCL은 함수 선택이 이미 거의 완벽하고, τ²-bench는 도구 선택·인자 오류가 0개라 라우터가 고칠 게 없었다. 그럴 때는 싼 캐스케이드가 경쟁력이 있고, 이는 복잡한 라우터가 단순 baseline을 꾸준히 이기지 못한다는 LLM 라우팅 쪽 증거와 맞는다.
 
@@ -172,19 +172,19 @@ Kimi는 strong-only가 100%라 REFLEX 98%는 두 과제 손실이다. 토큰 감
 
 벤치마크에 대한 제안도 있다. 정답 행동뿐 아니라 그 행동이 왜 지금 유효한지(필요한 증거, 권한 상태, 되돌릴 수 있는지, 더 물어봐도 되는지)를 주석으로 달자고 한다.
 
-## 7. 호출 비용을 줄인 조건
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>REFLEX는 유한 제어와 열린 추론을 분리한다. cross-family 비교에서 강한 호출을 약 3분의 2 줄였고, 성공률 차이는 −2포인트에서 +4포인트 사이였다. 유의한 감소는 없지만 비열등 기준은 Qwen과 DeepSeek만 통과했다. 신뢰성을 제한하는 건 권한에 달린 커밋 결정이고, 보통의 도구 선택은 문제가 안 된다. BFCL은 어느 함수를 고를지가 이미 쉬운 조건이고, τ²-bench는 대화 전체에서 위임 비용과 성공률을 함께 본다. 두 결과가 답하는 질문이 다르다.
+<span id="7-호출-비용을-줄인-조건"></span>REFLEX는 유한 제어와 열린 추론을 분리한다. cross-family 비교에서 강한 호출을 약 3분의 2 줄였고, 성공률 차이는 −2포인트에서 +4포인트 사이였다. 유의한 감소는 없지만 비열등 기준은 Qwen과 DeepSeek만 통과했다. 신뢰성을 제한하는 건 권한에 달린 커밋 결정이고, 보통의 도구 선택은 문제가 안 된다. BFCL은 어느 함수를 고를지가 이미 쉬운 조건이고, τ²-bench는 대화 전체에서 위임 비용과 성공률을 함께 본다. 두 결과가 답하는 질문이 다르다.
 
-## 8. 다른 환경에도 적용할 수 있을까
+## **Limitations**
 
-<span id="limitations"></span>결정 모델은 독점 모델 Jev 하나다. E6도 강한 모델만 바꿨으니, 다른 비생성 결정 모델이 같은 선택적 제어 행동을 보이는지는 알 수 없다. 2026년 프런티어 모델에서는 천장 효과가 여럿 있다. Kimi는 REFLEX-Sim에서 100%고, BFCL 함수 선택은 거의 완벽하다. RF-5C의 효과는 권한·위험 family에 몰려 있어 모든 에이전트 결정으로 일반화하면 안 된다. τ 평가는 300 에피소드 held-out 검증이고 다중 시도 리더보드 평가가 아니며, 네이티브 보상이 절차 차이를 놓칠 수 있다.
+<span id="8-다른-환경에도-적용할-수-있을까"></span>결정 모델은 독점 모델 Jev 하나다. E6도 강한 모델만 바꿨으니, 다른 비생성 결정 모델이 같은 선택적 제어 행동을 보이는지는 알 수 없다. 2026년 프런티어 모델에서는 천장 효과가 여럿 있다. Kimi는 REFLEX-Sim에서 100%고, BFCL 함수 선택은 거의 완벽하다. RF-5C의 효과는 권한·위험 family에 몰려 있어 모든 에이전트 결정으로 일반화하면 안 된다. τ 평가는 300 에피소드 held-out 검증이고 다중 시도 리더보드 평가가 아니며, 네이티브 보상이 절차 차이를 놓칠 수 있다.
 
 API 비용은 날짜가 박힌 스냅샷이라 가격·캐싱·리전에 따라 달라진다.
 
-## 9. 저렴한 모델부터 호출한다면
+## **8. 지금 관점: 싼 모델 캐스케이드로 충분한가**
 
-<span id="8-지금-관점-싼-모델-캐스케이드로-충분한가"></span>[ARIA](https://momozzing.github.io/paper%20review/ARIA-Paper-review/)는 싼 생성 모델이 워크플로 신호를 보고 언제 비싼 모델을 부를지를 배웠다. 이 논문의 B3가 거의 그 자리다. REFLEX는 거기서 한 발 더 가서 "고르는 일은 생성 모델도 과하다"고 묻는다.
+<span id="9-저렴한-모델부터-호출한다면"></span>[ARIA](https://momozzing.github.io/paper%20review/ARIA-Paper-review/)는 싼 생성 모델이 워크플로 신호를 보고 언제 비싼 모델을 부를지를 배웠다. 이 논문의 B3가 거의 그 자리다. REFLEX는 거기서 한 발 더 가서 "고르는 일은 생성 모델도 과하다"고 묻는다.
 
 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/) 루프의 Thought → Action에서 Action 고르기만 떼어내 다른 모델에 준 셈이다. 답은 자체 환경에서는 좋았고, 외부 두 벤치마크에서는 B3와 구분이 안 됐다.
 

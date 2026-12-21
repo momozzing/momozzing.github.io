@@ -34,9 +34,9 @@ Janus는 University of Virginia, Princeton, UCF에서 만든 메모리 갱신 �
 
 앞에서 본 [Experience-Following 리뷰](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)에서는 전부 넣으면 고정 메모리보다 못하다는 걸 봤고, 거기서는 평가기로 걸러서 넣으라고 했다. 여기서는 넣기 전에 옛 메모리랑 비교해 본다.
 
-## 1. 새 경험이 쌓일 때마다 기억을 바꿔야 할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>기존 시스템은 메모리 갱신이 앞으로의 행동을 좋게 만드는지 확인하지 않고 그냥 반영한다. 그래서 세 가지 문제가 생긴다.
+<span id="1-새-경험이-쌓일-때마다-기억을-바꿔야-할까"></span>기존 시스템은 메모리 갱신이 앞으로의 행동을 좋게 만드는지 확인하지 않고 그냥 반영한다. 그래서 세 가지 문제가 생긴다.
 
 1. 지금 태스크에는 도움이 되는 갱신이 쓸모 있던 지식을 덮어쓴다
 2. 너무 구체적인 규칙이 들어온다
@@ -50,9 +50,9 @@ Figure 1 그래프를 보면 태스크가 진행되면서 테스트 정확도가
 
 위쪽은 태스크마다 메모리를 M1, M2, ..., MT로 갱신하는 흐름이다. 아래쪽은 Qwen3-8B GPQA에서 DC-RS, ExpeL의 중간 메모리 스냅샷으로 잰 테스트 정확도다. DC-RS와 ExpeL은 아래 3.1에서 설명하는 기존 갱신기다. 갱신을 많이 한다고 앞으로의 행동이 항상 나아지지는 않는다.
 
-## 2. 이전 기억과 새 후보를 비교하는 Janus
+## **2. Method**
 
-<span id="2-method"></span><span id="21-problem-setting"></span>LLM이 태스크를 하나씩 풀면서 외부 메모리를 들고 간다. 풀고 나서 피드백을 받으면 기존 갱신기가 새 후보 메모리를 만든다. 기존 방법은 이 후보를 바로 쓰는데, Janus는 이전 메모리와 후보 중 하나를 고르는 배포 결정으로 다룬다.
+<span id="2-이전-기억과-새-후보를-비교하는-janus"></span><span id="21-problem-setting"></span>LLM이 태스크를 하나씩 풀면서 외부 메모리를 들고 간다. 풀고 나서 피드백을 받으면 기존 갱신기가 새 후보 메모리를 만든다. 기존 방법은 이 후보를 바로 쓰는데, Janus는 이전 메모리와 후보 중 하나를 고르는 배포 결정으로 다룬다.
 
 <span id="22-janus-plug-in-memory-control"></span>ExpeL, DC-RS 같은 기존 갱신기를 감싸는 플러그인이다. 갱신 규칙 자체는 안 바꾼다. 태스크 `t`에서 기존 갱신기가 후보 메모리 `M̂_t`를 내놓으면, Janus가 이걸 쓸지 이전 메모리 `M_{t-1}`을 유지할지 정한다.
 
@@ -87,9 +87,9 @@ boundary는 따로 고르는 게 아니라 비교를 돌릴 때마다 생긴다.
 
 논문에서는 coverage와 boundary를 합쳐 support set이라 부르고, 여기에 fresh를 더한 걸 evaluation set이라 부른다. 크기는 support set 20개(coverage 12, boundary 8)에 fresh 5개다.
 
-## 3. 갱신 기준에 따라 바뀌는 성능과 비용
+## **3. Experiment**
 
-<span id="3-experiment"></span><span id="31-experimental-settings"></span>데이터셋 여섯 개(MATH500, GPQA Diamond, MMLU-Pro Eng./Phy., APIBench-HF, HumanEval), 백본 두 개(Qwen3-8B, DeepSeek-V4-Flash), 갱신기 두 개로 실험했다. 비교 대상은 넷이다.
+<span id="3-갱신-기준에-따라-바뀌는-성능과-비용"></span><span id="31-experimental-settings"></span>데이터셋 여섯 개(MATH500, GPQA Diamond, MMLU-Pro Eng./Phy., APIBench-HF, HumanEval), 백본 두 개(Qwen3-8B, DeepSeek-V4-Flash), 갱신기 두 개로 실험했다. 비교 대상은 넷이다.
 
 - Memory-free : 메모리 없이 LLM만으로 푸는 기준선
 - ExpRAG : 임베딩이 비슷한 과거 태스크 top-k를 그대로 가져오는 방법
@@ -161,13 +161,13 @@ coverage는 본 분포를 넓게 대표하고, boundary는 메모리에 따라 �
 
 K는 20일 때 가장 좋았다. τ가 −0.1이면 72.8로 기준선 73.4보다 낮다. 0.2에서는 82.1이지만 비교 비율이 90.8%로 오른다. 정확도가 임계값에 비례해 올라가지는 않으므로 평가 비용까지 묶어서 고를 필요가 있다.
 
-## 4. 다른 메모리 갱신 방식
+## **4. Related Work**
 
-<span id="4-related-work"></span>ExpeL, Dynamic Cheatsheet 같은 순차 메모리 방법과 피드백으로 테스트 시점에 적응하는 연구를 정리한다. 기존 방법은 메모리를 어떻게 만들고 갱신할지에 집중하고 새 메모리를 바로 쓴다고 가정하는데, Janus는 그걸 쓸지 말지를 다룬다고 한다.
+<span id="4-다른-메모리-갱신-방식"></span>ExpeL, Dynamic Cheatsheet 같은 순차 메모리 방법과 피드백으로 테스트 시점에 적응하는 연구를 정리한다. 기존 방법은 메모리를 어떻게 만들고 갱신할지에 집중하고 새 메모리를 바로 쓴다고 가정하는데, Janus는 그걸 쓸지 말지를 다룬다고 한다.
 
-## 5. 검증을 거친 갱신의 범위
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>메모리 갱신을 배포 결정으로 다룬 논문이다. 국소적으로 만든 메모리를 무조건 받아들이던 걸, 어떤 메모리가 앞으로의 추론에 쓰일지 통제하는 쪽으로 바꿨다.
+<span id="5-검증을-거친-갱신의-범위"></span>메모리 갱신을 배포 결정으로 다룬 논문이다. 국소적으로 만든 메모리를 무조건 받아들이던 걸, 어떤 메모리가 앞으로의 추론에 쓰일지 통제하는 쪽으로 바꿨다.
 
 conclusion 부분을 보면 순차적으로 바뀌는 메모리는 경험을 더 많이 저장하거나 더 자주 갱신하는 것과는 다른 스케일링 문제라고 한다. 이력이 길어질수록 추가 추론을 어디에 쓸지가 중요해지고, 새 메모리를 다 믿어서도 안 되고 모든 갱신을 비싸게 검증할 필요도 없다. 그래서 메모리를 잘 쓰는 것뿐 아니라, 고치는 게 비용만큼 가치가 있는지 판단하는 장치도 필요하다고 본다.
 
@@ -179,9 +179,9 @@ conclusion 부분을 보면 순차적으로 바뀌는 메모리는 경험을 더
 
 여태까지 메모리 갱신은 LLM이 제안하면 그대로 반영했다면, 이 방법은 옛 메모리와 비교해서 나을 때만 반영한다.
 
-## 6. 기존 시스템에 검증 단계를 붙인다면
+## **6. 지금 관점: 메모리 갱신에 적용해볼 만한 부분**
 
-<span id="6-지금-관점-메모리-갱신에-적용해볼-만한-부분"></span>앞에서 본 Mem0, Zep, A-MEM은 갱신할 때 LLM 판단을 그대로 믿었다. 추가·수정·삭제를 LLM이 고르거나, 모순을 LLM이 판단해서 옛 사실을 무효화하거나, 이웃 메모리를 LLM이 고쳐 쓴다. 고친 다음에 그게 나아졌는지 재보는 단계는 없었다. Experience-Following은 넣기 전에 평가기로 거르고, Janus는 후보를 만든 뒤 배포 전에 옛 버전과 맞붙여서 나쁘면 옛 메모리를 유지한다.
+<span id="6-기존-시스템에-검증-단계를-붙인다면"></span>앞에서 본 Mem0, Zep, A-MEM은 갱신할 때 LLM 판단을 그대로 믿었다. 추가·수정·삭제를 LLM이 고르거나, 모순을 LLM이 판단해서 옛 사실을 무효화하거나, 이웃 메모리를 LLM이 고쳐 쓴다. 고친 다음에 그게 나아졌는지 재보는 단계는 없었다. Experience-Following은 넣기 전에 평가기로 거르고, Janus는 후보를 만든 뒤 배포 전에 옛 버전과 맞붙여서 나쁘면 옛 메모리를 유지한다.
 
 옛 메모리를 유지하려면 이전 메모리가 남아 있어야 한다. 그 자리에서 덮어쓰면 Janus 같은 비교를 붙일 수가 없다. 버전을 남기든지 적어도 직전 상태는 들고 있어야 할 것 같다. 되돌릴 수 있게 남기는 문제는 바로 다음 [Rate-Distortion 리뷰](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 다시 나온다.
 

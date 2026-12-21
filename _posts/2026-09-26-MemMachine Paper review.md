@@ -28,23 +28,23 @@ MemMachine은 MemVerge, Inc.에서 만든 오픈소스 메모리 시스템이다
 
 앞에서 본 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)는 대화에서 사실만 뽑아 남겼는데, 이 논문은 원문을 남기고 꺼내는 방법을 다듬는다. 원문을 남기는 쪽이 왜 좋은지는 뒤에서 볼 [Rate-Distortion](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 다시 나온다.
 
-## 1. 원문을 보관한 채 검색을 바꿔 본다면
+## **1. Introduction**
 
-<span id="1-introduction"></span>설계 입장부터 보자.
+<span id="1-원문을-보관한-채-검색을-바꿔-본다면"></span>설계 입장부터 보자.
 
 단기 메모리, 장기 일화 메모리, 프로필 메모리 세 개를 원문 보존 구조로 묶는다. 원시 대화 에피소드를 그대로 저장하고, LLM으로 추출하는 건 최소화한다. 아예 안 쓰는 건 아니고, 프로필 메모리는 여전히 LLM으로 추출한다.
 
-## 2. 이전 메모리 시스템의 선택
+## **2. Related Work**
 
-<span id="2-related-work"></span>MemGPT, Generative Agents 같은 에이전트 메모리 연구와 Mem0, Zep, Memobase, LangMem, Mastra, MemOS 같은 기존 메모리 시스템, LoCoMo·LongMemEval·EpBench 벤치마크를 정리한다. Mem0처럼 메시지마다 LLM으로 사실을 뽑으면 비용이 들고 추출 오류가 쌓인다는 게 이 논문의 문제의식이다.
+<span id="2-이전-메모리-시스템의-선택"></span>MemGPT, Generative Agents 같은 에이전트 메모리 연구와 Mem0, Zep, Memobase, LangMem, Mastra, MemOS 같은 기존 메모리 시스템, LoCoMo·LongMemEval·EpBench 벤치마크를 정리한다. Mem0처럼 메시지마다 LLM으로 사실을 뽑으면 비용이 들고 추출 오류가 쌓인다는 게 이 논문의 문제의식이다.
 
-## 3. 사용하는 기억의 종류
+## **3. Memory Types for AI Agents**
 
-<span id="3-memory-types-for-ai-agents"></span>인지과학의 구분을 빌려 일화 메모리(무엇이 언제 있었나), 의미 메모리(사용자 선호 같은 일반화된 지식), 절차 메모리(어떻게 하나)를 나눈다. MemMachine은 일화 메모리와 의미 메모리(프로필 메모리)만 구현하고 절차 메모리는 아직 없다. 시간 정보는 따로 모듈을 두지 않고 모든 에피소드에 타임스탬프를 붙여 검색 때 거른다.
+<span id="3-사용하는-기억의-종류"></span>인지과학의 구분을 빌려 일화 메모리(무엇이 언제 있었나), 의미 메모리(사용자 선호 같은 일반화된 지식), 절차 메모리(어떻게 하나)를 나눈다. MemMachine은 일화 메모리와 의미 메모리(프로필 메모리)만 구현하고 절차 메모리는 아직 없다. 시간 정보는 따로 모듈을 두지 않고 모든 에피소드에 타임스탬프를 붙여 검색 때 거른다.
 
-## 4. MemMachine의 저장 구조
+## **4. MemMachine Architecture**
 
-<span id="4-memmachine-architecture"></span><span id="41-system-overview"></span>전체 구조는 이렇다.
+<span id="4-memmachine의-저장-구조"></span><span id="41-system-overview"></span>전체 구조는 이렇다.
 
 ![Figure 1 · MemMachine 시스템 구조](https://momozzing.github.io/assets/images/memmachine/fig1-architecture.png)
 
@@ -87,9 +87,9 @@ LLM 추출은 여기서만 쓴다. 원문은 일화 메모리에 남아 있으�
 
 <span id="48-multi-tenancy-and-isolation"></span>프로젝트 단위(org_id/project_id)로 메모리를 나누고, 그 안에서 user_id, agent_id, session_id로 다시 격리한다.
 
-## 5. 검색 전략을 정하는 에이전트
+## **5. Retrieval Agent**
 
-<span id="5-retrieval-agent"></span>다중홉 질의를 위해서 에이전트를 따로 둔다.
+<span id="5-검색-전략을-정하는-에이전트"></span>다중홉 질의를 위해서 에이전트를 따로 둔다.
 
 <span id="51-the-late-binding-problem"></span>논문 예시는 이렇다. Acme의 CEO(Person X)를 찾고, 그 배우자 Person Y를 찾고, Person Y의 고용주 Company Z를 찾아야 한다. 질의 시점에는 원래 질의 문자열밖에 없다. 그 임베딩은 "Acme", "CEO", "company" 같은 표면 단어 근처에 모여 있어서, 중간 엔티티를 모르면 Company Z까지 갈 방법이 없다.
 
@@ -138,17 +138,17 @@ WikiMultiHop에서 질문들의 문맥을 한 저장소에 무작위로 섞어 �
 
 <span id="59-openclaw-integration"></span>Retrieval Agent를 오픈소스 에이전트 프레임워크 OpenClaw의 플러그인으로도 제공한다.
 
-## 6. 모델에 문맥을 전달하는 방식
+## **6. LLM Integration and Model Impact**
 
-<span id="6-llm-integration-and-model-impact"></span>LLM은 STM 요약, 프로필 추출, agent 모드 추론 세 군데에만 쓰고, 메시지마다 사실을 뽑거나 중복을 정리하는 데는 안 쓴다고 한다. 답변 모델에 따른 점수 차이, 토큰 비용, 대화가 컨텍스트 창에 다 들어가는 경우에도 메모리가 필요한지를 같이 다룬다.
+<span id="6-모델에-문맥을-전달하는-방식"></span>LLM은 STM 요약, 프로필 추출, agent 모드 추론 세 군데에만 쓰고, 메시지마다 사실을 뽑거나 중복을 정리하는 데는 안 쓴다고 한다. 답변 모델에 따른 점수 차이, 토큰 비용, 대화가 컨텍스트 창에 다 들어가는 경우에도 메모리가 필요한지를 같이 다룬다.
 
-## 7. 평가 데이터와 비교 조건
+## **7. Experimental Setup**
 
-<span id="7-experimental-setup"></span>벤치마크(LoCoMo, LongMemEval_S. HotpotQA·WikiMultiHop·EpBench는 5.6의 Retrieval Agent 실험에서 따로 쓴다), 평가 지표, 실험 환경, 비교 시스템을 정리한다. 비교 시스템 중 Mem0는 직접 다시 돌렸고, Zep, Memobase 등은 발표된 수치를 가져왔다.
+<span id="7-평가-데이터와-비교-조건"></span>벤치마크(LoCoMo, LongMemEval_S. HotpotQA·WikiMultiHop·EpBench는 5.6의 Retrieval Agent 실험에서 따로 쓴다), 평가 지표, 실험 환경, 비교 시스템을 정리한다. 비교 시스템 중 Mem0는 직접 다시 돌렸고, Zep, Memobase 등은 발표된 수치를 가져왔다.
 
-## 8. 검색 설정과 답변 품질
+## **8. Results and Analysis**
 
-<span id="8-results-and-analysis"></span><span id="81-locomo-benchmark-results"></span>LoCoMo 점수는 judge LLM(gpt-4o-mini)이 답을 정답과 비교해 0/1로 매긴 점수의 평균이다. 논문 Table 10이다. 왼쪽 두 열이 답변 모델(Eval-LLM)과 모드이고, Overall 열이 전체 점수다.
+<span id="8-검색-설정과-답변-품질"></span><span id="81-locomo-benchmark-results"></span>LoCoMo 점수는 judge LLM(gpt-4o-mini)이 답을 정답과 비교해 0/1로 매긴 점수의 평균이다. 논문 Table 10이다. 왼쪽 두 열이 답변 모델(Eval-LLM)과 모드이고, Overall 열이 전체 점수다.
 
 ![Table 10 · 답변 모델·모드별 LoCoMo 점수](https://momozzing.github.io/assets/images/memmachine/table10-locomo-by-mode.png)
 
@@ -206,9 +206,9 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 
 이유는 모델과 프롬프트를 같이 맞춰야 해서라고 본다. 최종 프롬프트는 chain-of-thought 없이 간결하게 지시하는 형태라 GPT-5-mini와 잘 맞았다고 한다. 반대로 GPT-5는 자체 추론이 있어서, 명시적인 추론 지시를 주면 서로 부딪힐 수 있다고 한다.
 
-## 9. 결과가 달라지는 조건
+## **9. Discussion**
 
-<div class="paper-anchor"><span id="9-discussion"></span><span id="91-retrieval-stage-dominates-accuracy"></span></div>
+<div class="paper-anchor"><span id="9-결과가-달라지는-조건"></span><span id="91-retrieval-stage-dominates-accuracy"></span></div>
 
 8.4의 ablation을 다시 정리한다. 검색 쪽 개선을 다 합한 효과가 저장 쪽(문장 청킹)보다 훨씬 크다고 한다.
 
@@ -249,19 +249,19 @@ Ground truth preserved 행에서 Mem0이 Partial인 건 논문 Table 16의 평�
 - 양은 많고 개인화는 적은 작업 (배치 처리, 데이터 추출)
 - 개인정보 제약 때문에 상호작용 이력을 저장하면 안 되는 경우
 
-## 10. 추가로 시험할 항목
+## **10. Future Work**
 
-<span id="10-future-work"></span>절차 메모리, 시간 추론 강화, LongMemEval_M(질문당 약 1.5M 토큰) 평가, 질의에 따라 `k`를 정하는 방법, 오래된 메모리 정리, 멀티모달 메모리를 앞으로 할 일로 든다.
+<span id="10-추가로-시험할-항목"></span>절차 메모리, 시간 추론 강화, LongMemEval_M(질문당 약 1.5M 토큰) 평가, 질의에 따라 `k`를 정하는 방법, 오래된 메모리 정리, 멀티모달 메모리를 앞으로 할 일로 든다.
 
-## 11. 저장과 검색의 역할
+## **11. Conclusion**
 
-<span id="11-conclusion"></span>원문 보존, 비용 효율, 개인화를 우선으로 둔 오픈소스 메모리 시스템이다. 단기·장기 일화 메모리 2계층에 프로필 메모리를 더해서, LLM 추출 방식에서 생기는 비용과 오류 누적 없이 과거 경험을 저장하고 꺼내 쓰게 했다고 한다.
+<span id="11-저장과-검색의-역할"></span>원문 보존, 비용 효율, 개인화를 우선으로 둔 오픈소스 메모리 시스템이다. 단기·장기 일화 메모리 2계층에 프로필 메모리를 더해서, LLM 추출 방식에서 생기는 비용과 오류 누적 없이 과거 경험을 저장하고 꺼내 쓰게 했다고 한다.
 
 LongMemEval_S ablation에서는 검색 단계 최적화가 저장 단계 변경보다 효과가 컸고, 프롬프트를 맞춘 작은 모델(GPT-5-mini)이 큰 모델(GPT-5)보다 나았다. 저장 구조는 단순하게 두고 검색 깊이, 포맷, 프롬프트를 조정하는 것만으로 점수를 많이 올린 논문이다.
 
-## 12. 저장 구조를 그대로 둔 채 바꿔 볼 것
+## **12. 지금 관점: 저장 구조를 그대로 두고 해볼 만한 것**
 
-<span id="12-지금-관점-저장-구조를-그대로-두고-해볼-만한-것"></span>저장 구조를 바꾸기 전에 검색 개수를 실험해 볼 만하다. k를 20에서 30으로 올렸을 때의 +4.2%p와 GPT-5에서 50개로 늘렸을 때의 0.890은 초기 설정 C6~C8의 결과다. 최종 설정에서는 GPT-5도 k가 50일 때 0.914로 오른다. 검색 개수와 나머지 설정을 함께 기록해야 차이를 재현할 수 있다.
+<span id="12-저장-구조를-그대로-둔-채-바꿔-볼-것"></span>저장 구조를 바꾸기 전에 검색 개수를 실험해 볼 만하다. k를 20에서 30으로 올렸을 때의 +4.2%p와 GPT-5에서 50개로 늘렸을 때의 0.890은 초기 설정 C6~C8의 결과다. 최종 설정에서는 GPT-5도 k가 50일 때 0.914로 오른다. 검색 개수와 나머지 설정을 함께 기록해야 차이를 재현할 수 있다.
 
 이웃 턴을 같이 꺼내는 것도 대화 데이터에서는 해볼 만하다. 대화는 턴 하나만으로는 말이 안 되는 경우가 많다. 모델을 바꿀 때 프롬프트도 다시 봐야 한다. CoT 제거 +1.6%p, GPT-5-mini가 GPT-5보다 +2.6%p였다.
 

@@ -27,9 +27,9 @@ header:
 
 TROVE는 Tianxing Wang 등 7명이 쓴 에이전트 워크플로 실행 방법이다. arXiv에 올라온 논문이다. 계획한 스킬 경로를 "잠정안"으로만 들고 있다가, 스킬 하나를 실행할 때마다 남은 경로가 아직 맞는지 검사하고 틀어진 부분만 고친다. 앞에서 본 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/)는 관찰 하나마다 다음 행동 하나만 정했는데, TROVE는 몇 스텝 앞까지 계획은 세워 두되 실행 약속은 한 스텝씩만 한다.
 
-## 1. 계획을 얼마나 자주 다시 짜야 할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>에이전트의 성능은 각 구성요소의 능력뿐 아니라 그것들을 언제, 어떤 순서로 부르는지에도 달려 있다. critic은 답이 불확실할 때만 필요하고, 코드 수리는 테스트가 실패한 뒤에만 필요하고, 앞 단계가 이미 맞는 답을 냈으면 예정된 검증은 필요 없다.
+<span id="1-계획을-얼마나-자주-다시-짜야-할까"></span>에이전트의 성능은 각 구성요소의 능력뿐 아니라 그것들을 언제, 어떤 순서로 부르는지에도 달려 있다. critic은 답이 불확실할 때만 필요하고, 코드 수리는 테스트가 실패한 뒤에만 필요하고, 앞 단계가 이미 맞는 답을 냈으면 예정된 검증은 필요 없다.
 
 ![Figure 1 · HotpotQA 예시. Review가 근거 누락을 찾아도 AFlow는 예정된 Format을 그대로 실행해 0점, TROVE는 Revise를 끼워 넣고 Format을 Stop으로 바꿔 1점](https://momozzing.github.io/assets/images/trove/fig1-motivating-hotpotqa-example.png)
 
@@ -51,17 +51,17 @@ contribution은 세 가지다.
 - 탐색 trace를 composite skill과 transition graph로 정리하고, 한 스텝씩만 실행을 약속하면서 경로를 고치는 TROVE를 제안했다
 - 6개 벤치마크와 3개 LLM, 18개 설정에서 15개는 점수가 가장 높거나 공동 1위, 16개는 온라인 시간이 가장 짧았다
 
-## 2. 계획을 유지하는 비용
+## **2. Related Work**
 
-<span id="2-related-work"></span><span id="21-workflow-construction-before-execution"></span>워크플로를 자동으로 만드는 연구를 연산 단위(GPTSwarm), 워크플로·시스템 단위(AFlow, ADAS), 질의 단위(MaAS, DyLAN, FlowReasoner)로 나눈다. 세 부류 모두 개별 문제의 중간 결과를 보기 전에 주 구조가 정해진다는 게 저자들의 정리다.
+<span id="2-계획을-유지하는-비용"></span><span id="21-workflow-construction-before-execution"></span>워크플로를 자동으로 만드는 연구를 연산 단위(GPTSwarm), 워크플로·시스템 단위(AFlow, ADAS), 질의 단위(MaAS, DyLAN, FlowReasoner)로 나눈다. 세 부류 모두 개별 문제의 중간 결과를 보기 전에 주 구조가 정해진다는 게 저자들의 정리다.
 
 <span id="22-skill-abstraction-and-experience-reuse"></span>SayCan, Code as Policies, ExpeL, Voyager처럼 재사용 가능한 스킬을 얻는 방법들을 든다. TROVE도 경험을 스킬로 만들지만, 그 재료가 "평가가 끝난 워크플로 탐색 trace"라는 점이 다르다고 한다.
 
 <span id="23-execution-time-planning-and-route-adaptation"></span>실행 중에 피드백을 받고 나서 미래 계획을 얼마나 남겨 두는지로 기존 방법을 나눈다. ReAct는 다음 행동 하나만 만든다. AdaPlanner와 DoReMi는 상위 계획을 유지하다가 가정이 깨지면 고친다. StateFlow, LAS, FlowSwitch는 상태 기계나 DAG 같은 정해진 전이 공간 안에서 움직인다. TROVE는 정해진 DAG에 묶이지 않고, 아직 실행 안 한 뒷부분만 고친다.
 
-## 3. 남은 경로만 점검하는 TROVE
+## **3. Design of TROVE**
 
-<span id="3-design-of-trove"></span><span id="31-problem-formulation-and-overview"></span>스킬 레지스트리 S가 있고, 실행 전에 제안된 경로 R = (s1, ..., sk)가 있다. t번째 스킬을 실행하고 나면 남은 경로가 안 맞게 될 수 있다. 다음 스킬에 필요한 산출물이 없거나, 예정된 수리가 필요 없어졌거나, 경로가 끝났는데 과제는 안 끝났거나, 같은 행동을 반복해도 진전이 없는 경우다. 저자들은 이 어긋남을 continuation invalidation이라고 부른다.
+<span id="3-남은-경로만-점검하는-trove"></span><span id="31-problem-formulation-and-overview"></span>스킬 레지스트리 S가 있고, 실행 전에 제안된 경로 R = (s1, ..., sk)가 있다. t번째 스킬을 실행하고 나면 남은 경로가 안 맞게 될 수 있다. 다음 스킬에 필요한 산출물이 없거나, 예정된 수리가 필요 없어졌거나, 경로가 끝났는데 과제는 안 끝났거나, 같은 행동을 반복해도 진전이 없는 경우다. 저자들은 이 어긋남을 continuation invalidation이라고 부른다.
 
 기존 대응은 양 끝에 몰려 있다. 워크플로를 통째로 버리고 다른 워크플로로 처음부터 다시 실행하면, 이미 끝낸 모델 호출, 도구 실행, 중간 산출물을 다시 만든다. 노드마다 LLM으로 다음 행동을 다시 정하면 반응은 빠르지만 매번 라우팅 지연과 토큰이 들고, 결정이 흔들리고, 멀쩡한 부분까지 덮어쓸 수 있다.
 
@@ -122,9 +122,9 @@ Retain과 Insert는 LLM 호출 없이 조회로 끝나고, Replace만 LLM을 부
 
 갱신된 경로의 맨 앞 스킬을 실행하고 같은 갱신을 반복하다가, 최종 결과가 나오거나 스텝 수·반복·무진전 한도에 걸리면 끝난다. 한도에 걸려 결과를 못 내면 미완료로 표시하고 벤치마크 평가기대로 채점한다.
 
-## 4. 과제 성공률과 수정 비용
+## **4. Evaluation**
 
-<span id="4-evaluation"></span><span id="41-experimental-setup"></span>벤치마크는 여섯 개다. 코드 생성은 HumanEval과 MBPP, 수학은 MATH와 GSM8K, 질의응답은 DROP(문단을 읽고 셈·비교를 해야 하는 독해)과 HotpotQA(문서 여러 개를 거쳐야 하는 multi-hop QA)다. 각각 약 1:4로 학습/테스트를 나눴고, 크기는 HumanEval 33/131, MBPP 86/341, MATH 119/486, GSM8K 264/1,055, DROP과 HotpotQA는 200/800이다.
+<span id="4-과제-성공률과-수정-비용"></span><span id="41-experimental-setup"></span>벤치마크는 여섯 개다. 코드 생성은 HumanEval과 MBPP, 수학은 MATH와 GSM8K, 질의응답은 DROP(문단을 읽고 셈·비교를 해야 하는 독해)과 HotpotQA(문서 여러 개를 거쳐야 하는 multi-hop QA)다. 각각 약 1:4로 학습/테스트를 나눴고, 크기는 HumanEval 33/131, MBPP 86/341, MATH 119/486, GSM8K 264/1,055, DROP과 HotpotQA는 200/800이다.
 
 워크플로 탐색, trace 수집, composite 구성, 그래프 구성은 학습 분할만 쓰고, 테스트 전에 전부 고정한다.
 
@@ -180,9 +180,9 @@ Insert를 빼면 82.44%로 9.93점 떨어지고 14.74분 늘어난다. 중간 �
 
 Without Offline과 Without Composite의 차이가 0.77점, 0.32분이다. 그래프만 따로 뺀 변형은 없어서 transition graph 단독의 기여는 이 표로는 알 수 없다. Insert가 그래프 조회에 기대므로 Without Insert가 간접 증거이긴 하다.
 
-## 5. 계획을 유지할 수 있었던 조건
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>저자들은 continuation invalidation을 별도의 오케스트레이션 문제로 세우고, 실행 안 한 경로를 검증해서 최소한만 고치는 것을 테스트 시점의 요구사항으로 제시했다. TROVE는 탐색 trace를 composite skill과 transition graph로 정리하고, retain-insert-replace 컨트롤러로 끝낸 일을 보존한다. 6개 벤치마크와 3개 백본에서 품질과 온라인 효율이 세 부류의 베이스라인보다 좋았다는 게 결론이다.
+<span id="5-계획을-유지할-수-있었던-조건"></span>저자들은 continuation invalidation을 별도의 오케스트레이션 문제로 세우고, 실행 안 한 경로를 검증해서 최소한만 고치는 것을 테스트 시점의 요구사항으로 제시했다. TROVE는 탐색 trace를 composite skill과 transition graph로 정리하고, retain-insert-replace 컨트롤러로 끝낸 일을 보존한다. 6개 벤치마크와 3개 백본에서 품질과 온라인 효율이 세 부류의 베이스라인보다 좋았다는 게 결론이다.
 
 원문에는 Limitations 절이 없다. 아래는 읽으면서 걸린 부분이다.
 
@@ -193,9 +193,9 @@ Without Offline과 Without Composite의 차이가 0.77점, 0.32분이다. 그래
 - LAS와는 코드 두 벤치마크에서만 비교했다
 - 벤치마크가 전부 단발 문제 풀이다. 도구 호출이 길게 이어지거나 환경 상태가 바뀌는 과제는 없다
 
-## 6. 몇 단계까지 미리 정할까
+## **6. 지금 관점: 계획을 몇 스텝까지 믿을까**
 
-<span id="6-지금-관점-계획을-몇-스텝까지-믿을까"></span>[ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/)는 매 스텝 LLM이 다음 행동을 정하고, 고정 워크플로는 한 번 정한 순서를 끝까지 돈다. TROVE는 이 둘 사이에서 "계획은 4스텝까지 세우되 실행 약속은 1스텝"이라는 지점을 골랐다.
+<span id="6-몇-단계까지-미리-정할까"></span>[ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/)는 매 스텝 LLM이 다음 행동을 정하고, 고정 워크플로는 한 번 정한 순서를 끝까지 돈다. TROVE는 이 둘 사이에서 "계획은 4스텝까지 세우되 실행 약속은 1스텝"이라는 지점을 골랐다.
 
 [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)가 성공한 행동을 코드 스킬로 저장했다면, TROVE는 워크플로 탐색 중에 평가된 수정 기록에서 스킬과 전이 규칙을 뽑는다.
 

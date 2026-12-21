@@ -30,9 +30,9 @@ NEMORI는 Fudan University, Shanda Group, Beihang University 등에서 만든 �
 
 [앞 리뷰](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)에서는 무엇을 넣고 지우느냐가 에이전트 행동을 바꾼다는 걸 봤는데, 이 논문은 처음에 무엇을 뽑을지를 다룬다. 뒤에서 볼 [Janus](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)는 갱신 후보를 만든 뒤, 반영하기 전에 옛 메모리와 비교해 검증하는 쪽이다.
 
-## 1. 예측이 어긋난 순간을 기억한다면
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면 문제를 이렇게 적는다.
+<span id="1-예측이-어긋난-순간을-기억한다면"></span>introduction 부분을 보면 문제를 이렇게 적는다.
 
 LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하기 어렵다. 기존 방법들은 중요도 점수, 감정 태그, 사실 템플릿 같은 미리 정해둔 휴리스틱을 쓰는데, 논문은 이걸 데이터에서 배운 것 없이 설계자의 직관을 그대로 넣은 것으로 본다.
 
@@ -43,15 +43,15 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 
 앞에서 본 [Generative Agents](https://momozzing.github.io/paper%20review/Generative-Agents-Paper-review/)의 recency·relevance·importance 3점수 회상이 딱 이런 휴리스틱이다. importance를 LLM한테 1~10점으로 매기게 하는 방식이 여기서 말하는 설계자 직관이다.
 
-## 2. 기억할 내용을 고르는 기준
+## **2. Related Works**
 
-<span id="2-related-works"></span>에이전트 메모리를 증류(무엇을 남길지), 관리, 검색 세 단계로 나누고, 기존 연구를 메타데이터를 관리 시점에 붙이는지 증류 시점에 붙이는지로 나눠 정리한다.
+<span id="2-기억할-내용을-고르는-기준"></span>에이전트 메모리를 증류(무엇을 남길지), 관리, 검색 세 단계로 나누고, 기존 연구를 메타데이터를 관리 시점에 붙이는지 증류 시점에 붙이는지로 나눠 정리한다.
 
 인지 쪽에서는 Predictive Coding Theory와 Free Energy Principle을 소개하고, 예측 오차가 남길 정보라는 생각을 여기서 가져왔다고 한다.
 
-## 3. 사건을 자르고 지식을 갱신하는 NEMORI
+## **3. Methodology**
 
-<span id="3-methodology"></span><span id="31-overview--motivations"></span>Predictive Coding Theory(Rao & Ballard 1999, Friston 2010, Clark 2013)에서 기준을 가져온다. 위쪽 뇌 영역이 예측을 내려보내고, 아래쪽은 예측과 어긋난 오차를 주로 올려보낸다는 이론이다.
+<span id="3-사건을-자르고-지식을-갱신하는-nemori"></span><span id="31-overview--motivations"></span>Predictive Coding Theory(Rao & Ballard 1999, Friston 2010, Clark 2013)에서 기준을 가져온다. 위쪽 뇌 영역이 예측을 내려보내고, 아래쪽은 예측과 어긋난 오차를 주로 올려보낸다는 이론이다.
 
 상호작용 안의 정보는 대부분 중복이고, 예상 밖의 정보가 기억으로 남길 후보라고 본다.
 
@@ -101,9 +101,9 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 
 답변 단계는 메모리 구축과 따로 놀아서 다른 검색 전략으로 바꿔도 된다고 한다.
 
-## 4. 질문 유형별 결과와 저장 비용
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="41-experimental-setup"></span>벤치마크는 LoCoMo와 LongMemEvalS 두 개, 베이스라인은 Full Context, RAG-4096, LangMem, Zep, Mem0, A-MEM, MemoryOS 일곱 개다.
+<span id="4-질문-유형별-결과와-저장-비용"></span><span id="41-experimental-setup"></span>벤치마크는 LoCoMo와 LongMemEvalS 두 개, 베이스라인은 Full Context, RAG-4096, LangMem, Zep, Mem0, A-MEM, MemoryOS 일곱 개다.
 
 지표는 gpt-4o-mini가 채점하는 LLM-judge 점수가 주이고, 백본은 gpt-4o-mini와 gpt-4.1-mini 두 가지를 쓴다.
 
@@ -212,9 +212,9 @@ gpt-4.1-mini에서는 single-session-assistant에서만 진다(92.9 vs 98.2). �
 
 gpt-4o-mini에서는 single-session-assistant(89.3 → 83.9)에 더해 Knowledge Update에서도 크게 진다(78.2 → 61.5). 이건 논문이 따로 설명하지 않는다.
 
-## 5. 예측 오차를 활용한 효과
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>conclusion 부분을 보면, 인지과학 아이디어를 가져와 증류 단계에서 경험이 나중에 쓸모 있을지를 판단하는, 학습이 필요 없는 프레임워크를 만들었다고 한다. 예측 오차가 기억으로 남길 가치가 있다고 본다.
+<span id="5-예측-오차를-활용한-효과"></span>conclusion 부분을 보면, 인지과학 아이디어를 가져와 증류 단계에서 경험이 나중에 쓸모 있을지를 판단하는, 학습이 필요 없는 프레임워크를 만들었다고 한다. 예측 오차가 기억으로 남길 가치가 있다고 본다.
 
 마지막 문장은 agentic하다고 해서 휴리스틱일 필요는 없고, 데이터 성질을 보고 기준을 세울 수 있다는 내용이다. 오래 일관되게 동작해야 하는 에이전트는 대부분 사람이 직접 관리하지 못하는 곳에서 돌기 때문에 이게 점점 중요해진다고 한다.
 
@@ -224,9 +224,9 @@ gpt-4o-mini에서는 single-session-assistant(89.3 → 83.9)에 더해 Knowledge
 
 뒤에서 볼 [MemMachine](https://momozzing.github.io/paper%20review/MemMachine-Paper-review/)은 반대로 검색 쪽을 손보는 논문이라 거기서 다시 비교해본다.
 
-## 6. 중요도를 정하는 다른 기준
+## **6. 지금 관점: importance 점수 대신 써볼 만한가**
 
-<span id="6-지금-관점-importance-점수-대신-써볼-만한가"></span>앞에서 본 시스템들은 무엇을 남길지를 대부분 LLM이 판단했다.
+<span id="6-중요도를-정하는-다른-기준"></span>앞에서 본 시스템들은 무엇을 남길지를 대부분 LLM이 판단했다.
 
 Generative Agents는 LLM이 importance를 1~10점으로 매기고, Mem0는 LLM이 대화에서 기억할 사실을 골라 뽑는다.
 

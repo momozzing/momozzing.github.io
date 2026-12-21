@@ -30,17 +30,17 @@ MemGPT는 UC Berkeley에서 만든 LLM 메모리 관리 시스템이다. 2023년
 
 2023년 논문이라 지금 기준으로는 오래되었다. 그래도 이후 메모리 시스템들이 쓰는 용어가 여기서 많이 나왔다.
 
-## 1. 긴 대화를 짧은 문맥 창에 담기
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면 문제는 단순하다. 고정 길이 컨텍스트 창 때문에 긴 대화나 긴 문서를 다루기 어렵다. 2023년 기준으로 많이 쓰던 오픈소스 LLM은 수십 번 주고받거나 짧은 문서 하나만 넘어가도 최대 입력 길이를 넘었다.
+<span id="1-긴-대화를-짧은-문맥-창에-담기"></span>introduction 부분을 보면 문제는 단순하다. 고정 길이 컨텍스트 창 때문에 긴 대화나 긴 문서를 다루기 어렵다. 2023년 기준으로 많이 쓰던 오픈소스 LLM은 수십 번 주고받거나 짧은 문서 하나만 넘어가도 최대 입력 길이를 넘었다.
 
 컨텍스트를 그냥 늘리면 되는 것도 아니라고 한다. 컨텍스트가 큰 모델은 어텐션이 고르게 가지 않는다. 처음과 끝은 잘 기억하고 중간은 잘 못 한다(lost in the middle).
 
 그래서 가상 컨텍스트 관리(virtual context management)를 제안한다. 아이디어는 운영체제의 계층적 메모리에서 가져왔다. OS는 물리 메모리와 디스크 사이를 페이징해서 메모리가 더 큰 것처럼 보이게 한다. LLM이 자기 컨텍스트에 뭘 넣을지 스스로 관리하게 하고, 이걸 'LLM OS'라고 부른다.
 
-## 2. 안팎의 기억을 오가는 MemGPT
+## **2. MemGPT (MemoryGPT)**
 
-<span id="2-memgpt-memorygpt"></span>메모리를 둘로 나눈다.
+<span id="2-안팎의-기억을-오가는-memgpt"></span>메모리를 둘로 나눈다.
 
 - Main context : LLM 프롬프트 토큰. 물리 메모리(RAM)에 해당, 추론할 때 바로 씀
 - External context : 컨텍스트 창 밖의 정보. 디스크에 해당, 쓰려면 main context로 옮겨와야 함
@@ -92,9 +92,9 @@ Figure 4는 갱신하는 예시다. 사용자가 헤어졌다고 하니 `working
 
 앞에서 본 [ReAct](https://momozzing.github.io/paper%20review/ReAct-Paper-review/) 루프랑 거의 같은 구조다. 2023년에 이미 에이전트가 검색을 여러 번 이어서 하고 있었다.
 
-## 3. 대화와 문서 질의응답 실험
+## **3. Experiments**
 
-<span id="3-experiments"></span><span id="31-memgpt-for-conversational-agents"></span><span id="311-deep-memory-retrieval-task-consistency"></span>이전 대화(세션 1~5)에서 나온 주제에 대해 구체적으로 물어본다. 데이터는 MSC(Multi-Session Chat)이고, 대화마다 세션 5개, 세션당 메시지 열두 개 안팎이다.
+<span id="3-대화와-문서-질의응답-실험"></span><span id="31-memgpt-for-conversational-agents"></span><span id="311-deep-memory-retrieval-task-consistency"></span>이전 대화(세션 1~5)에서 나온 주제에 대해 구체적으로 물어본다. 데이터는 MSC(Multi-Session Chat)이고, 대화마다 세션 5개, 세션당 메시지 열두 개 안팎이다.
 
 아래는 MemGPT를 백본별로 돌린 결과다(논문 Table 2). 모델 이름만 있는 줄이 MemGPT 없이 그 모델만 쓴 베이스라인이다.
 
@@ -136,19 +136,19 @@ Figure 4는 갱신하는 예시다. 사용자가 헤어졌다고 하니 `working
 
 Wikipedia 2천만 문서 임베딩 데이터셋도 같이 공개했다.
 
-## 4. 운영체제에서 가져온 발상
+## **4. Related Work**
 
-<span id="4-related-work"></span>컨텍스트 길이를 늘리는 연구, 외부 검색기를 붙이는 retrieval-augmented 모델, LLM을 에이전트로 쓰는 연구를 정리한다. 긴 컨텍스트 LLM은 MemGPT의 main context 크기를 키워주는 쪽이고, 이 논문은 그 위에 계층형 메모리를 얹는 거라고 한다.
+<span id="4-운영체제에서-가져온-발상"></span>컨텍스트 길이를 늘리는 연구, 외부 검색기를 붙이는 retrieval-augmented 모델, LLM을 에이전트로 쓰는 연구를 정리한다. 긴 컨텍스트 LLM은 MemGPT의 main context 크기를 키워주는 쪽이고, 이 논문은 그 위에 계층형 메모리를 얹는 거라고 한다.
 
-## 5. 모델에 맡긴 기억 관리
+## **5. Conclusion**
 
-<span id="5-conclusion"></span>conclusion 부분을 보면 OS에서 아이디어를 가져와 LLM의 제한된 컨텍스트 창을 관리하는 시스템이라고 정리한다. 메모리 계층과 제어 흐름을 OS처럼 설계해서 컨텍스트가 더 큰 것처럼 보이게 한다. 문서 분석에서는 컨텍스트 한계를 훨씬 넘는 텍스트를 페이징으로 처리했고, 대화 에이전트에서는 장기 기억과 일관성을 유지했다고 한다.
+<span id="5-모델에-맡긴-기억-관리"></span>conclusion 부분을 보면 OS에서 아이디어를 가져와 LLM의 제한된 컨텍스트 창을 관리하는 시스템이라고 정리한다. 메모리 계층과 제어 흐름을 OS처럼 설계해서 컨텍스트가 더 큰 것처럼 보이게 한다. 문서 분석에서는 컨텍스트 한계를 훨씬 넘는 텍스트를 페이징으로 처리했고, 대화 에이전트에서는 장기 기억과 일관성을 유지했다고 한다.
 
 계층적 메모리 관리나 인터럽트 같은 OS 기법을 LLM의 자원 문제에 쓸 수 있다는 걸 보였다고 한다. 여태까지 LLM이 컨텍스트 창 안의 정보만 썼다면, MemGPT는 LLM이 함수로 직접 컨텍스트와 외부 저장소 사이를 오가게 한다. 3년이 지난 지금 벤치마크 수치는 대부분 추월당했지만, 여기서 나온 용어들은 이후 논문들에서 계속 쓰이고 있다.
 
-## 6. 서비스에서 검색 누락을 찾는 법
+## **6. 지금 관점: 현재에도 쓰이는 개념**
 
-<span id="6-지금-관점-현재에도-쓰이는-개념"></span>벤치마크 숫자보다 여기서 나온 용어가 더 오래 갔다. main context와 external context를 나누는 구도는 뒤에 나오는 시스템 대부분이 그대로 쓴다. LLM이 함수 호출로 자기 메모리를 고치는 것도 뒤에서 볼 Mem0의 추가·수정·삭제 연산으로 이어진다.
+<span id="6-서비스에서-검색-누락을-찾는-법"></span>벤치마크 숫자보다 여기서 나온 용어가 더 오래 갔다. main context와 external context를 나누는 구도는 뒤에 나오는 시스템 대부분이 그대로 쓴다. LLM이 함수 호출로 자기 메모리를 고치는 것도 뒤에서 볼 Mem0의 추가·수정·삭제 연산으로 이어진다.
 
 MemGPT 안에는 원본이 남는 부분과 안 남는 부분이 섞여 있다. recall storage와 archival storage에는 원본이 남는다. FIFO 큐에서 밀려난 메시지의 재귀 요약과 working context의 `replace`는 원본을 덮는다. 요약이 또 요약되면서 오차가 쌓이는 문제는 나중에 볼 [Rate-Distortion](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 따로 다룬다.
 

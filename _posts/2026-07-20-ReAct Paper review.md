@@ -25,17 +25,17 @@ header:
 
 ReAct는 프린스턴대와 Google Brain이 ICLR 2023에서 발표한 연구다. LLM이 생각(Thought)과 행동(Action)을 번갈아 하면서 문제를 풀게 하는 프롬프팅 방법이다. LangChain, LangGraph의 ReAct agent도 이 논문 이름을 그대로 쓴다.
 
-## 1. 추론 도중에 검색 결과를 받을 수 있다면
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM은 reasoning(CoT prompting)과 acting(action plan 생성)이 각각 따로 연구가 되어왔다. CoT는 모델 내부 지식만으로 생각한다. 외부와 단절된(closed) 상태라 hallucination이 생기고, 초반 reasoning이 틀리면 계속 틀린 방향으로 간다. (error propagation)
+<span id="1-추론-도중에-검색-결과를-받을-수-있다면"></span>LLM은 reasoning(CoT prompting)과 acting(action plan 생성)이 각각 따로 연구가 되어왔다. CoT는 모델 내부 지식만으로 생각한다. 외부와 단절된(closed) 상태라 hallucination이 생기고, 초반 reasoning이 틀리면 계속 틀린 방향으로 간다. (error propagation)
 
 Act-only는 계획과 목표 추적 없이 행동만 하니까 복잡한 task를 못 푼다. 그래서 이 논문은 action space를 확장해서 언어로 된 "thought"도 하나의 action처럼 생성하게 한다. thought는 환경을 바꾸지 않고 context만 업데이트한다.
 
 네 가지 풀이가 어떻게 갈리는지는 다음 절의 [Figure 1](https://arxiv.org/pdf/2210.03629v3#page=2)에서 같은 문제를 따라가며 살펴본다.
 
-## 2. 생각과 행동, 관찰을 한 흐름으로 묶기
+## **2. ReAct: Synergizing Reasoning + Acting**
 
-<span id="2-react-synergizing-reasoning--acting"></span>Thought → Action → Observation 루프를 반복한다.
+<span id="2-생각과-행동-관찰을-한-흐름으로-묶기"></span>Thought → Action → Observation 루프를 반복한다.
 
 1. Thought: 현재 context 보고 뭘 해야할지 reasoning (목표 분해, 계획 수정, 예외 처리)
 2. Action: 외부 환경에 액션 실행
@@ -84,9 +84,9 @@ task 성격에 따라 thought 배치를 다르게 한다.
 
 4번은 지금으로 치면 agent 관측가능성(observability)과 human-in-the-loop이다. 에이전트가 왜 그 행동을 했는지 로그로 추적할 수 있는 것도 thought를 언어로 남기기 때문이다.
 
-## 3. 근거를 찾아 답하는 두 과제
+## **3. Knowledge-Intensive Reasoning Tasks**
 
-<span id="3-knowledge-intensive-reasoning-tasks"></span>HotpotQA랑 FEVER 두 가지로 실험한다.
+<span id="3-근거를-찾아-답하는-두-과제"></span>HotpotQA랑 FEVER 두 가지로 실험한다.
 
 <span id="31-setup"></span>HotpotQA는 위키 문서 두 개 이상을 넘나들어야 답이 나오는 multi-hop QA다. FEVER는 주장에 대해 SUPPORTS / REFUTES / NOT ENOUGH INFO를 판정하는 사실 검증 태스크다. 둘 다 질문(주장)만 주어지는 세팅이라, 모델이 근거를 직접 검색해서 찾아야 한다.
 
@@ -145,9 +145,9 @@ finetuning 결과는 이렇다.
 
 요즘 작은 모델을 agent trajectory로 SFT하는 방식도 이 실험과 같은 방향이다.
 
-## 4. 직접 행동하는 과제에서의 성공률
+## **4. Decision Making Tasks**
 
-<span id="4-decision-making-tasks"></span>두 태스크 모두 성공률(%)로 비교한다. ALFWorld는 글로 지시를 받아 집안일을 하는 환경이다. ReAct 71%, Act-only 45%, ReAct-IM 53%는 각각 여섯 설정 중 가장 좋은 결과다. 전문가 시연을 모방한 BUTLER 37%는 여덟 설정 중 최고치다. 여섯 설정을 평균하면 ReAct는 57%, ReAct-IM은 48%다.
+<span id="4-직접-행동하는-과제에서의-성공률"></span>두 태스크 모두 성공률(%)로 비교한다. ALFWorld는 글로 지시를 받아 집안일을 하는 환경이다. ReAct 71%, Act-only 45%, ReAct-IM 53%는 각각 여섯 설정 중 가장 좋은 결과다. 전문가 시연을 모방한 BUTLER 37%는 여덟 설정 중 최고치다. 여섯 설정을 평균하면 ReAct는 57%, ReAct-IM은 48%다.
 
 WebShop(쇼핑 사이트 시뮬레이터): ReAct 40% vs IL(imitation learning, 사람 시연 1,012개로 학습) 29.1% vs IL+RL(여기에 강화학습을 더함) 28.7% in-context 예시 1~2개 프롬프팅으로 학습 기반 방법을 이겼다.
 
@@ -173,21 +173,21 @@ ablation으로 Inner Monologue(환경 피드백을 언어로 받아 다음 행�
 
 HotpotQA는 검증셋에서 무작위로 뽑은 500문제로 따로 잰 것이라, PaLM ReAct 점수가 Table 1의 27.4와 다르다. instruction following으로 파인튜닝된 모델이라 그럴 수 있다고 추정하고, ReAct가 특정 모델에만 통하는 방법은 아니라는 근거로 든다.
 
-## 5. 도구를 쓰던 기존 연구와의 연결
+## **5. Related Work**
 
-<span id="5-related-work"></span>reasoning 쪽(CoT, least-to-most, self-consistency, STaR 등)과 decision making 쪽(WebGPT, SayCan, Inner Monologue 등) 연구를 정리한다. ReAct는 고정된 reasoning에 그치지 않고 action과 observation을 같은 입력 흐름에 넣는다는 점, 비싼 사람 피드백 없이 reasoning 과정의 언어 설명만으로 정책을 배운다는 점이 다르다고 한다.
+<span id="5-도구를-쓰던-기존-연구와의-연결"></span>reasoning 쪽(CoT, least-to-most, self-consistency, STaR 등)과 decision making 쪽(WebGPT, SayCan, Inner Monologue 등) 연구를 정리한다. ReAct는 고정된 reasoning에 그치지 않고 action과 observation을 같은 입력 흐름에 넣는다는 점, 비싼 사람 피드백 없이 reasoning 과정의 언어 설명만으로 정책을 배운다는 점이 다르다고 한다.
 
-## 6. 실패한 궤적이 알려 주는 것
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>thought와 action을 한 루프에서 번갈아 돌리면 CoT의 환각과 Act-only의 계획 부족을 서로 보완한다고 한다. 단독으로 만능은 아니다. HotpotQA에서는 CoT보다 낮아서, CoT-SC fallback이나 finetuning으로 보완한다.
+<span id="6-실패한-궤적이-알려-주는-것"></span>thought와 action을 한 루프에서 번갈아 돌리면 CoT의 환각과 Act-only의 계획 부족을 서로 보완한다고 한다. 단독으로 만능은 아니다. HotpotQA에서는 CoT보다 낮아서, CoT-SC fallback이나 finetuning으로 보완한다.
 
 여태까지 reasoning과 acting을 따로 연구했다면, 이 방법은 thought를 action의 하나로 넣어서 한 루프 안에서 같이 돌린다.
 
 덧붙이면 1저자 Shunyu Yao는 이후 Tree of Thoughts를 냈고 SWE-bench에도 참여했다.
 
-## 7. LangChain에서는 이 흐름을 어떻게 구현할까
+## **7. 지금 관점: LangChain create_agent와 비교**
 
-<span id="7-지금-관점-langchain-create_agent와-비교"></span>논문의 Thought → Action → Observation 루프가 코드로는 어떻게 되어 있는지 보자. LangChain v1의 `create_agent`로 논문의 HotpotQA 세팅을 흉내내면 이렇다.
+<span id="7-langchain에서는-이-흐름을-어떻게-구현할까"></span>논문의 Thought → Action → Observation 루프가 코드로는 어떻게 되어 있는지 보자. LangChain v1의 `create_agent`로 논문의 HotpotQA 세팅을 흉내내면 이렇다.
 
 ```python
 from langchain.agents import create_agent

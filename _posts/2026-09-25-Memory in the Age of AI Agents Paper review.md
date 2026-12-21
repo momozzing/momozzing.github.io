@@ -34,9 +34,9 @@ Figure 1은 논문 전체를 한 장으로 요약한 그림이다. 바닥 격자
 
 KV 캐시 압축을 메모리로 분류하는 건 좀 의외였다. 뒤에 2.3.1에서 이유가 나온다.
 
-## 1. 장기와 단기만으로 나누기 어려운 기억
+## **1. Introduction**
 
-<span id="1-introduction"></span>요즘 에이전트는 LLM 위에 추론, 계획, 지각, 메모리, 도구 사용을 얹은 구조라는 게 어느 정도 합의가 됐다. 그런데 이 중 추론이랑 도구 사용은 강화학습으로 모델 안에 상당 부분 들어갔는데, 메모리는 아직 바깥에 따로 붙여서 쓰고 있다고 한다. LLM은 파라미터를 바로바로 바꿀 수 없으니까, 환경이랑 상호작용하면서 계속 적응하려면 메모리가 필요하다. 개인화 챗봇, 추천, 시뮬레이션처럼 이력을 다뤄야 하는 곳은 다 여기 해당한다.
+<span id="1-장기와-단기만으로-나누기-어려운-기억"></span>요즘 에이전트는 LLM 위에 추론, 계획, 지각, 메모리, 도구 사용을 얹은 구조라는 게 어느 정도 합의가 됐다. 그런데 이 중 추론이랑 도구 사용은 강화학습으로 모델 안에 상당 부분 들어갔는데, 메모리는 아직 바깥에 따로 붙여서 쓰고 있다고 한다. LLM은 파라미터를 바로바로 바꿀 수 없으니까, 환경이랑 상호작용하면서 계속 적응하려면 메모리가 필요하다. 개인화 챗봇, 추천, 시뮬레이션처럼 이력을 다뤄야 하는 곳은 다 여기 해당한다.
 
 ![Figure 1 · 분류 체계 전체 조감도](https://momozzing.github.io/assets/images/agent-memory-survey/fig1-taxonomy-overview.png)
 
@@ -51,9 +51,9 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 
 논문은 질문 다섯 개를 세우고 장마다 하나씩 답한다. 정의, Forms, Functions, Dynamics, 앞으로의 방향 순이다. 가운데 세 개(Forms–Functions–Dynamics)가 이 논문의 분류 틀이다.
 
-## 2. 기억을 읽고 쓰는 에이전트의 정의
+## **2. Preliminaries: Formalizing Agents and Memory**
 
-<span id="2-preliminaries-formalizing-agents-and-memory"></span>2장은 두 가지를 한다. 에이전트와 메모리를 수식으로 정의하고, 비슷한 개념들과 경계를 나눈다.
+<span id="2-기억을-읽고-쓰는-에이전트의-정의"></span>2장은 두 가지를 한다. 에이전트와 메모리를 수식으로 정의하고, 비슷한 개념들과 경계를 나눈다.
 
 <span id="21-llm-based-agent-systems"></span>에이전트는 관측을 받아서 행동을 한다. 행동 종류가 자연어 생성, 도구 호출, 계획 출력, 환경 조작, 에이전트 간 통신으로 다양하고, 행동을 정할 때 메모리에서 꺼낸 정보도 같이 쓴다.
 
@@ -86,9 +86,9 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 
 <span id="233-agent-memory-vs-context-engineering"></span>둘이 겹치는 부분이 있다고 본다. Context engineering은 컨텍스트 창을 제한된 자원으로 보고 뭘 넣을지 최적화하는 쪽이고, agent memory는 에이전트가 무엇을 알고 무엇을 겪었는지를 다루는 쪽이다. 겹치는 건 working memory 부분이다. 대화를 요약해서 롤링하는 건 컨텍스트 관리이기도 하고 짧은 기억이기도 해서, 논문은 이 지점에서 둘의 경계가 사실상 없어진다고 본다.
 
-## 3. 기억을 어디에 담는가
+## **3. Form: What Carries Memory?**
 
-<span id="3-form-what-carries-memory"></span>기억이 어디에 어떤 형태로 저장되느냐로 나눈다. 세 가지다.
+<span id="3-기억을-어디에-담는가"></span>기억이 어디에 어떤 형태로 저장되느냐로 나눈다. 세 가지다.
 
 - Token-level : 텍스트처럼 눈에 보이는 단위. 하나씩 꺼내고 고칠 수 있음
 - Parametric : 모델 파라미터 안에 저장
@@ -161,9 +161,9 @@ Token-level은 모델을 안 건드리고 붙이는 방식이라 최신 모델�
 
 실무에서 Token-level부터 쓰게 되는 이유가 이거인 것 같다. 고칠 수 있고, 볼 수 있고, 모델 바꿔도 남는다.
 
-## 4. 왜 기억이 필요한가
+## **4. Functions: Why Agents Need Memory?**
 
-<span id="4-functions-why-agents-need-memory"></span>3장이 어떻게 저장하느냐였다면, 4장은 왜 기억하느냐로 나눈다. LLM은 원래 stateless라서 에이전트로 쓰려면 기억이 필요하고, 컨텍스트 창을 늘린다고 해결되지도 않는다고 본다.
+<span id="4-왜-기억이-필요한가"></span>3장이 어떻게 저장하느냐였다면, 4장은 왜 기억하느냐로 나눈다. LLM은 원래 stateless라서 에이전트로 쓰려면 기억이 필요하고, 컨텍스트 창을 늘린다고 해결되지도 않는다고 본다.
 
 ![Figure 6 · 기능 기준 분류](https://momozzing.github.io/assets/images/agent-memory-survey/fig6-functions.png)
 
@@ -213,9 +213,9 @@ Token-level은 모델을 안 건드리고 붙이는 방식이라 최신 모델�
 
 Figure 1에서 KV 캐시 압축이 Working memory 칸에 있던 근거는 2.3.1의 Overlap이다. 한 과제 안에서 중요한 정보를 유지하는 데 쓰면 단기 메모리로 기능한다고 본다.
 
-## 5. 기억은 어떻게 바뀌는가
+## **5. Dynamics: How Memory Operates and Evolves?**
 
-<span id="5-dynamics-how-memory-operates-and-evolves"></span>기억이 만들어지고, 바뀌고, 꺼내지는 과정을 다룬다.
+<span id="5-기억은-어떻게-바뀌는가"></span>기억이 만들어지고, 바뀌고, 꺼내지는 과정을 다룬다.
 
 ![Figure 8 · 메모리 생애주기](https://momozzing.github.io/assets/images/agent-memory-survey/fig8-dynamics.png)
 
@@ -267,9 +267,9 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 
 <span id="534-post-retrieval-processing"></span>꺼낸 결과를 다시 정렬하고 중복을 뺀다. 그냥 다 넣으면 길어지고 서로 충돌한다.
 
-## 6. 사용할 수 있는 도구와 평가 자료
+## **6. Resources and Frameworks**
 
-<span id="6-resources-and-frameworks"></span>실제로 쓸 수 있는 벤치마크와 프레임워크를 정리한 장이다.
+<span id="6-사용할-수-있는-도구와-평가-자료"></span>실제로 쓸 수 있는 벤치마크와 프레임워크를 정리한 장이다.
 
 <span id="61-benchmarks-and-datasets"></span>메모리용 벤치마크를 세 가지로 나눈다.
 
@@ -293,9 +293,9 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 
 빈칸만으로 평가를 하지 않았다고 단정하기 어렵다. 도입 전에 같은 이력과 질문으로 다시 비교하고 싶다.
 
-## 7. 앞으로 검증할 문제
+## **7. Positions and Frontiers**
 
-<span id="7-positions-and-frontiers"></span>앞으로의 방향을 여덟 가지로 정리한다. 각 절마다 지금까지 어땠고 앞으로 어떻게 될지를 짝으로 적었다.
+<span id="7-앞으로-검증할-문제"></span>앞으로의 방향을 여덟 가지로 정리한다. 각 절마다 지금까지 어땠고 앞으로 어떻게 될지를 짝으로 적었다.
 
 앞의 세 개(7.1~7.3)는 같은 얘기 같다. 사람이 정하던 걸 에이전트가 스스로 하게 만들자는 것.
 
@@ -349,17 +349,17 @@ CoALA에서 retrieval이랑 learning을 행동으로 넣자고 했던 게 2년 �
 
 <span id="78-human-cognitive-connections"></span>컨텍스트 창과 외부 저장소를 나누는 지금 구조를 Atkinson-Shiffrin 다중저장 모델에, 상호작용 로그·세계 지식·스킬로 나누는 걸 Tulving의 일화·의미·절차 기억 구분에 대응시킨다. 지금 에이전트 메모리는 사람 기억 구조를 많이 닮았는데, 사람은 기억을 매번 새로 재구성하고 에이전트는 저장된 걸 그대로 꺼낸다. 그래서 사람이 잘 때 기억을 정리하는 것처럼 오프라인으로 정리하는 시간을 두자고 제안한다.
 
-## 8. 세 축을 함께 적용하는 이유
+## **8. Conclusion**
 
-<span id="8-conclusion"></span>이 논문은 새 시스템을 만들지 않고, 흩어진 개념을 정리한 서베이다. abstract를 보면 Functions 쪽에서 시간 기준의 거친 분류(장기/단기)를 넘어 factual, experiential, working으로 더 잘게 나누자고 한다. 이게 이 논문의 제일 큰 주장이다. 그리고 메모리가 그냥 보조 저장소가 아니라 에이전트가 오래 일관되게 동작하게 하는 기반이라고 정리한다.
+<span id="8-세-축을-함께-적용하는-이유"></span>이 논문은 새 시스템을 만들지 않고, 흩어진 개념을 정리한 서베이다. abstract를 보면 Functions 쪽에서 시간 기준의 거친 분류(장기/단기)를 넘어 factual, experiential, working으로 더 잘게 나누자고 한다. 이게 이 논문의 제일 큰 주장이다. 그리고 메모리가 그냥 보조 저장소가 아니라 에이전트가 오래 일관되게 동작하게 하는 기반이라고 정리한다.
 
 *"memory is not merely an auxiliary storage mechanism, but an essential substrate through which agents achieve temporal coherence, continual adaptation, and long-horizon competence"*
 
 개인적으로는 분류보다 2장에서 RAG, 컨텍스트 엔지니어링이랑 경계를 나눈 부분이 더 쓸모 있었다. 내가 하려는 게 어느 쪽인지 정해야 벤치마크도 맞게 고를 수 있다.
 
-## 9. CoALA와 나란히 놓고 보기
+## **9. 지금 관점: CoALA 분류와 비교**
 
-<span id="9-지금-관점-coala-분류와-비교"></span>CoALA 리뷰를 읽고 나서 제일 궁금했던 게, CoALA의 네 가지 기억이랑 이 논문의 세 가지가 어떻게 대응되냐였다. working은 거의 그대로 Working으로 간다. 여기서는 KV 캐시 압축까지 들어간다.
+<span id="9-coala와-나란히-놓고-보기"></span>CoALA 리뷰를 읽고 나서 제일 궁금했던 게, CoALA의 네 가지 기억이랑 이 논문의 세 가지가 어떻게 대응되냐였다. working은 거의 그대로 Working으로 간다. 여기서는 KV 캐시 압축까지 들어간다.
 
 semantic 중 세계 지식은 Factual로 가는데, 사용자/환경으로 한 번 더 나뉜다. 같은 semantic이라도 Reflexion의 반성문처럼 경험에서 뽑은 교훈은 Experiential의 strategy-based로 간다.
 

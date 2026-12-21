@@ -28,9 +28,9 @@ ReFind는 중국과기대(USTC)와 MetaStone Technology에서 만든 채팅 기�
 
 앞에서 본 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)에서는 메모리 형태를 Token-level · Parametric · Latent로 나누고 Flat(1D) → Planar(2D) → Hierarchical(3D)로 올라가는 구조를 정리했는데, 여기서는 그렇게 올라갈 필요가 있냐고 묻는다.
 
-## 1. 대화 원문 검색으로 어디까지 가능할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>에이전트 메모리 시스템들은 원본 대화를 요약, 임베딩, 트리, 지식그래프로 바꿔두고 검색한다. 문제는 이 변환이 질문이 오기 전에 일어난다는 점이다. 논문은 이걸 "질문을 알기 전에 거는 내기"라고 부른다. 뭘 남기고 뭘 버릴지 미리 정하는 거라서, 전처리에서 빠진 내용은 나중에 되살리기 어렵다.
+<span id="1-대화-원문-검색으로-어디까지-가능할까"></span>에이전트 메모리 시스템들은 원본 대화를 요약, 임베딩, 트리, 지식그래프로 바꿔두고 검색한다. 문제는 이 변환이 질문이 오기 전에 일어난다는 점이다. 논문은 이걸 "질문을 알기 전에 거는 내기"라고 부른다. 뭘 남기고 뭘 버릴지 미리 정하는 거라서, 전처리에서 빠진 내용은 나중에 되살리기 어렵다.
 
 앞에서 본 [Rate-Distortion 리뷰](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)의 말로 하면 질의를 보기 전에, 되돌릴 수 없게 버리는 경우다.
 
@@ -40,9 +40,9 @@ ReFind는 중국과기대(USTC)와 MetaStone Technology에서 만든 채팅 기�
 
 그래서 원본은 그대로 두고, 미리 인덱스를 똑똑하게 만드는 대신 검색을 그때그때 잘 하도록 만든다.
 
-## 2. 구조화 메모리와 검색의 차이
+## **2. Related Work**
 
-<span id="2-related-work"></span>related work 부분을 보면 기존 시스템을 다섯 가지 기준으로 비교한 표(논문 Table 1)가 있다. 체크는 그 기능을 갖췄다는 뜻이고, 맨 아래 ReFind 행만 다섯 칸이 다 차 있다.
+<span id="2-구조화-메모리와-검색의-차이"></span>related work 부분을 보면 기존 시스템을 다섯 가지 기준으로 비교한 표(논문 Table 1)가 있다. 체크는 그 기능을 갖췄다는 뜻이고, 맨 아래 ReFind 행만 다섯 칸이 다 차 있다.
 
 ![Table 1 · 대화 메모리 시스템의 설계 축 비교](https://momozzing.github.io/assets/images/refind/table1-design-axes.png)
 
@@ -58,9 +58,9 @@ STITCH, SeCom, GAM은 이 시리즈에서 처음 나오는 비교 대상 메모�
 
 논문도 각각은 새로운 게 아니라고 한다. 기존 시스템들은 일부만(없거나 한두 개) 갖고 있고, ReFind는 다 합쳤다.
 
-## 3. ReFind가 원문에서 단서를 찾는 순서
+## **3. Method**
 
-<span id="3-method"></span>검색(증거 모으기)이랑 추론(답 만들기)을 두 단계로 나눈다.
+<span id="3-refind가-원문에서-단서를-찾는-순서"></span>검색(증거 모으기)이랑 추론(답 만들기)을 두 단계로 나눈다.
 
 <span id="what-no-structure-means"></span>구조가 없다고 해서 아무것도 안 쓰는 건 아니다. 채팅 기록에 원래 있는 것들, 턴 경계, 세션 ID, 타임스탬프, 원문 텍스트는 쓴다. 안 만드는 건 학습하거나 LLM으로 생성한 메모리 표현이다.
 
@@ -98,9 +98,9 @@ sparse를 쓴 이유는 두 가지다.
 
 세 번째, 네 번째는 시간 필터와 본 세션 제외다. 에이전트가 시간 범위를 정할 수 있고, 이전 라운드에서 이미 나온 세션은 뺀다(그림 c). 라운드마다 새 정보를 더 많이 얻으려는 장치다.
 
-## 4. 벤치마크별 정확도와 비용
+## **4. Experiments**
 
-<span id="4-experiments"></span><span id="evaluation-setup"></span>MemoryAgentBench(Hu et al., 2025)의 벤치마크 여섯 개를 GPT-4o-mini로 잰다. 약 2,800문항이다.
+<span id="4-벤치마크별-정확도와-비용"></span><span id="evaluation-setup"></span>MemoryAgentBench(Hu et al., 2025)의 벤치마크 여섯 개를 GPT-4o-mini로 잰다. 약 2,800문항이다.
 
 - SH-QA / MH-QA : 긴 기록에서 사실 하나(single-hop) 또는 둘 이상을 이어서(multi-hop) 찾는 QA
 - LME : [LongMemEval](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)
@@ -125,9 +125,9 @@ HippoRAG 2는 시리즈 앞쪽에서 본 [HippoRAG](https://momozzing.github.io/
 
 Mem0랑 Zep이 키워드 검색보다 한참 낮은 건 좀 의외다. 베이스라인 수치를 다른 논문에서 가져온 거라 세팅이 잘 맞았는지는 모르겠다.
 
-## 5. 검색 방식을 바꾸면 달라지는 결과
+## **5. Analysis and Discussion**
 
-<span id="5-analysis-and-discussion"></span><span id="backbone-scaling"></span>백본을 키우면 격차가 벌어진다. LongMemEval-S(50문항, 문항당 ~115k 토큰)와 M(15문항, ~500k 토큰, 원 벤치마크 M과 다른 부분집합)에서 GPT-5-mini로 다시 쟀다. ReFind는 5회 반복 평균이다. 베이스라인은 STITCH 논문 수치를 가져왔고(GAM만 직접 돌림), 결과는 논문 Table 3이다. HippoRAG 2 행과 맨 아래 ReFind 행을 비교하면 된다.
+<span id="5-검색-방식을-바꾸면-달라지는-결과"></span><span id="backbone-scaling"></span>백본을 키우면 격차가 벌어진다. LongMemEval-S(50문항, 문항당 ~115k 토큰)와 M(15문항, ~500k 토큰, 원 벤치마크 M과 다른 부분집합)에서 GPT-5-mini로 다시 쟀다. ReFind는 5회 반복 평균이다. 베이스라인은 STITCH 논문 수치를 가져왔고(GAM만 직접 돌림), 결과는 논문 Table 3이다. HippoRAG 2 행과 맨 아래 ReFind 행을 비교하면 된다.
 
 ![Table 3 · GPT-5-mini 백본에서 LongMemEval-S/M 정확도](https://momozzing.github.io/assets/images/refind/table3-backbone-scaling.png)
 
@@ -157,17 +157,17 @@ Table 4에서 S의 BM25, 밀집 검색, 혼합 검색은 각각 93.2, 91.3, 91.3
 
 정확도를 토큰으로 산다. 검색 1회보다 토큰이 7배쯤(69.8K 대 9.6K), 시간은 나중에 잰 41.0s 기준으로 3배쯤 든다. 대신 오프라인으로 인덱스 만드는 비용은 0이다. 어느 쪽이 싼지는 기록 크기랑 질문이 얼마나 자주 오는지에 달렸다.
 
-## 6. 구조화의 효과를 분리하는 법
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>구조를 하나도 안 만들고 끝까지 밀어붙여서, 구조화 메모리의 이득 상당 부분이 구조가 아니라 질문할 때 검색을 잘 하는 데서 온다는 걸 보여준다. 여섯 벤치마크 평균 58.2(구조화 중 제일 높은 게 53.2), LongMemEval-S/M에서 93.2/89.3이다.
+<span id="6-구조화의-효과를-분리하는-법"></span>구조를 하나도 안 만들고 끝까지 밀어붙여서, 구조화 메모리의 이득 상당 부분이 구조가 아니라 질문할 때 검색을 잘 하는 데서 온다는 걸 보여준다. 여섯 벤치마크 평균 58.2(구조화 중 제일 높은 게 53.2), LongMemEval-S/M에서 93.2/89.3이다.
 
 부수적인 장점도 있다. 검색 과정이 노트에 남아서 나중에 확인할 수 있고, 답을 원문 턴이랑 대조할 수 있고, 새 메시지가 오면 바로 반영된다. 앞의 두 가지는 앞에서 본 서베이 7.7(trustworthy memory)에서 말한 감사할 수 있는 메모리와 이어진다.
 
 원본을 그대로 두고, 질문이 올 때 에이전트가 검색을 여러 번 돌려서 찾는 방법이다. 미리 구조를 만드는 비용을 질문 시점의 토큰으로 옮겼다.
 
-## 7. 별도 메모리 저장소를 만들기 전에
+## **7. 지금 관점: 구조화 메모리를 들이기 전에 확인할 것**
 
-<span id="7-지금-관점-구조화-메모리를-들이기-전에-확인할-것"></span>메모리 구조를 짜기 전에 그게 정말 필요한지부터 따져봐야 할 것 같다. 표에서 Mem0(25.1)랑 Zep(26.6)이 BM25-RAG(48.8)의 절반 정도다. 구조화 메모리를 얹는다고 알아서 좋아지지는 않는다.
+<span id="7-별도-메모리-저장소를-만들기-전에"></span>메모리 구조를 짜기 전에 그게 정말 필요한지부터 따져봐야 할 것 같다. 표에서 Mem0(25.1)랑 Zep(26.6)이 BM25-RAG(48.8)의 절반 정도다. 구조화 메모리를 얹는다고 알아서 좋아지지는 않는다.
 
 앞에서 본 Rate-Distortion 서베이 틀로 보면, 구조화 메모리가 진 건 구조가 나빠서라기보다 질의를 알기 전에 되돌릴 수 없게 버렸기 때문일 수도 있다. ReFind는 원본을 안 건드리니까 버린 게 없다. 다만 이건 내 해석이고, 논문이 이 둘을 따로 떼어 실험하지는 않았다.
 

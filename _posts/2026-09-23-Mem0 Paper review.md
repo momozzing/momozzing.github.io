@@ -28,9 +28,9 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 원문 대화를 두지 않고 뽑은 사실만 메모리로 두고, 모순이면 기존 사실을 지운다. 이렇게 원본을 버리는 압축이 뭘 잃는지는 [나중에 볼 Rate-Distortion 논문](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 다시 나온다.
 
-## 1. 대화가 쌓일 때 어떤 사실을 남길까
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM은 컨텍스트 창 크기가 정해져 있어서, 세션이 끊기거나 창이 넘치면 정보를 이어갈 방법이 없다. Figure 1 예시가 이 논문의 동기다. 사용자가 채식이고 유제품을 못 먹는다고 말했는데, 다음 세션에서 시스템이 그걸 잊고 맞지 않는 추천을 한다. 메모리가 있으면 그 조건이 유지된다.
+<span id="1-대화가-쌓일-때-어떤-사실을-남길까"></span>LLM은 컨텍스트 창 크기가 정해져 있어서, 세션이 끊기거나 창이 넘치면 정보를 이어갈 방법이 없다. Figure 1 예시가 이 논문의 동기다. 사용자가 채식이고 유제품을 못 먹는다고 말했는데, 다음 세션에서 시스템이 그걸 잊고 맞지 않는 추천을 한다. 메모리가 있으면 그 조건이 유지된다.
 
 ![Figure 1 · 세션 간 메모리 유무에 따른 응답 차이](https://momozzing.github.io/assets/images/mem0/fig1-memory-importance.png)
 
@@ -38,9 +38,9 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 왼쪽이 메모리가 없는 경우로, 다음 세션에서 Chicken Alfredo를 추천한다. 오른쪽이 메모리가 있는 경우다.
 
-## 2. 사실 추출과 메모리 갱신 절차
+## **2. Proposed Methods**
 
-<span id="2-proposed-methods"></span>사실을 뽑는 추출 단계와, 그걸 메모리에 반영하는 갱신 단계로 나뉜다.
+<span id="2-사실-추출과-메모리-갱신-절차"></span>사실을 뽑는 추출 단계와, 그걸 메모리에 반영하는 갱신 단계로 나뉜다.
 
 ![Figure 2 · Mem0 아키텍처](https://momozzing.github.io/assets/images/mem0/fig2-architecture.png)
 
@@ -91,13 +91,13 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 검색은 두 가지를 같이 쓴다. 질문에서 엔티티를 찾아 그 노드의 들어오고 나가는 관계를 모으는 방식, 질문 전체를 임베딩해서 트리플 텍스트와 비교하고 임계값을 넘는 것만 가져오는 방식이다.
 
-## 3. 대화 이력과 채점 조건
+## **3. Experimental Setup**
 
-<span id="3-experimental-setup"></span>LOCOMO 벤치마크에서 여섯 종류의 베이스라인이랑 비교한다. 메모리 증강 시스템, 청크 크기랑 `k`를 바꾼 RAG, 전체 컨텍스트, 오픈소스 메모리(LangMem), 상용 모델(OpenAI ChatGPT 메모리), 메모리 플랫폼(Zep)이다. 지표는 F1, BLEU-1(B1), LLM-as-a-Judge(J, LLM이 정답과 비교해 맞다/틀리다를 판정한 비율) 세 가지다.
+<span id="3-대화-이력과-채점-조건"></span>LOCOMO 벤치마크에서 여섯 종류의 베이스라인이랑 비교한다. 메모리 증강 시스템, 청크 크기랑 `k`를 바꾼 RAG, 전체 컨텍스트, 오픈소스 메모리(LangMem), 상용 모델(OpenAI ChatGPT 메모리), 메모리 플랫폼(Zep)이다. 지표는 F1, BLEU-1(B1), LLM-as-a-Judge(J, LLM이 정답과 비교해 맞다/틀리다를 판정한 비율) 세 가지다.
 
-## 4. 정확도와 지연, 토큰을 함께 비교하기
+## **4. Evaluation Results, Analysis and Discussion.**
 
-<span id="4-evaluation-results-analysis-and-discussion"></span><span id="41-performance-comparison-across-memory-enabled-systems"></span>LOCOMO 질문 유형별 결과다(논문 Table 1). 유형마다 F1·B1·J 세 열이 있고, 아래 이야기는 J 열 기준이다. J는 A-Mem* 줄부터 아래에만 있다. A-Mem*의 별표는 Mem0 팀이 A-Mem을 temperature 0으로 다시 돌려서 J 점수를 낸 결과라는 뜻이다. 앞에서 본 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/) 논문은 LLM-as-a-Judge(J) 점수를 보고하지 않아서 J가 없었다.
+<span id="4-정확도와-지연-토큰을-함께-비교하기"></span><span id="41-performance-comparison-across-memory-enabled-systems"></span>LOCOMO 질문 유형별 결과다(논문 Table 1). 유형마다 F1·B1·J 세 열이 있고, 아래 이야기는 J 열 기준이다. J는 A-Mem* 줄부터 아래에만 있다. A-Mem*의 별표는 Mem0 팀이 A-Mem을 temperature 0으로 다시 돌려서 J 점수를 낸 결과라는 뜻이다. 앞에서 본 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/) 논문은 LLM-as-a-Judge(J) 점수를 보고하지 않아서 J가 없었다.
 
 ![Table 1 · LOCOMO 질문 유형별 성능](https://momozzing.github.io/assets/images/mem0/table1-locomo.png)
 
@@ -131,15 +131,15 @@ LangMem은 메모리 토큰을 127개까지 줄였는데 p95가 59.82초다. 토
 
 <span id="45-memory-system-overhead-token-analysis-and-construction-time"></span>메모리 저장소 크기는 대화당 평균 Mem0 7k 토큰, Mem0g 14k 토큰이고, Zep 그래프는 600k 토큰을 넘는다고 한다. 노드마다 요약을 두고 엣지에도 사실을 저장해서 중복이 많다는 설명이다. Zep은 메모리를 넣고 바로 검색하면 답을 잘 못 했고, 몇 시간 뒤 다시 검색하면 나아졌다고 한다. Mem0 그래프 구성은 최악의 경우에도 1분 안에 끝난다고 한다.
 
-## 5. 메모리를 운영할 때 남는 문제
+## **5. Conclusion and Future Work**
 
-<span id="5-conclusion-and-future-work"></span>고정된 컨텍스트 창 문제를 두 가지 구조로 푼다. Mem0는 단순한 질문에서 빠르게 검색하고 토큰이랑 연산을 아낀다. Mem0g는 그래프로 관계를 정리해서 복잡한 사건 순서나 맥락을 엮는 데 쓴다. LOCOMO 기준으로 단일홉 5%, 시간 11%, 다중홉 7% 상대 개선이고, full-context보다 p95 지연이 91% 줄었다고 한다.
+<span id="5-메모리를-운영할-때-남는-문제"></span>고정된 컨텍스트 창 문제를 두 가지 구조로 푼다. Mem0는 단순한 질문에서 빠르게 검색하고 토큰이랑 연산을 아낀다. Mem0g는 그래프로 관계를 정리해서 복잡한 사건 순서나 맥락을 엮는 데 쓴다. LOCOMO 기준으로 단일홉 5%, 시간 11%, 다중홉 7% 상대 개선이고, full-context보다 p95 지연이 91% 줄었다고 한다.
 
 정확도를 조금 내주고 지연을 크게 줄이는 쪽을 택한 논문이다. 그게 맞는지는 서비스마다 다를 것 같다. 한 턴 응답에 쓸 수 있는 시간이 1~2초 정도로 빠듯하면 맞고, 몇 초 더 걸려도 정확도가 먼저면 대화를 통째로 넣는 쪽이 낫다.
 
-## 6. 삭제와 수정 기록을 설계한다면
+## **6. 지금 관점: Mem0 방식을 쓸 때 따져볼 것**
 
-<span id="6-지금-관점-mem0-방식을-쓸-때-따져볼-것"></span>Mem0 논문만 놓고 보면 주고받는 게 분명하다. 대화 전체를 넣는 것보다 J를 6점 정도 내주고, 응답 p95를 17초에서 1.4초대로 줄인다. 검색만 보면 p95 0.2초로 표에서 제일 빠르다. 매 턴 메모리를 봐야 하는 챗봇에서는 이 차이가 크다.
+<span id="6-삭제와-수정-기록을-설계한다면"></span>Mem0 논문만 놓고 보면 주고받는 게 분명하다. 대화 전체를 넣는 것보다 J를 6점 정도 내주고, 응답 p95를 17초에서 1.4초대로 줄인다. 검색만 보면 p95 0.2초로 표에서 제일 빠르다. 매 턴 메모리를 봐야 하는 챗봇에서는 이 차이가 크다.
 
 대신 뽑은 사실만 남기고 원문은 두지 않는다. 사용자 프로필이나 선호처럼 사실로 줄여도 괜찮은 건 잘 맞는다. 원문 세부가 나중에 필요한 질문은 추출에서 빠지면 복구가 안 된다.
 

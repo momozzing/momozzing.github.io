@@ -30,9 +30,9 @@ LongMemEval은 UCLA, Tencent AI Lab Seattle, UC San Diego에서 만든 챗봇 �
 
 벤치마크만 있는 게 아니라, 메모리 시스템을 세 단계와 네 가지 제어점(CP)으로 나눠서 보는 틀도 같이 내놓았다.
 
-## 1. 오래된 대화에서 무엇을 기억해야 할까
+## **1. Introduction**
 
-<span id="1-introduction"></span>introduction 부분을 보면 기존 장기 대화 벤치마크가 못 보던 게 세 가지라고 한다.
+<span id="1-오래된-대화에서-무엇을-기억해야-할까"></span>introduction 부분을 보면 기존 장기 대화 벤치마크가 못 보던 게 세 가지라고 한다.
 
 1. 여러 세션에 흩어진 정보를 합치는 것
 2. 어시스턴트가 한 말을 기억하는 것. "네가 지난번에 추천한 식당이 어디였지" 같은 질문
@@ -40,9 +40,9 @@ LongMemEval은 UCLA, Tencent AI Lab Seattle, UC San Diego에서 만든 챗봇 �
 
 그리고 기존 벤치마크는 대화 이력이 너무 짧고, 실제 과제를 하는 대화랑은 성격이 다르다고 한다.
 
-## 2. 기존 평가에서 빠지던 질문
+## **2. Related Work**
 
-<span id="2-related-work"></span>장기 대화 벤치마크(MemoryBank, LoCoMo, PerLTQA, DialSim 등)와 장기 메모리 방법을 정리한다. 기존 벤치마크와의 비교는 아래 표다(논문 Table 1). Context Depth 열이 대화 이력의 토큰 수이고, 오른쪽 다섯 열이 벤치마크가 보는 메모리 능력이다.
+<span id="2-기존-평가에서-빠지던-질문"></span>장기 대화 벤치마크(MemoryBank, LoCoMo, PerLTQA, DialSim 등)와 장기 메모리 방법을 정리한다. 기존 벤치마크와의 비교는 아래 표다(논문 Table 1). Context Depth 열이 대화 이력의 토큰 수이고, 오른쪽 다섯 열이 벤치마크가 보는 메모리 능력이다.
 
 ![Table 1 · 기존 장기기억 벤치마크와 LongMemEval 비교](https://momozzing.github.io/assets/images/longmemeval/table1-benchmark-comparison.png)
 
@@ -50,9 +50,9 @@ LongMemEval은 UCLA, Tencent AI Lab Seattle, UC San Diego에서 만든 챗봇 �
 
 KU(knowledge update)까지 다섯 능력을 전부 보는 건 LongMemEval뿐이다.
 
-## 3. LongMemEval이 만드는 대화와 질문
+## **3. LongMemEval**
 
-<span id="3-longmemeval"></span>벤치마크 설계부터 보자.
+<span id="3-longmemeval이-만드는-대화와-질문"></span>벤치마크 설계부터 보자.
 
 <span id="31-problem-formulation"></span>평가 단위는 (S, q, t_q, a) 네 개다. 타임스탬프가 붙은 이력 세션 S를 시스템에 하나씩 넣고, 마지막 세션 뒤 날짜 t_q에 질문 q를 던져서 답 a와 비교한다.
 
@@ -114,9 +114,9 @@ abstention은 따로 모으지 않고 기존 질문을 틀린 전제로 바꿔�
 
 abstract에서는 이걸 한 줄로 요약한다. 대화가 이어지면서 정보를 기억해야 하는 상황에서 정확도가 약 30% 떨어진다고 한다.
 
-## 4. 저장부터 답변까지 바꿔 볼 네 지점
+## **4. A Unified View of Long-Term Memory Assistants**
 
-<span id="4-a-unified-view-of-long-term-memory-assistants"></span><span id="41-long-term-memory-system-formulation"></span>장기 메모리를 큰 key-value 저장소로 본다. 키는 종류가 달라도 된다. 문장, 문단, 사실, 엔티티 같은 텍스트일 수도 있고 모델 내부 표현일 수도 있다. 값은 중복돼도 된다.
+<span id="4-저장부터-답변까지-바꿔-볼-네-지점"></span><span id="41-long-term-memory-system-formulation"></span>장기 메모리를 큰 key-value 저장소로 본다. 키는 종류가 달라도 된다. 문장, 문단, 사실, 엔티티 같은 텍스트일 수도 있고 모델 내부 표현일 수도 있다. 값은 중복돼도 된다.
 
 ![Figure 4 · 메모리 증강 어시스턴트의 통합 관점](https://momozzing.github.io/assets/images/longmemeval/fig4-unified-view.png)
 
@@ -154,9 +154,9 @@ CP 4: Reading Strategy
 
 가져온 걸 어떻게 읽나. 검색을 잘해도 LLM이 긴 컨텍스트를 제대로 읽고 추론한다는 보장이 없다.
 
-## 5. 대화 단위와 검색 조건을 바꾼 결과
+## **5. Experiment Results**
 
-<span id="5-experiment-results"></span>제어점마다 실험을 돌려서 설계 지침을 냈다.
+<span id="5-대화-단위와-검색-조건을-바꾼-결과"></span>제어점마다 실험을 돌려서 설계 지침을 냈다.
 
 <span id="51-experimental-setup"></span>GPT-4o, Llama 3.1 70B Instruct, Llama 3.1 8B Instruct 세 모델로 돌린다. 검색기는 Stella V5(1.5B) dense retrieval이고, 색인 단계의 요약·키프레이즈·사실 추출은 Llama 3.1 8B Instruct로 한다.
 
@@ -196,15 +196,15 @@ Full과 Multi-Session Subset을 나눠서 토큰 수 대비 정확도를 그렸�
 
 oracle 설정이라 검색이 완벽할 때 얘기다. 검색까지 붙인 실제 설정에서도 10점이 그대로 나오는지는 이 그림만으로는 모르겠다.
 
-## 6. 장기 기억을 평가하는 기준
+## **6. Conclusion**
 
-<span id="6-conclusion"></span>장기기억을 다섯 능력(정보 추출, 다중 세션 추론, 시간 추론, 지식 갱신, 회피)으로 나눈 벤치마크와, 메모리 설계를 indexing·retrieval·reading 세 단계 네 제어점으로 나눈 틀을 같이 내놓았다. 상용 시스템이랑 long-context LLM 모두 크게 떨어진다는 걸 보여줬고, 세션 분해, 사실 기반 키 확장, 시간을 고려한 질의 확장이 검색과 QA를 같이 올린다고 한다.
+<span id="6-장기-기억을-평가하는-기준"></span>장기기억을 다섯 능력(정보 추출, 다중 세션 추론, 시간 추론, 지식 갱신, 회피)으로 나눈 벤치마크와, 메모리 설계를 indexing·retrieval·reading 세 단계 네 제어점으로 나눈 틀을 같이 내놓았다. 상용 시스템이랑 long-context LLM 모두 크게 떨어진다는 걸 보여줬고, 세션 분해, 사실 기반 키 확장, 시간을 고려한 질의 확장이 검색과 QA를 같이 올린다고 한다.
 
 뒤에서 볼 [서베이](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)는 메모리를 형태·기능·동역학으로 분류하는데, 이 논문은 구현할 때 정해야 하는 지점으로 나눴다.
 
-## 7. 메모리 시스템을 비교할 때
+## **7. 지금 관점: 메모리 시스템을 볼 때 확인할 것**
 
-<span id="7-지금-관점-메모리-시스템을-볼-때-확인할-것"></span>벤치마크 자체보다 네 제어점 틀을 더 오래 쓸 것 같다. 새 메모리 시스템이 나오면 "Value를 뭘로 잡았고, Key를 어떻게 늘렸고, 시간은 어디서 처리하고, 읽을 때 뭘 붙였나"로 물어보면 대부분 한 표에 들어간다. 뒤에 나오는 시스템들도 이 네 칸으로 정리해 보려고 한다.
+<span id="7-메모리-시스템을-비교할-때"></span>벤치마크 자체보다 네 제어점 틀을 더 오래 쓸 것 같다. 새 메모리 시스템이 나오면 "Value를 뭘로 잡았고, Key를 어떻게 늘렸고, 시간은 어디서 처리하고, 읽을 때 뭘 붙였나"로 물어보면 대부분 한 표에 들어간다. 뒤에 나오는 시스템들도 이 네 칸으로 정리해 보려고 한다.
 
 키 확장은 검색을 한 번만 하는 설정에서 잰 결과다. 검색을 여러 번 하는 에이전트라면 키 확장이 하던 일을 반복 검색이 대신할 수도 있을 것 같다. 이건 나중에 볼 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)에서 다시 나온다.
 

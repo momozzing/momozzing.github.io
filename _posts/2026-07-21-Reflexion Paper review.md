@@ -26,9 +26,9 @@ Reflexion은 Northeastern, MIT, Princeton에서 만든 언어 에이전트 연�
 
 ReAct의 Thought → Action → Observation 루프에 실패에서 배우는 단계를 붙인다.
 
-## 1. 실패를 다음 시도에 남기는 법
+## **1. Introduction**
 
-<span id="1-introduction"></span>LLM 에이전트도 시행착오로 배우게 하고 싶다. 그런데 전통적인 강화학습(RL)으로 하려면 문제가 있다. 샘플이 대량으로 필요하고, 모델 파인튜닝 비용이 비싸다. LLM 에이전트는 보통 API 뒤에 있는 거대 모델이라 가중치 업데이트 자체가 어렵기도 하다.
+<span id="1-실패를-다음-시도에-남기는-법"></span>LLM 에이전트도 시행착오로 배우게 하고 싶다. 그런데 전통적인 강화학습(RL)으로 하려면 문제가 있다. 샘플이 대량으로 필요하고, 모델 파인튜닝 비용이 비싸다. LLM 에이전트는 보통 API 뒤에 있는 거대 모델이라 가중치 업데이트 자체가 어렵기도 하다.
 
 그래서 이 논문은 가중치 대신 말로 강화하자고 한다. 실패하면 "왜 실패했는지"를 언어로 반성하고, 그 반성문을 메모리에 쌓아두고, 다음 시도의 컨텍스트에 넣어준다. gradient 업데이트가 한 번도 없는데 시도할수록 잘해진다.
 
@@ -38,13 +38,13 @@ ReAct의 Thought → Action → Observation 루프에 실패에서 배우는 단
 
 의사결정, 코딩, 추론 세 도메인 모두 같은 패턴이다. 시도 → 실패 신호 → 반성("팬이 stoveburner 1에 없었으니 2를 봐야 했다") → 다음 시도에서 교정.
 
-## 2. 보상을 글로 기록한 이유
+## **2. Related work**
 
-<span id="2-related-work"></span>reasoning·decision making 쪽(Self-Refine, critic 모델 파인튜닝, beam search 등)과 프로그래밍 쪽(AlphaCode, CodeT, Self-Debugging, CodeRL) 연구를 정리한다. 이 방법들은 자기 평가나 실행 피드백은 쓰지만, 자기 반성을 쌓아두는 기억으로 실수에서 교훈을 남기지는 않는다고 한다.
+<span id="2-보상을-글로-기록한-이유"></span>reasoning·decision making 쪽(Self-Refine, critic 모델 파인튜닝, beam search 등)과 프로그래밍 쪽(AlphaCode, CodeT, Self-Debugging, CodeRL) 연구를 정리한다. 이 방법들은 자기 평가나 실행 피드백은 쓰지만, 자기 반성을 쌓아두는 기억으로 실수에서 교훈을 남기지는 않는다고 한다.
 
-## 3. 행동하는 모델과 평가하는 모델
+## **3. Reflexion: reinforcement via verbal reflection**
 
-<span id="3-reflexion-reinforcement-via-verbal-reflection"></span>프레임워크는 모듈 3개와 메모리로 구성된다.
+<span id="3-행동하는-모델과-평가하는-모델"></span>프레임워크는 모듈 3개와 메모리로 구성된다.
 
 1. Actor : 텍스트와 행동을 생성하는 LLM. CoT나 ReAct를 그대로 Actor로 쓴다
 2. Evaluator : Actor가 만든 trajectory(한 번 시도한 행동·관찰 기록)에 점수를 매긴다. exact match, 휴리스틱 룰, LLM 판정 중 태스크에 맞는 걸 쓴다
@@ -73,9 +73,9 @@ Evaluator는 꼭 LLM이 아니다. 추론은 정답 문자열 비교, ALFWorld�
 - 자주 나오는 실패를 잡는 사전 정의 휴리스틱
 - 자기 평가 (의사결정은 LLM의 binary 분류, 코딩은 스스로 만든 unit test)
 
-## 4. 게임과 질의응답, 코딩에서의 차이
+## **4. Experiments**
 
-<span id="4-experiments"></span>의사결정, 추론, 코딩 세 도메인에서 실험한다.
+<span id="4-게임과-질의응답-코딩에서의-차이"></span>의사결정, 추론, 코딩 세 도메인에서 실험한다.
 
 <span id="41-sequential-decision-making-alfworld"></span>ReAct 리뷰에서 봤던 그 텍스트 집안일 시뮬레이터다. Actor로 ReAct를 쓰고 Reflexion을 얹었다. 같은 행동을 3번 넘게 반복하거나 행동이 30번을 넘으면 실패로 보고 반성하게 하는 간단한 휴리스틱을 Evaluator로 쓴다.
 
@@ -154,9 +154,9 @@ Table 3은 HumanEval Rust에서 가장 어려운 50문제로 테스트 생성과
 
 반성 없이 테스트만 돌리면 0.60 그대로다. 둘 다 있어야 0.68로 오른다. 이 실험에서는 근거 없는 반성이 오히려 성능을 떨어뜨렸다. 다만 50문제짜리 ablation 하나라 어디까지 일반화되는지는 모르겠다.
 
-## 5. 틀린 반성을 걸러내는 문제
+## **5. Limitations**
 
-<div class="paper-anchor"><span id="5-limitations"></span></div>
+<div class="paper-anchor"><span id="5-틀린-반성을-걸러내는-문제"></span></div>
 
 - 전체가 Evaluator의 정확도에 의존한다. 코딩의 false positive 문제가 대표적
 - 장기 기억을 최대 개수가 정해진 sliding window로 잘라서 쓴다. 논문은 벡터 DB나 SQL DB 같은 구조로 넓히는 걸 향후 과제로 둔다
@@ -165,19 +165,19 @@ Table 3은 HumanEval Rust에서 가장 어려운 50문제로 테스트 생성과
 
 반성문 자체가 틀리면 다음 시도에서도 같은 실수가 반복될 수 있다. 이때는 반성 내용을 뒷받침할 실행 결과가 필요하다.
 
-## 6. 반복 실행이 가져올 영향
+## **6. Broader impact**
 
-<span id="6-broader-impact"></span>에이전트가 외부 환경과 더 많이 상호작용하게 되면 자동화가 늘어나는 만큼 오용 위험도 커져서, 안전·윤리 쪽 노력이 더 필요하다고 한다. 반대로 언어로 된 반성은 블랙박스였던 RL 정책보다 해석하기 쉬워서, 도구를 쓰기 전에 반성 내용을 보고 의도를 확인하는 식으로 쓸 수 있다고 한다.
+<span id="6-반복-실행이-가져올-영향"></span>에이전트가 외부 환경과 더 많이 상호작용하게 되면 자동화가 늘어나는 만큼 오용 위험도 커져서, 안전·윤리 쪽 노력이 더 필요하다고 한다. 반대로 언어로 된 반성은 블랙박스였던 RL 정책보다 해석하기 쉬워서, 도구를 쓰기 전에 반성 내용을 보고 의도를 확인하는 식으로 쓸 수 있다고 한다.
 
-## 7. 어떤 피드백이 유용했나
+## **7. Conclusion**
 
-<span id="7-conclusion"></span>Reflexion은 ReAct 루프에 실패에서 배우는 단계를 더했다. 가중치를 하나도 안 바꾸고, 실패 경험을 반성문으로 바꿔 메모리에 쌓는 것만으로 시도할수록 잘해지는 에이전트가 된다. 강화학습의 스칼라 reward 대신 언어를 학습 신호로 쓰는 verbal RL이다.
+<span id="7-어떤-피드백이-유용했나"></span>Reflexion은 ReAct 루프에 실패에서 배우는 단계를 더했다. 가중치를 하나도 안 바꾸고, 실패 경험을 반성문으로 바꿔 메모리에 쌓는 것만으로 시도할수록 잘해지는 에이전트가 된다. 강화학습의 스칼라 reward 대신 언어를 학습 신호로 쓰는 verbal RL이다.
 
 단, 반성은 근거가 있을 때 효과가 있었다. 테스트 없이 반성만 시킨 실험에서는 base보다 떨어졌다 (Table 3).
 
-## 8. LangGraph에서 다시 시도할 때
+## **8. 지금 관점: LangGraph로 만들 때와 비교**
 
-<span id="8-지금-관점-langgraph로-만들-때와-비교"></span>지금 보면 Reflexion 루프는 낯설지 않다. 코딩 에이전트가 테스트를 돌리고, 실패하면 에러 로그를 읽고, 어디서 틀렸는지 정리한 뒤 코드를 고쳐서 다시 시도한다. Actor(코드 생성) → Evaluator(테스트 실행) → Self-Reflection(에러 분석) → 재시도와 같은 순서다.
+<span id="8-langgraph에서-다시-시도할-때"></span>지금 보면 Reflexion 루프는 낯설지 않다. 코딩 에이전트가 테스트를 돌리고, 실패하면 에러 로그를 읽고, 어디서 틀렸는지 정리한 뒤 코드를 고쳐서 다시 시도한다. Actor(코드 생성) → Evaluator(테스트 실행) → Self-Reflection(에러 분석) → 재시도와 같은 순서다.
 
 ReAct는 LangChain `create_agent` 한 줄로 만들 수 있었는데, Reflexion은 agent 루프 바깥에 평가와 반성을 두는 구조라 LangGraph(LangChain의 그래프 기반 에이전트 라이브러리)로 그래프를 직접 짠다.
 

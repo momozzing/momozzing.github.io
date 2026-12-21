@@ -28,9 +28,9 @@ HippoRAG는 Ohio State University와 Stanford에서 만든 RAG 방법이다. 202
 
 뒤에서 볼 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)에서는 RAG 쪽이랑 메모리 쪽 양쪽에서 다 인용되는 논문으로 꼽는다. 나중에 볼 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)의 비교표에는 후속작인 HippoRAG 2가 들어가 있고, 거기서도 성적이 좋다.
 
-## 1. 한 번의 검색으로 여러 단서를 잇는 방법
+## **1. Introduction**
 
-<span id="1-introduction"></span>다중홉 질문을 두 가지로 나눈다.
+<span id="1-한-번의-검색으로-여러-단서를-잇는-방법"></span>다중홉 질문을 두 가지로 나눈다.
 
 - Path-following : "Alhandra는 어느 구역에서 태어났나?"처럼 정해진 경로를 따라가면 되는 질문
 - Path-finding : "알츠하이머 신경과학을 연구하는 스탠퍼드 교수는?"처럼 갈 수 있는 경로가 많은데 그중 맞는 걸 찾아야 하는 질문
@@ -43,9 +43,9 @@ HippoRAG는 Ohio State University와 Stanford에서 만든 RAG 방법이다. 202
 
 기존 RAG는 구절을 따로따로 인코딩해서, 두 특징이 한 구절에 같이 나오지 않으면 Prof. Thomas를 찾기 어렵다. 그림 아래쪽 HippoRAG 줄은 그래프 위에서 두 노드 사이 경로로 답에 닿는다. 그래서 여러 단계 RAG를 완벽하게 돌려도 이런 지식 통합 문제에는 부족할 때가 많다고 한다.
 
-## 2. 해마 색인에서 가져온 아이디어
+## **2. HippoRAG**
 
-<span id="2-hipporag"></span><span id="21-the-hippocampal-memory-indexing-theory"></span>Teyler와 Discenna(1986)의 해마 색인 이론에서 설계를 가져왔다. 사람의 장기기억은 두 가지를 해낸다고 본다.
+<span id="2-해마-색인에서-가져온-아이디어"></span><span id="21-the-hippocampal-memory-indexing-theory"></span>Teyler와 Discenna(1986)의 해마 색인 이론에서 설계를 가져왔다. 사람의 장기기억은 두 가지를 해낸다고 본다.
 
 - Pattern separation : 서로 다른 경험이 서로 다른 표현으로 저장되게 함
 - Pattern completion : 일부 단서만으로 전체 기억을 되살림
@@ -81,15 +81,15 @@ HippoRAG는 Ohio State University와 Stanford에서 만든 RAG 방법이다. 202
 
 PPR이 그래프 경로를 탐색하고 관련 부분그래프를 찾아주니까, 한 번의 검색 안에서 다중홉 추론을 할 수 있다. 뒤에서 볼 [SYNAPSE](https://momozzing.github.io/paper%20review/SYNAPSE-Paper-review/)도 그래프 위에서 활성을 퍼뜨리는 비슷한 계열이다.
 
-## 3. 그래프를 만들고 검색을 평가하는 조건
+## **3. Experimental Setup**
 
-<span id="3-experimental-setup"></span>다중홉 QA 벤치마크 MuSiQue, 2WikiMultiHopQA, HotpotQA에서 검색과 QA를 잰다. 각 검증셋에서 질문 1,000개를 뽑고, IRCoT를 따라 후보 구절을 모아 검색 코퍼스를 만든다.
+<span id="3-그래프를-만들고-검색을-평가하는-조건"></span>다중홉 QA 벤치마크 MuSiQue, 2WikiMultiHopQA, HotpotQA에서 검색과 QA를 잰다. 각 검증셋에서 질문 1,000개를 뽑고, IRCoT를 따라 후보 구절을 모아 검색 코퍼스를 만든다.
 
 베이스라인은 BM25, Contriever, GTR, ColBERTv2와 Propositionizer, RAPTOR, 다단계 검색인 IRCoT다. 지표는 검색 R@2·R@5, QA EM·F1이다.
 
-## 4. 검색 순위와 답변 정확도 비교
+## **4. Results**
 
-<span id="4-results"></span>단일 단계 검색부터 보자. 세 데이터셋 dev 1,000문항에서 잰 recall@5(상위 5개 안에 근거 구절이 든 비율)다. 논문 Table 2에서 R@5 열을 보면 된다. 위쪽 여덟 줄이 베이스라인, 아래 두 줄이 HippoRAG다.
+<span id="4-검색-순위와-답변-정확도-비교"></span>단일 단계 검색부터 보자. 세 데이터셋 dev 1,000문항에서 잰 recall@5(상위 5개 안에 근거 구절이 든 비율)다. 논문 Table 2에서 R@5 열을 보면 된다. 위쪽 여덟 줄이 베이스라인, 아래 두 줄이 HippoRAG다.
 
 ![Table 2 · 단일 단계 검색 성능](https://momozzing.github.io/assets/images/hipporag/table2-single-step-retrieval.png)
 
@@ -113,9 +113,9 @@ QA 성능은 이렇다. 검색 결과를 읽기 모델에 넣고 답한 EM과 F1
 
 세 데이터셋 평균에서 단일 단계 HippoRAG는 48.1, IRCoT는 44.7이다. HotpotQA만 떼어 보면 HippoRAG 55.0, IRCoT 58.4로 순서가 바뀐다. 그러면서 온라인 검색이 IRCoT보다 10~30배 싸고 6~13배 빠르다고 한다(초록에는 10~20배로 적혀 있다). 반복 검색만큼의 정확도를 한 번의 검색으로 낸다.
 
-## 5. 어떤 연결에서 효과가 컸나
+## **5. Discussions**
 
-<div class="paper-anchor"><span id="5-discussions"></span><span id="51-what-makes-hipporag-work"></span></div>
+<div class="paper-anchor"><span id="5-어떤-연결에서-효과가-컸나"></span><span id="51-what-makes-hipporag-work"></span></div>
 
 5.1절의 실험은 전부 논문 Table 5 하나에 들어 있다. 맨 위 HippoRAG 줄이 기본 설정(OpenIE는 GPT-3.5, PPR 사용)이고, 아래로 OpenIE 대체, PPR 대체, 구성요소 제거 순이다.
 
@@ -163,13 +163,13 @@ Path-Finding 줄만 옮기면 이렇다.
 
 ColBERTv2랑 IRCoT가 같은 답을 낸다. 반복 검색을 해도 못 찾았다.
 
-## 6. 기존 검색 방법과의 차이
+## **6. Related Work**
 
-<span id="6-related-work"></span>LLM 장기기억(파라미터 메모리, RAG, 긴 컨텍스트), 그래프를 쓰는 다중홉 QA, LLM과 지식그래프를 합치는 연구를 정리한다. RAPTOR, GraphRAG처럼 오프라인에서 정보를 합치는 방법은 요약을 쓰니까 새 데이터가 들어오면 요약을 다시 해야 한다. HippoRAG는 KG에 엣지만 더하면 된다고 한다.
+<span id="6-기존-검색-방법과의-차이"></span>LLM 장기기억(파라미터 메모리, RAG, 긴 컨텍스트), 그래프를 쓰는 다중홉 QA, LLM과 지식그래프를 합치는 연구를 정리한다. RAPTOR, GraphRAG처럼 오프라인에서 정보를 합치는 방법은 요약을 쓰니까 새 데이터가 들어오면 요약을 다시 해야 한다. HippoRAG는 KG에 엣지만 더하면 된다고 한다.
 
-## 7. 단일 검색이 놓치는 것
+## **7. Conclusions & Limitations**
 
-<span id="7-conclusions--limitations"></span>논문은 신경생물학 원리를 가져온 단순한 방법으로 기존 RAG의 한계를 넘으면서도 파라미터 메모리보다 나은 점은 유지할 수 있다는 걸 보였다고 한다. path-following 다중홉 QA에서 좋은 결과, path-finding에서의 가능성, 큰 효율 개선, 그리고 계속 갱신할 수 있다는 점 때문에 HippoRAG를 기존 RAG와 파라미터 메모리 사이의 중간쯤에 있는 방법으로 본다.
+<span id="7-단일-검색이-놓치는-것"></span>논문은 신경생물학 원리를 가져온 단순한 방법으로 기존 RAG의 한계를 넘으면서도 파라미터 메모리보다 나은 점은 유지할 수 있다는 걸 보였다고 한다. path-following 다중홉 QA에서 좋은 결과, path-finding에서의 가능성, 큰 효율 개선, 그리고 계속 갱신할 수 있다는 점 때문에 HippoRAG를 기존 RAG와 파라미터 메모리 사이의 중간쯤에 있는 방법으로 본다.
 
 한계도 적었다.
 
@@ -180,9 +180,9 @@ ColBERTv2랑 IRCoT가 같은 답을 낸다. 반복 검색을 해도 못 찾았�
 
 다중홉을 검색 여러 번으로 풀던 것을, 그래프 위에 PPR을 돌려서 검색 한 번으로 푼다.
 
-## 8. 메모리 색인을 설계할 때
+## **8. 지금 관점: 메모리 설계에 쓸 수 있는 점**
 
-<span id="8-지금-관점-메모리-설계에-쓸-수-있는-점"></span>이 논문을 읽고 지금도 써먹을 만해 보인 게 몇 가지 있다.
+<span id="8-메모리-색인을-설계할-때"></span>이 논문을 읽고 지금도 써먹을 만해 보인 게 몇 가지 있다.
 
 먼저 원본 구절을 안 버린다. 그래프를 만들긴 하지만 검색 결과는 원래 구절이다. PPR 노드 확률을 구절로 모아서 순위를 매긴다.
 
