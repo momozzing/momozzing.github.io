@@ -231,6 +231,16 @@
     @include breakpoint($medium) {
       max-height: 120px;
     }
+
+    &--paper {
+      border-radius: 0;
+
+      img {
+        display: block;
+        max-height: inherit;
+        object-fit: contain;
+      }
+    }
   }
 }
 

@@ -171,6 +171,25 @@ body {
   -webkit-animation-delay: 0.25s;
   animation-delay: 0.25s;
 
+  &--paper {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+
+    .page__hero-image {
+      display: block;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .page__hero-caption {
+      position: static;
+      display: table;
+      margin-right: 0;
+      opacity: 1;
+    }
+  }
+
   &--overlay {
     position: relative;
     margin-bottom: 2em;
