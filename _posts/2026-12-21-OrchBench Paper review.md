@@ -21,14 +21,6 @@ header:
   caption: "[원문 Figure 1 · PDF 1쪽](https://arxiv.org/pdf/2607.25656v1#page=1)"
 ---
 
-<style>
-.page__hero-image[src$="/orchbench/fig1-comparison-between-conventional.png"] {
-  display: block;
-  max-width: 627px;
-  margin-inline: auto;
-}
-</style>
-
 OrchBench: Evaluating Multi-Agent Orchestration Plans in Isolation via Deterministic Simulation
 
 [https://arxiv.org/abs/2607.25656](https://arxiv.org/abs/2607.25656)
