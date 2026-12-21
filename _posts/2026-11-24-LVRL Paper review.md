@@ -19,6 +19,7 @@ header:
   image: /assets/images/llm-value-functions/fig1-overview-proposed-framework.png
   teaser: /assets/images/llm-value-functions/fig1-overview-proposed-framework.png
   image_description: "그룹 롤아웃, LLM 가치 추정, 스텝 advantage 계산, 정책 최적화로 이어지는 전체 흐름 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2610.15840)"
 ---
 
 LLM Value Functions for Credit Assignment in Agentic RL

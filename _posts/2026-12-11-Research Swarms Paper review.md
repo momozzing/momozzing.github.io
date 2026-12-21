@@ -18,6 +18,7 @@ header:
   image: /assets/images/a-case-study/fig1-transmission-pathway-behavioral.png
   teaser: /assets/images/a-case-study/fig1-transmission-pathway-behavioral.png
   image_description: "공유 저장소를 통한 확산과 에이전트 100개의 행동 유형 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2609.04170)"
 ---
 
 A Case Study on Emergent Cheating and Whistleblowing in Autonomous Research Swarms

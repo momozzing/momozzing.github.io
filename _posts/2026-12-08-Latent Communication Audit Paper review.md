@@ -14,9 +14,10 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/when-does-latent/audit-cache-pairing.png
-  teaser: /assets/images/when-does-latent/audit-cache-pairing.png
-  image_description: "문제와 캐시의 짝만 바꾸는 실험 설계 (논문 Figure 1을 바탕으로 작성)"
+  image: /assets/images/when-does-latent/fig1-causal-audit-design.png
+  teaser: /assets/images/when-does-latent/fig1-causal-audit-design.png
+  image_description: "Figure 1. 송신자 캐시와 문제의 짝을 바꾸는 인과 검증 설계"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2608.04893)"
 ---
 
 When Does Latent Communication Pay? A Causal Audit of Relayed KV Caches in Multi-Agent LLMs

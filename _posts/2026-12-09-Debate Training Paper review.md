@@ -18,6 +18,7 @@ header:
   image: /assets/images/debate-training-reduces/fig2-protocol-variants-alice.png
   teaser: /assets/images/debate-training-reduces/fig2-protocol-variants-alice.png
   image_description: "풀이, 비판, 재반박과 판정 단계가 다른 네 실험 조건 (논문 Figure 2)"
+  caption: "[원문 Figure 2](https://arxiv.org/abs/2608.17776)"
 ---
 
 Debate Training Reduces Reward Hacking in RLAIF

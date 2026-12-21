@@ -14,9 +14,10 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/two-calls-beat-five-agents/review-execution-paths.png
-  teaser: /assets/images/two-calls-beat-five-agents/review-execution-paths.png
-  image_description: "한 번 답하기, 다섯 역할에 넘기기, 초안을 다시 검토하기를 비교한 흐름 (논문 Section 3 기반)"
+  image: /assets/images/two-calls-beat-five-agents/fig1-accuracy-average-tokens.png
+  teaser: /assets/images/two-calls-beat-five-agents/fig1-accuracy-average-tokens.png
+  image_description: "Figure 1. 직접 호출, 에이전트 파이프라인과 자기 수정의 정확도 및 평균 토큰 비교"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2607.26922)"
 ---
 
 Two Calls Beat Five Agents: Evaluating Multi-Agent Pipelines Against Self-Refinement for Local Language Models

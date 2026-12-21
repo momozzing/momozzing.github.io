@@ -18,6 +18,7 @@ header:
   image: /assets/images/scaling-inference-time/fig1-overview-multi-agent-harness.png
   teaser: /assets/images/scaling-inference-time/fig1-overview-multi-agent-harness.png
   image_description: "리드와 워커의 구성, 결과를 기다리는 방식, 단계별 위임 조건 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2610.17471)"
 ---
 
 Scaling Inference-Time Compute with Teams of Coding Agents

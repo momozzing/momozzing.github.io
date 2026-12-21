@@ -15,9 +15,10 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/swarmevolve/mean-best-score.png
-  teaser: /assets/images/swarmevolve/mean-best-score.png
-  image_description: "모델과 프레임워크별 21개 문제의 평균 최고 점수"
+  image: /assets/images/swarmevolve/fig1-swarmevolve-ours-compared.png
+  teaser: /assets/images/swarmevolve/fig1-swarmevolve-ours-compared.png
+  image_description: "Figure 1. SwarmEvolve와 비교 방법의 생성 프로그램 수, 최고 점수와 소요 시간"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2611.08483)"
 ---
 
 SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization

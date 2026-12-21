@@ -14,9 +14,10 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/graph-of-agents/goa-workflow.png
-  teaser: /assets/images/graph-of-agents/goa-workflow.png
-  image_description: "모델 선택에서 최종 답까지 이어지는 GoA의 네 단계"
+  image: /assets/images/graph-of-agents/fig2-overall-pipeline-goa.png
+  teaser: /assets/images/graph-of-agents/fig2-overall-pipeline-goa.png
+  image_description: "Figure 2. Graph-of-Agents의 노드·엣지 샘플링, 메시지 전달과 그래프 풀링"
+  caption: "[원문 Figure 2](https://arxiv.org/abs/2604.17148)"
 ---
 
 Graph-of-Agents: A Graph-based Framework for Multi-Agent LLM Collaboration

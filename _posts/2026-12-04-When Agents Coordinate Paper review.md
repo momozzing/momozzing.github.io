@@ -18,6 +18,7 @@ header:
   image: /assets/images/when-agents-coordinate/fig1-one-small-run.png
   teaser: /assets/images/when-agents-coordinate/fig1-one-small-run.png
   image_description: "에이전트 넷과 파일 둘 사이의 메시지, 쓰기, 읽기를 발생 순서로 나타낸 예 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2608.16801)"
 ---
 
 When Agents Coordinate: Measuring Coordination in Multi-Agent AI Coding

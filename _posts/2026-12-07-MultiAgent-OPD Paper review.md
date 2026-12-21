@@ -18,6 +18,7 @@ header:
   image: /assets/images/multiagent-opd/fig1-multiagent-opd-multi-wave-collaboration.png
   teaser: /assets/images/multiagent-opd/fig1-multiagent-opd-multi-wave-collaboration.png
   image_description: "질문 위임과 보고서 전달 흐름, 역할별 학습 신호 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2610.23234)"
 ---
 
 MultiAgent-OPD: End-to-End Training of Hierarchical Multi-Agent Systems with On-Policy Distillation

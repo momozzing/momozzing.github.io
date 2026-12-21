@@ -18,6 +18,7 @@ header:
   image: /assets/images/worse-together/fig1-four-formations-compare.png
   teaser: /assets/images/worse-together/fig1-four-formations-compare.png
   image_description: "사용자와 에이전트, 공유 자원을 연결하는 네 가지 구성 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2610.00583)"
 ---
 
 Worse Together: How Performance Breaks Down in Multi-User Multi-Agent Teams

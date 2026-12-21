@@ -18,6 +18,7 @@ header:
   image: /assets/images/everyone-conforms-no-one-believes/fig1-overview-experimental-framework.png
   teaser: /assets/images/everyone-conforms-no-one-believes/fig1-overview-experimental-framework.png
   image_description: "비공개 응답, 공개 토론, 이견 개입과 평가 흐름 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2608.02758)"
 ---
 
 Everyone Conforms, No One Believes: Pluralistic Ignorance in LLM Agent Populations

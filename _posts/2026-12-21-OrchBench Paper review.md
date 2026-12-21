@@ -15,10 +15,19 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/orchbench/review-cover.png
-  teaser: /assets/images/orchbench/review-cover.png
-  image_description: "과제 DAG 구성, 담당 에이전트와 전달 계획 작성, 품질·시간·토큰 시뮬레이션 평가 흐름"
+  image: /assets/images/orchbench/fig1-comparison-between-conventional.png
+  teaser: /assets/images/orchbench/fig1-comparison-between-conventional.png
+  image_description: "Figure 1. 기존 종단 간 멀티 에이전트 평가와 OrchBench의 결정적 시뮬레이션 비교"
+  caption: "[원문 Figure 1](https://arxiv.org/pdf/2607.25656v1#page=1)"
 ---
+
+<style>
+.page__hero-image[src$="/orchbench/fig1-comparison-between-conventional.png"] {
+  display: block;
+  max-width: 627px;
+  margin-inline: auto;
+}
+</style>
 
 OrchBench: Evaluating Multi-Agent Orchestration Plans in Isolation via Deterministic Simulation
 
@@ -29,10 +38,7 @@ Zhenzhen Ren 외 7명이 arXiv에 올린 논문이다.
 모델은 여러 에이전트에 일을 나누고 중간 산출물을 누구에게 얼마나 넘길지 정한다.
 시뮬레이터는 같은 에이전트 안에서 재사용하는 결과와 에이전트 사이에 보내야 할 결과를 구별한다.
 
-![작업 의존성이 에이전트 경계를 넘는 세 경우를 설명한 도식 (논문 Figure 1, 2)](https://momozzing.github.io/assets/images/orchbench/review-handoff.png)
-
-대표 이미지와 본문 도표는 Ren 외의 논문을 바탕으로 이 리뷰에서 작성했다.
-원본 Figure 1과 Figure 2는 각각 [원문 1쪽](https://arxiv.org/pdf/2607.25656v1#page=1)과 [원문 3쪽](https://arxiv.org/pdf/2607.25656v1#page=3)에 있다.
+상단의 Figure 1은 기존 종단 간 평가와 OrchBench를 비교한다. 그림과 표는 [Ren 외의 논문 원문](https://arxiv.org/pdf/2607.25656v1)에서 인용했다.
 
 ## **1. Introduction**
 
@@ -66,6 +72,10 @@ OrchBench의 평가 대상은 실행 전에 작성하는 배정, 스케줄, 전�
 반대로 의존성이 없는 작업 쌍의 전달을 선언하면 유효하지 않은 계획으로 처리한다.
 
 ## **4. Methodology**
+
+![Figure 2. DAG 구성, 오케스트레이션 계획, 결정적 시뮬레이션으로 이어지는 OrchBench 구조](https://momozzing.github.io/assets/images/orchbench/fig2-benchmark-design-overview.png)
+
+*Figure 2. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=3).*
 
 ### **4.1 DAG Construction**
 
@@ -126,9 +136,13 @@ Finance Agent(금융 조사), DS-1000(데이터 과학 코딩), Qasper(논문 �
 Doubao-Mini를 빼면 피어슨 상관계수가 0.421까지 내려갔다.
 시뮬레이션 시간과 실제 시간 간 피어슨 상관은 -0.264, 토큰 사용량 간 상관은 -0.607이었다.
 
-![실제 품질과 종합 점수의 피어슨 상관 0.816, Doubao-Mini 제외 시 0.421, 시간 −0.264, 토큰 −0.607](https://momozzing.github.io/assets/images/orchbench/review-validation.png)
+![Table 2. 시뮬레이션 지표와 실제 실행 결과의 상관계수](https://momozzing.github.io/assets/images/orchbench/table2-correlations-between-metrics.png)
 
-*Table 2–3 · 실제 실행과 시뮬레이션의 상관. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=5).*
+*Table 2. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=5).*
+
+![Table 3. 모델을 하나씩 제외했을 때 실제 품질과의 상관계수](https://momozzing.github.io/assets/images/orchbench/table3-leave-one-model-out-correlations-between.png)
+
+*Table 3. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=5).*
 
 ### **6.2 Evaluating Orchestration**
 
@@ -137,9 +151,13 @@ Doubao-Mini를 빼면 피어슨 상관계수가 0.421까지 내려갔다.
 전달 누락은 0.07건과 22.70건, 품질은 0.690과 0.443으로 벌어졌다.
 100개 작업에서 전달 충족률과 품질 간 상관은 0.614이고, 에이전트 수와 품질 간 상관은 -0.021이다.
 
-![100개 작업에서 Gemini와 Doubao의 선언 에이전트는 약 63명이지만 평균 전달 누락은 각각 0.07건과 22.70건](https://momozzing.github.io/assets/images/orchbench/review-transfers.png)
+![Table 4. DAG 작업 수별 모델 성능과 평균 전달 누락](https://momozzing.github.io/assets/images/orchbench/table4-main-results-across.png)
 
-*Table 4–5 · 에이전트 수, 전달 누락과 품질 비교. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=6).*
+*Table 4. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=6).*
+
+![Table 5. 작업 수별 에이전트 수·전달 충족률과 품질의 상관](https://momozzing.github.io/assets/images/orchbench/table5-pearson-correlations-between.png)
+
+*Table 5. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=6).*
 
 500개 작업에서 1,000개로 늘리면 Claude의 전달 충족률은 0.981에서 0.441로, DeepSeek-V4-Flash는 0.981에서 0.398로 떨어졌다.
 Gemini는 이 설정에서도 요구된 전달을 모두 충족했다.
@@ -148,16 +166,19 @@ Gemini는 이 설정에서도 요구된 전달을 모두 충족했다.
 단일 에이전트 직렬 실행과 멀티 에이전트 실행도 같은 50개 DAG에서 각각 비교했다.
 단일 에이전트에서는 작업 간 결과를 로컬에서 재사용하므로 에이전트 사이의 전달이 없다.
 
-![컨텍스트 한도별 단일 및 멀티 에이전트의 평균 시뮬레이션 품질 비교 (논문 Table 6)](https://momozzing.github.io/assets/images/orchbench/review-context.png)
+![Table 6. 컨텍스트 한도별 단일·멀티 에이전트의 품질과 종합 점수](https://momozzing.github.io/assets/images/orchbench/table6-single-multi-agent-performance.png)
+
+*Table 6. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=7).*
 
 16k에서는 단일 에이전트 품질 0.423, 멀티 에이전트 평균 품질 0.725로 0.302 차이였다.
 128k에서는 0.852와 0.859로 격차가 0.007까지 줄었다.
 128k에서도 100개 작업을 포함한 전체 평균은 멀티 에이전트 쪽이 조금 높았고, 10·20·50개 작업만 보면 단일 에이전트의 품질이 앞섰다.
 
 실행 비용은 MultiAgentBench에서 과제당 평균으로 비교했다.
-아래 차트는 실제 실행을 각각 100%로 놓고 토큰과 경과 시간을 따로 표시한 것이다.
 
-![MultiAgentBench의 실제 실행 대비 시뮬레이션 토큰과 경과 시간 (논문 Table 8)](https://momozzing.github.io/assets/images/orchbench/review-cost.png)
+![Table 8. 실행과 시뮬레이션의 과제당 토큰과 경과 시간](https://momozzing.github.io/assets/images/orchbench/table8-average-resource-consumption.png)
+
+*Table 8. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=7).*
 
 과제당 평균 383.09K 토큰과 5.61분이 들던 실험에서, OrchBench는 5.16K 토큰과 0.58분을 썼다.
 본문은 이를 약 74배의 토큰 절감과 9.7배의 시간 단축으로 보고한다.
@@ -169,9 +190,9 @@ MultiAgentBench 20개 과제에서 실행 모델은 DeepSeek-V4-Flash, 평가 �
 효과가 있는 추가 전달을 찾지 못하면 기존 계획을 그대로 썼다.
 실제 실행 평가 평균은 5점 만점에 3.754에서 4.150으로 올랐다.
 
-![MultiAgentBench 20개 과제의 실제 실행 평균 점수가 기존 계획 3.754에서 보완 계획 4.150으로 변화](https://momozzing.github.io/assets/images/orchbench/review-refinement.png)
+![Table 9. 기존 계획과 보완 계획의 시뮬레이션 지표와 실제 실행 점수](https://momozzing.github.io/assets/images/orchbench/table9-simulator-guided-workflow-refinement.png)
 
-*Table 9 · 시뮬레이터로 보완한 계획의 실제 실행 점수. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=7).*
+*Table 9. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=7).*
 
 ## **7. Conclusion**
 

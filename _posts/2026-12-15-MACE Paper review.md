@@ -18,6 +18,7 @@ header:
   image: /assets/images/multi-agent-llms/fig4-regret-offset.png
   teaser: /assets/images/multi-agent-llms/fig4-regret-offset.png
   image_description: "무작위 선택 대비 누적 후회 차이의 변화 (논문 Figure 4)"
+  caption: "[원문 Figure 4](https://arxiv.org/abs/2607.11250)"
 ---
 
 Do Multi-Agent LLMs Explore Each Other?

@@ -15,9 +15,10 @@ toc: true
 toc_sticky: true
 field: agent
 header:
-  image: /assets/images/measuring-ai-agents/fig2-evaluation-protocol-summary.png
-  teaser: /assets/images/measuring-ai-agents/fig2-evaluation-protocol-summary.png
-  image_description: "단독·기본 팀·시험 팀의 실행 조건과 채점 기준 (논문 Figure 2 및 §2.3 바탕)"
+  image: /assets/images/measuring-ai-agents/fig2-collaborative-intelligence-benchmark.png
+  teaser: /assets/images/measuring-ai-agents/fig2-collaborative-intelligence-benchmark.png
+  image_description: "Figure 2. 실제 사례로 팀 과제를 설계하고 단독·기본 팀·시험 팀으로 평가하는 흐름"
+  caption: "[원문 Figure 2](https://arxiv.org/abs/2611.02633)"
 ---
 
 Measuring AI Agents as Teammates with Collaborative Intelligence

@@ -18,6 +18,7 @@ header:
   image: /assets/images/foredreamer/fig2-overview-foredreamer-during.png
   teaser: /assets/images/foredreamer/fig2-overview-foredreamer-during.png
   image_description: "검색 근거를 가공해 넘기는 두 에이전트와 예측 경험·증거 처리 절차의 갱신 흐름 (논문 Figure 2)"
+  caption: "[원문 Figure 2](https://arxiv.org/abs/2608.20920)"
 ---
 
 ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction

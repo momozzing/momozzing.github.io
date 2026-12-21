@@ -18,6 +18,7 @@ header:
   image: /assets/images/argus/fig1-argus-runtime-breadth.png
   teaser: /assets/images/argus/fig1-argus-runtime-breadth.png
   image_description: "네 역할의 작업 흐름과 공유 작업 공간 (논문 Figure 1)"
+  caption: "[원문 Figure 1](https://arxiv.org/abs/2608.05144)"
 ---
 
 Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks
