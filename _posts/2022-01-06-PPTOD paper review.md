@@ -1,7 +1,6 @@
 ---
 title:  "PPTOD paper review"
-excerpt: "Multi-Task Pre-Training for Plug-and-Play Task-Oriented Dialogue System"
-
+excerpt: "[UBAR](/paper%20review/UBAR/)처럼 한 턴의 여러 결과를 순서대로 만들면 앞 단계가 끝나야 뒤 단계가 시작된다. PPTOD는 같은 대화 이력에 과제별 지시를 붙여, 필요한 결과를 따로 요청할 수 있게 설계했다."
 categories:
   - Paper review
 tags:
@@ -18,123 +17,41 @@ mathjax: true
 toc: true
 toc_sticky: true
 field: dialog
+header:
+  image: /assets/images/paper-2022-01-06/f1-p2.png
+  teaser: /assets/images/paper-2022-01-06/f1-p2.png
+  image_description: "Figure 1 · 과제별 프롬프트를 사용한 대화 사전 학습과 하위 과제 적용"
+  caption: "[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2109.14739v2#page=2)"
 ---
 
-[이전 리뷰](https://momozzing.github.io/study/TOD,-DST/) -> TOD, DST 설명 
+[원문 PDF · 2109.14739v2](https://arxiv.org/pdf/2109.14739v2)
 
-[이전 리뷰](https://momozzing.github.io/paper%20review/A-Simple-Language-Model-for-Task-Oriented-Dialogue-(SimpleTOD)/) -> simpleTOD paper review
+[UBAR](/paper%20review/UBAR/)처럼 한 턴의 여러 결과를 순서대로 만들면 앞 단계가 끝나야 뒤 단계가 시작된다. PPTOD는 같은 대화 이력에 과제별 지시를 붙여, 필요한 결과를 따로 요청할 수 있게 설계했다.
 
-[이전 리뷰](https://momozzing.github.io/paper%20review/SOLOIST_Building-Task-Bots-at-Scale-with-Transfer-Learning-and-Machine-Teaching/) -> Soloist paper review 
+## 같은 대화에 다른 질문을 던지기
 
-[이전 리뷰](https://momozzing.github.io/paper%20review/UBAR/) -> UBAR paper review 
+<div class="paper-anchor"><span id="introduction"></span><span id="t5-text-to-text-transfer-transformer"></span></div>
 
-[논문 링크](https://arxiv.org/pdf/2109.14739.pdf)
+‘토요일 저녁에 두 명이 갈 식당을 찾아 줘’에서 의도를 고르는 일, 검색 조건을 정리하는 일, 응답을 만드는 일은 서로 다른 출력을 요구한다. PPTOD는 이 작업들을 텍스트 생성으로 통일한다. 입력 앞의 과제별 프롬프트가 어떤 결과를 낼 차례인지 알려 준다.
 
-# **introduction**
-본 논문은 T5 기반으로 TOD 데이터를 pre-training하고 TOD의 downstream task들을 multi-task learning을 할 수 있게 하는 Pre-train language model을 제안. 
+![Figure 1 · 과제별 프롬프트를 사용한 대화 사전 학습과 하위 과제 적용](https://momozzing.github.io/assets/images/paper-2022-01-06/f1-p2.png)
 
-- Downstream task들을 해결 할 수 있음으로 부분적으로 labeling된 데이터에서도 학습을 진행할 수 있다. 
+*[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2109.14739v2#page=2) — 과제별 프롬프트를 사용한 대화 사전 학습과 하위 과제 적용.*
 
-- Downstream task들의 출력이 병렬로 생성됨으로 오류 누적 문제를 완화하고 inference time을 줄인다.  
+T5-small, base, large를 출발점으로 여러 대화 과제를 학습한다. 준비된 문맥만으로 계산할 수 있는 출력은 병렬로 요청할 수 있다. 다만 실시간으로 좌석을 확인하는 서비스에서는 조회 결과가 도착하기 전까지 예약 가능 여부를 확답할 수 없다.
 
-![image](https://user-images.githubusercontent.com/60643542/148384777-eda183bf-4e2e-4a4b-8483-4c54ae67dc4b.png)
+## 모델 크기와 성능이 나란히 가지 않았다
 
-# **T5: Text-to-Text Transfer Transformer**
+<span id="relative-position-encoding"></span><span id="method"></span>MultiWOZ 2.0 종합 점수는 small 101.44, base 102.92, large 97.56이다. 2.1에서도 base 102.26이 large 98.28보다 높다. 표의 UBAR 94.27은 PPTOD 저자들이 공개 모델로 다시 평가한 값이고 정답 상태 이력을 사용하는 조건이다. UBAR 논문의 105.1과 나란히 놓기 전에 입력 이력을 확인해야 한다.
 
-T5는 Transformer 기본 architecture를 사용해서 모든 언어 문제를 text-to-text task로 변환.
-기존 Transformer와 다른 점은 Positional encoding말고 relative position encoding을 사용. 총 750G data로 학습한 11B 모델이다.
+![Table 2 · 모델 크기와 평가 이력의 조건을 함께 확인할 수 있는 전체 데이터 실험](https://momozzing.github.io/assets/images/paper-2022-01-06/t2-p5.png)
 
-## **relative position encoding**
+*[원문 Table 2 · PDF 5쪽](https://arxiv.org/pdf/2109.14739v2#page=5) — 모델 크기와 평가 이력의 조건을 함께 확인할 수 있는 전체 데이터 실험.*
 
-기존 Transformer Positional encoding은 input으로 들어오는 token 위치에 따라 인코딩을 하고 후에 attention을 진행. 
+## 대화를 얼마나 모아야 할까
 
-![image](https://user-images.githubusercontent.com/60643542/148387499-b22c547a-08d5-4429-b083-f062ff79cb57.png)
+<span id="experiments"></span><span id="conclusion"></span>MultiWOZ 학습 데이터의 1%를 썼을 때 base의 종합 점수는 76.41, 5%에서는 86.55, 20%에서는 95.32다. 1% 조건에서 Success는 52.44에 그친다. 초기 데모라면 어떤 정보를 자주 빠뜨리는지부터 확인하고 그 유형의 대화를 더 수집하겠다.
 
-T5의 Relative position encoding은 token을 넣고 self attention 수행 후 나오는 결과에 따라 relative position encoding값을 주는것. 
+![Table 3 · 대화 학습 데이터 비율을 바꿨을 때의 Inform, Success, BLEU와 종합 점수](https://momozzing.github.io/assets/images/paper-2022-01-06/t3-p5.png)
 
-![image](https://user-images.githubusercontent.com/60643542/148396766-5932d01c-76f6-4804-a4b7-650e067083f6.png)
-
-# **Method**
-1. Pre-training Datasets
-
-    In total, there are over 2.3M utterances across 80 domains
-
-    NLU, DST, POL, NLG 각각의 task에 해당하는 dataset들 pre-training
-
-![image](https://user-images.githubusercontent.com/60643542/148396943-f2b66d46-54ca-486c-ba9c-9432f8116b9e.png)
-
-2. Dialogue Multi-Task Pre-training
-
-![image](https://user-images.githubusercontent.com/60643542/148397371-5b8b6311-a2d4-4dd4-b6b9-51ed9734f5ad.png)
-
-$d = (z_t, x, y)$
-
-$t \in \{NLU, DST, POL, NLG\}$
-
-$t$는 샘플 $d$가 속한 TOD 작업.
-$z_t$ 는 작업별 프롬프트 ex) transfer dialog to {t = system response}
-X는 현재 발화 이전의 input dialog context
-Y 는 out dialog context
-
-
-![image](https://user-images.githubusercontent.com/60643542/148397449-766cc1a1-449f-4654-a8d8-f4015928c1ae.png)
-
-디코더의 Auto regressive 형태로 인해
-이전 토큰이 입력으로 들어가게 됨으로 현재 토큰과 이전 토큰이 같을 확률로 Loss를 최소화.
-
-# **Experiments**
-1. End-to-end evaluation
-
-![image](https://user-images.githubusercontent.com/60643542/148398066-f2ad7638-ef51-49bc-8f99-89cbff5e5a88.png)
-
-전에 포스팅한 SimpleTOD, SOLOIST, UBAR보다 성능이 높다. 
-
-2. Few-shot evaluation
-
-![image](https://user-images.githubusercontent.com/60643542/148398186-a83b7661-f3d0-47c3-a2f1-f212716a3d7c.png)
-
-적은 데이터에서도 강인하다는 발표를 한 SOLOIST보다 적은 데이터에서도 강인하다. 
-
-3. DST evaluation
-
-
-![image](https://user-images.githubusercontent.com/60643542/148398307-f7b606d6-59ca-4e96-be68-200c6f0d4b19.png)
-
-Classification-based model 보다는 성능이 낮은데 Generation-based model 보다는 성능이 높다. 
-
-4. Few-shot DST evaluation
-
-![image](https://user-images.githubusercontent.com/60643542/148398436-0d593f8d-65de-4e04-81db-0c0ca26bc6c9.png)
-
-Few-shot 성능도 전의 모델보다 성능이 높다.
-
-5. Comparison between plug-and-play and cascaded generation
-
-![image](https://user-images.githubusercontent.com/60643542/148398596-b67650be-4aad-42a1-a4a1-85170aaff5b6.png)
-
-기존의 계단식 방법으로 학습 진행 시 본 논문에서 제안한 병렬식 방법으로 진행한 것 보다  성능이 낮다.   
-병렬식 방법으로 하니 inference시에 latency도 낮아지며 속도도 빨라진다.
-T5 cascaded는 일부러 계단식으로 만든 다음에 실험한것.
-
-6. Performance of models pre-trained on data with different annotations
-
-![image](https://user-images.githubusercontent.com/60643542/148398700-1c182df6-7faf-4577-872d-45687cbb9382.png)
-
-pre-train할 때 데이터의 label이 부분적으로 있을 때의 실험이다. 
-
-7. Human evaluation
-
-![image](https://user-images.githubusercontent.com/60643542/148398766-afde2c94-63be-48f2-b258-a288a97383e0.png)
-
-human evaluation에 강인하다는 SOLOIST보다 성능이 높다. 
-
-이해: 시스템이 사용자의 목표를 올바르게 이해하는지 여부.   
-진실성: 시스템의 응답이 참조에 의해 실제로 지원되는지 여부.   
-일관성: 시스템의 응답이 문맥과 의미상 일관성이 있는지 여부.   
-유창성: 시스템의 응답이 문법적으로 유창하고 이해하기 쉬운지 여부.   
-
-# **Conclusion**
-본 논문은 T5 기반으로 TOD 데이터를 pre-training하고 TOD의 downstream task들을 multi-task learning을 할 수 있게 하는 Pre-train language model
-현재까지 나와있는 다른 모델들에 비해 성능이 향상되고 속도도 빨라졌다.
-적은데이터에 보다 강인하며 human evaluation에서도 강인하다.
-역시 데이터가 많으면 많을수록 좋다.
+*[원문 Table 3 · PDF 5쪽](https://arxiv.org/pdf/2109.14739v2#page=5) — 대화 학습 데이터 비율을 바꿨을 때의 Inform, Success, BLEU와 종합 점수.*

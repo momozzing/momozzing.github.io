@@ -1,7 +1,6 @@
 ---
 title:  "Semi-supervised Named Entity Recognition in noisy-text Paper review"
-excerpt: "Semi-supervised Named Entity Recognition in noisy-text"
-
+excerpt: "트윗에서 apple을 보면 과일과 회사 중 어느 쪽인지 어떻게 구별할까? 대소문자가 흔들리고 문맥도 짧다. 이 연구는 사람이 이름을 표시한 문장과 표시하지 않은 트윗을 함께 활용해 단서가 부족한 경우를 다룬다."
 categories:
   - Paper review
 tags:
@@ -12,101 +11,47 @@ tags:
 last_modified_at: 2021-04-26T08:06:00-05:00
 mathjax: true
 field: nlp
----  
+header:
+  image: /assets/images/paper-2021-04-26/f2-p8.png
+  teaser: /assets/images/paper-2021-04-26/f2-p8.png
+  image_description: "Figure 2 · SI 모델이 학습한 개체명 레이블 사이의 전이 가중치"
+  caption: "[원문 Figure 2 · PDF 8쪽](https://aclanthology.org/W16-3927.pdf#page=8)"
+---
 
-- [깃헙레포링크](https://github.com/napsternxg/TwitterNER)
-- [논문링크](https://www.aclweb.org/anthology/W16-3927.pdf)
+[원문 PDF · W16-3927](https://aclanthology.org/W16-3927.pdf)
 
-NER 할때 주로 쓰는 인코딩 방식은 Begin-Inside-Outside (BIO)방식이다.
-BIEOU = BILOU 두개 같은 표현
+트윗에서 apple을 보면 과일과 회사 중 어느 쪽인지 어떻게 구별할까? 대소문자가 흔들리고 문맥도 짧다. 이 연구는 사람이 이름을 표시한 문장과 표시하지 않은 트윗을 함께 활용해 단서가 부족한 경우를 다룬다.
 
-Begin-Inside-End-Outside-Unigram (BIEOU)
+## 어떤 이름이 자주 나오는가
 
-Begin-Inside-Last-Outside-Unigram (BILOU)
+<span id="introduction"></span><span id="data"></span>이름을 찾는 문제에는 두 단계가 있다. 먼저 한 이름이 어느 토큰부터 어디까지인지 찾고, 그다음 사람·회사·장소 등 유형을 붙인다. 드물게 등장하는 유형에는 비슷한 문맥에서 본 다른 단어가 도움이 될 수 있다.
 
-HMM 정리 [https://lovit.github.io/nlp/2018/09/11/hmm_based_tagger/](https://lovit.github.io/nlp/2018/09/11/hmm_based_tagger/)
+![Figure 1 · 트위터 개체명 데이터의 유형별 분포](https://momozzing.github.io/assets/images/paper-2021-04-26/f1-p2.png)
 
-CRF 정리 [https://lovit.github.io/nlp/2018/09/13/crf_based_tagger/](https://lovit.github.io/nlp/2018/09/13/crf_based_tagger/)   
-        [https://ratsgo.github.io/machine learning/2017/11/10/CRF/](https://ratsgo.github.io/machine%20learning/2017/11/10/CRF/)
+*[원문 Figure 1 · PDF 2쪽](https://aclanthology.org/W16-3927.pdf#page=2) — 트위터 개체명 데이터의 유형별 분포.*
 
-## introduction
+## 레이블이 없는 문장에서 가져온 단서
 
-기존의 NER방식은 적절한 구문으로 이루어진 뉴스 코퍼스 데이터를 기반으로 구축됨.    
-하지만 이렇게 하면 트위터같이 노이즈가 심한 데이터에 대해서는 정확한 결과를 얻기 힘듦    
-이 논문은 CRF를 기반으로 하고 BIEOU인코딩 체계를 사용하였고 각종 Feature Engineering을 제안 하였다.    
-WNUT 2016 NER 출전 모델 github 에 공개되어 있다.   
-https://github.com/napsternxg/TwitterNER.
+<span id="3-feature-engineering"></span><span id="4-ner-classification-algorithm"></span>기본 단서는 토큰의 모양과 앞뒤 단어다. 여기에 개체명 사전과 같은 문맥에 자주 나타나는 단어들의 군집을 더한다. 예를 들어 새로 등장한 밴드 이름이 이미 알려진 밴드와 비슷한 위치에 반복해서 나오면 그 군집이 분류기의 입력이 된다.
 
-ST는 얘네가 전에 냈던 WNUT 2016 NER 대회에 제출했던거
-SI는 얘네가 제시했던 semi-supervised 한 NER모델 → 이에대해 개선사항을 제시
+Table 3은 개발 세트에서 특징을 하나씩 누적한 실험이다. 열을 따라가면 10개 유형 기준 F1이 41.6에서 WCCC를 더한 뒤 41.0으로 내려가고, WRFTC를 넣으면 43.3으로 오른다. 이어 GF와 RSFD를 차례로 더하면 40.9와 40.0이다. 각 열에는 이전 특징들이 남아 있다.
 
-rf → random feature
+![Table 3 · 특징을 순차적으로 추가했을 때 개발 세트에서 얻은 점수](https://momozzing.github.io/assets/images/paper-2021-04-26/t3-p7.png)
 
-## data 
+*[원문 Table 3 · PDF 7쪽](https://aclanthology.org/W16-3927.pdf#page=7) — 특징을 순차적으로 추가했을 때 개발 세트에서 얻은 점수.*
 
-WNUT 2016 Dataset
-개체명을 가진 트위터 text데이터
+이름의 경계를 학습했는지는 레이블 사이의 전이로도 볼 수 있다. 여러 단어로 된 개체명의 시작(B)이나 중간(I)에서 곧장 이름 바깥(O)으로 넘어가는 전이는 대체로 낮은 가중치를 받는다. 반대로 한 단어로 끝난 이름(U) 뒤에 O가 나오는 것은 자연스럽다.
 
-![image](https://user-images.githubusercontent.com/60643542/116098877-60b38a00-a6e6-11eb-94f6-356f85926a42.png)
+![Figure 2 · SI 모델이 학습한 개체명 레이블 사이의 전이 가중치](https://momozzing.github.io/assets/images/paper-2021-04-26/f2-p8.png)
 
-![image](https://user-images.githubusercontent.com/60643542/116099032-86409380-a6e6-11eb-9fbf-6737ce48c0b7.png)
+*[원문 Figure 2 · PDF 8쪽](https://aclanthology.org/W16-3927.pdf#page=8) — SI 모델이 학습한 개체명 레이블 사이의 전이 가중치.*
 
-## 3. Feature Engineering
+## 평가 시점에 미리 본 정보
 
-- Regex features [RF]
+<span id="result"></span>공유 과제에서 보고한 47.3은 열 가지 개체 유형을 구별한 테스트 F1이다. TDTE 조건에서는 테스트 문장 자체도 레이블을 가린 채 특징을 만드는 데 사용했다. 새 글이 실시간으로 들어오는 서비스라면 미래의 문장을 미리 모아 둘 수 없다.
 
-![image](https://user-images.githubusercontent.com/60643542/116099075-90fb2880-a6e6-11eb-8e3b-4ae8ffb122fd.png)
+![Table 2 · 공유 과제 테스트 결과와 데이터 사용 범위](https://momozzing.github.io/assets/images/paper-2021-04-26/t2-p6.png)
 
-- Gazetteers [GZ]
+*[원문 Table 2 · PDF 6쪽](https://aclanthology.org/W16-3927.pdf#page=6) — 공유 과제 테스트 결과와 데이터 사용 범위.*
 
-![image](https://user-images.githubusercontent.com/60643542/116099127-9eb0ae00-a6e6-11eb-8326-58b3db68dbbf.png)
-
-- Word representations [WR]
-
-![image](https://user-images.githubusercontent.com/60643542/116099171-a8d2ac80-a6e6-11eb-889d-b82376131e2d.png)
-
-- Word clusters [WC]
-
-![image](https://user-images.githubusercontent.com/60643542/116099199-b25c1480-a6e6-11eb-9619-75a2d4366397.png)
-
-- Additional features
-
-![image](https://user-images.githubusercontent.com/60643542/116099278-c43db780-a6e6-11eb-8d0b-bad40653898f.png)
-
-- Random up-sampling with feature dropout [RSFD]
-
-![image](https://user-images.githubusercontent.com/60643542/116099317-cf90e300-a6e6-11eb-92b1-f500da065640.png)
-
-## 4. NER classification algorithm
-
-CRF 모델사용 모델은 L2 norm, SGD사용해서 훈련시킴 
-
-[ST]
-lexical tokens [LT], Regex features [RF], Random up-sampling with feature dropout [RSFD] 사용 해서 supervised learning함
-
-[SI]는 ST의 문제점을 개선한것
-ST는 한가지 단점이 있었는데 이는 overfitting 이다.
-이 overfitting을 막기 위해 semi-supervised를 사용했다.
-
-unlabeled data → train, dev, test병합해서 만든 레이블링되지 않은 데이터
-unlabeled data를 word embedding 후 클러스터링 해서 기존의 데이터에 추가 학습
-
-→ 트윗에 있는 토큰이 증가 →레이블이 지정되지 않은 새로운 테스트 데이터를 사용하여 단어 표현과 클러스터를 개선
-→ unlabeled data는 regularization factor 역할을 하여 훈련 데이터에 과적합되는 것을 방지한다.
-
-[TDTE]는 train, dev, test의 text를 병합
-[TD] 테스트 데이터를 뺀 나머지 train dev text 병합
-
-[SI]에 대한 개선사항
-→gazetteer [GZ] 기능을 추가하면 분류 정확도가 크게 향상
-
-[WCBTP] → brown clusters
-[WRFTC] → fine-tuned word representations based clusters
-[WCCC] → Clark clusters
-위의 4개 추가 하니까 F1score 향상
-
-## result
-
-![image](https://user-images.githubusercontent.com/60643542/116099444-ee8f7500-a6e6-11eb-86e4-e0ebfb1f040d.png)
-
-![image](https://user-images.githubusercontent.com/60643542/116099467-f818dd00-a6e6-11eb-92d3-1d2d459f5b5c.png)
+[TwitterNER 코드](https://github.com/napsternxg/TwitterNER)로 실험을 재현한다면 먼저 날짜를 기준으로 데이터를 나누고, 기준일 전에 나온 글로만 군집을 만들겠다. 이렇게 해야 생소한 이름을 처음 본 날에도 효과가 있는지 알 수 있다.

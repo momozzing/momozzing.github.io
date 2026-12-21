@@ -1,7 +1,6 @@
 ---
 title:  "Language-Independent Discriminative Parsing of Temporal Expressions paper review"
-excerpt: "Language-Independent Discriminative Parsing of Temporal Expressions"
-
+excerpt: "‘이번 주 금요일’이라는 표현을 일정에 넣으려면 정확히 몇 월 며칠인지 정해야 한다. 같은 말을 듣고도 기준 날짜가 바뀌면 답이 달라진다. 이 논문은 문장에서 시간 표현의 위치가 주어졌을 때 그 표현을 표준 시간 값으로 바꾸는 과정을 다룬다."
 categories:
   - Paper review
 tags:
@@ -12,65 +11,43 @@ tags:
 last_modified_at: 2021-05-01T08:06:00-05:00
 mathjax: true
 field: nlp
----  
+header:
+  image: /assets/images/paper-2021-05-01/f2-p6.png
+  teaser: /assets/images/paper-2021-05-01/f2-p6.png
+  image_description: "Figure 2 · Friday of this week를 작은 시간 연산으로 분해한 파스 트리"
+  caption: "[원문 Figure 2 · PDF 6쪽](https://aclanthology.org/P13-1009.pdf#page=6)"
+---
 
-- [논문링크](https://aclanthology.org/P13-1009.pdf)
+[원문 PDF · P13-1009](https://aclanthology.org/P13-1009.pdf)
 
-## Introduction 
+‘이번 주 금요일’이라는 표현을 일정에 넣으려면 정확히 몇 월 며칠인지 정해야 한다. 같은 말을 듣고도 기준 날짜가 바뀌면 답이 달라진다. 이 논문은 문장에서 시간 표현의 위치가 주어졌을 때 그 표현을 표준 시간 값으로 바꾸는 과정을 다룬다.
 
-이 논문은 시간표현에 대한 구문분석 시스템을 제안   
-시간표현에 대한 구문분석을 위해 independent semantic parser를 제안한다.    
-모델의 파라미터는 부트스트랩 방식으로 학습된다. 영어, 스페인어, 이탈리아어, 프랑스어, 중국어, 한국어 6개의 언어를 test 
+## 비어 있는 날짜를 채우는 기준
 
+<div class="paper-anchor"><span id="introduction"></span><span id="model"></span><span id="1번째"></span></div>
 
-시간을 표현하기 위한 방법은 복잡한 시간, 날짜 또는 기간을 설명하는    
-텍스트 구문에서 정규화된 시간 표현으로 매핑하는 작업 
+‘11월 27일’에는 연도가 없고 ‘금요일’에는 어떤 주인지가 없다. 저자들은 반복되는 시간의 배열(Sequence), 구체적인 구간(Range), 길이(Duration)를 구별한다. 반복되는 후보 중 어느 하나를 선택하려면 기준 시각이 필요하다.
 
-시간 표현 방법 정의 크게 Type, Function, Nil, Number로 정의
+![Figure 1 · 반복되는 후보를 기준 시각과 연결해 날짜 구간으로 좁히는 과정](https://momozzing.github.io/assets/images/paper-2021-05-01/f1-p3.png)
 
-![image](https://user-images.githubusercontent.com/60643542/116773502-8814a900-aa90-11eb-8dc5-c1f8b1bbd1d2.png)
+*[원문 Figure 1 · PDF 3쪽](https://aclanthology.org/P13-1009.pdf#page=3) — 반복되는 후보를 기준 시각과 연결해 날짜 구간으로 좁히는 과정.*
 
-![image](https://user-images.githubusercontent.com/60643542/116773512-8fd44d80-aa90-11eb-865d-fe59ca7e2480.png)
+## 한 문장을 여러 방식으로 해석하기
 
-Nil → 시간을 표현하는데 의미가 담겨있지 않은 전치사 같은 단어들    
-Number → 숫자들은 숫자 태그를 달아줌    
+<div class="paper-anchor"><span id="2번째"></span><span id="dataset"></span></div>
 
-## model
-EM-style bootstrapping    
-optimizer - Adagrad 
-기능 2가지 있다.      
-### 1번째 
-괄호로 묶으면 그안에 포함되있는 정보를 뽑아서 보여준다.   
+‘이번 주 금요일’을 처리한다고 해 보자. 우선 기준 시각이 속하는 주를 찾고, 그 안에서 금요일을 고른다. 파서는 단어와 연산을 연결한 트리들을 만들고 학습한 점수로 후보의 순서를 정한다. 같은 값에 도달하는 트리가 여러 개일 수 있어 최종 날짜가 맞는지와 중간 구조가 자연스러운지를 나누어 볼 수 있다.
 
-![image](https://user-images.githubusercontent.com/60643542/116773530-b09ca300-aa90-11eb-9136-84a2487685f8.png)
+![Figure 2 · Friday of this week를 작은 시간 연산으로 분해한 파스 트리](https://momozzing.github.io/assets/images/paper-2021-05-01/f2-p6.png)
 
-### 2번째
-두개의 범위 안에 있는 결과값이 출력된다.  this ,  week  결합하면 이번주를 출력해줌
+*[원문 Figure 2 · PDF 6쪽](https://aclanthology.org/P13-1009.pdf#page=6) — Friday of this week를 작은 시간 연산으로 분해한 파스 트리.*
 
-![image](https://user-images.githubusercontent.com/60643542/116773556-d9249d00-aa90-11eb-89c2-cc56571170fb.png)
+## 형식을 맞혀도 날짜는 틀릴 수 있다
 
-## dataset 
-→ TempEval-2 Datasets   
+<span id="result"></span><span id="conclusion"></span>영어 TempEval-2에서 이 시스템의 유형 정확도는 0.91, 값 정확도는 0.76이다. SUTime은 각각 0.94와 0.71이다. 어느 지표를 선택하느냐에 따라 두 시스템의 순서가 달라진다.
 
-이 데이터 셋 안에서 시간정보를 사용한다.   
-이 데이터셋 안에는 영어, 스페인어, 이탈리아어, 프랑스어, 중국어, 한국어 총 6개의 언어가 라벨링 되어있다. 
-이중 영어와 스페인어가 가장 많다. 
+![Table 3 · 영어 시간 표현의 유형과 정규화한 값을 따로 채점한 결과](https://momozzing.github.io/assets/images/paper-2021-05-01/t3-p7.png)
 
-![image](https://user-images.githubusercontent.com/60643542/116773568-f194b780-aa90-11eb-937b-34784f33f0eb.png)
+*[원문 Table 3 · PDF 7쪽](https://aclanthology.org/P13-1009.pdf#page=7) — 영어 시간 표현의 유형과 정규화한 값을 따로 채점한 결과.*
 
-## result
-![image](https://user-images.githubusercontent.com/60643542/116773578-0b35ff00-aa91-11eb-852d-6910c19bd693.png)
-
-Pragmatics - 모호성   
-type error - 위에서 정의한 범위, 시퀀스, 기간 타입 오류    
-incorrect number 파싱에서 숫자가 생략되거나 숫자를 잘못파싱해서 오류난것    
-relative range 결과값이 비슷하게 나오는데 잘못나오는것    
-incorrect parse 잘못 파싱한것    
-missing context 문맥을 잃는것    
-bad reference time 시간을 잘못 알려주는것
-
-## conclusion
-
-이 논문에서는 시간표현에 대한 구문분석 시스템을 제안    
-시간표현에 대한 구문분석을 위해 independent semantic parser를 제안한다.    
-영어, 스페인어, 이탈리아어, 프랑스어, 중국어, 한국어 6개의 다국어 접근방법을 제시   
+언어가 바뀌면 성능도 달라진다. Table 5의 값 정확도는 이탈리아어 0.38, 프랑스어 0.35, 한국어 0.42다. 또 기사에서는 발행 시각과 기자가 인용한 말의 시점이 다를 수 있다. 일정 서비스에서도 전달받은 메시지의 ‘내일’을 해석할 때 원문 작성 시각부터 확인해야 하는 이유다.

@@ -1,8 +1,6 @@
 ---
 title:  "SOLAR Paper review"
-excerpt: "SOLAR 10.7B: Scaling Large Language Models with Simple yet Effective
-Depth Up-Scaling Paper review"
-
+excerpt: "이미 학습한 32층 모델을 48층으로 늘릴 때 중간 층을 어떻게 연결할까? SOLAR 10.7B는 기존 가중치 일부를 반복해 깊이를 늘리고, 새로 맞닿은 층이 서로 익숙해지도록 추가 학습한다."
 categories:
   - Paper review
 tags:
@@ -16,111 +14,41 @@ mathjax: true
 toc: true
 toc_sticky: true
 field: llm
+header:
+  image: /assets/images/paper-2024-01-07/f1-p2.png
+  teaser: /assets/images/paper-2024-01-07/f1-p2.png
+  image_description: "Figure 1 · 원래 층의 순서를 유지하면서 두 구간을 연결하는 DUS"
+  caption: "[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2312.15166v3#page=2)"
 ---
 
-SOLAR는 업스테이지에서 만든 오픈소스 LLM이다.
-허깅페이스의 Open LLM Leaderboard 영어, 한국어에서 가장 뛰어난 성능을 가지는 모델이다.
+[원문 PDF · 2312.15166v3](https://arxiv.org/pdf/2312.15166v3)
 
-이 모델이 어떻게 구성이 되어있는지 알아보자.
+이미 학습한 32층 모델을 48층으로 늘릴 때 중간 층을 어떻게 연결할까? SOLAR 10.7B는 기존 가중치 일부를 반복해 깊이를 늘리고, 새로 맞닿은 층이 서로 익숙해지도록 추가 학습한다.
 
-# **Introduction**
-본 논문은 10.7B의 크기를 가진 Large language model(LLM)인 SOLAR 10.7B를 소개한다.
-SOLAR는 depthwise scaling, continued pretraining 방법을 적용한 depth up-scaling(DUS)이라는 방법을 제시한다.
+## 두 복사본에서 여덟 층씩 덜어낸다
 
-다른 최신 LLM 들은 Mixture-of-Experts(MOE) 방법을 사용하는데
-DUS를 사용하면 간단하면서 효과적이라는 것을 실험적으로 보여준다.
-DUS를 적용한 SOLAR에 추가적으로 instruct tuning을 하니 Mixtral-8x7B-Instruct보다 좋은 성능을 낸다.
+<span id="introduction"></span><span id="depth-up-scaling"></span><span id="base-model"></span><span id="depthwise-scaling"></span><span id="continued-pretraining"></span><span id="comparison-to-other-up-scaling-methods"></span>Depth Up-Scaling에서는 원래 모델을 두 벌 복사한다. 첫 번째에서는 마지막 여덟 층을, 두 번째에서는 처음 여덟 층을 덜어낸다. 각각 남은 24층을 이어 붙이면 입력에 가까운 층과 출력에 가까운 층은 한 번씩, 중간 구간은 두 번 지나간다.
 
-# **Depth Up-Scaling**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/91f851a5-9bbd-4ad3-8493-b287d68be12e)
+![Figure 1 · 원래 층의 순서를 유지하면서 두 구간을 연결하는 DUS](https://momozzing.github.io/assets/images/paper-2024-01-07/f1-p2.png)
 
-## **Base model**
-아키텍쳐는 LLAMA2를 따름.
-LLAMA2와 호환이 되는 Mistral 7B를 baseline 모델로 선정.
+*[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2312.15166v3#page=2) — 원래 층의 순서를 유지하면서 두 구간을 연결하는 DUS.*
 
-## **Depthwise scaling**
+새 모델에서는 이전에 만나지 않았던 층 사이로 은닉 상태가 전달된다. 이 이음새를 포함한 모델 전체에 추가 사전 학습을 진행한다. 따라서 깊이를 늘린 직후의 점수와 지시 학습, 선호 학습까지 끝낸 모델의 점수를 구별해야 한다.
 
-1. Figure 1에 따르면, Mistral 7B모델 두개를 가져온다.(32개의 Layer를 가지고 있음.) 
-2. 하나는 아래 24개 Layer, 다른 하나는 위의 24개 Layer를 가져와 머지해 48개의 Layer를 가진 Mistral model(10.7B)을 만든다. 
-3. 합친 모델을 continual learning 한다. 
+## 평균 74.20의 안쪽
 
-## **Continued pretraining**
-맨 처음에 그냥 합친 모델은 성능이 기존 7B보다 떨어진다.
-따라서 Continued pretraining을 진행했다.
--> 그래서 어떤 데이터를 썼다는건지?? mistral학습했던 데이터 그대로 추가학습을 했다는건가?
+<span id="training-details"></span><span id="instruction-tuning"></span><span id="alignment-tuning"></span><span id="training-datasets"></span>Table 2에서 SOLAR 10.7B-Instruct의 여섯 평가 평균은 74.20, 사전 학습 Qwen 72B는 73.60이다. 개별 열에서는 Qwen의 MMLU가 77.37로 SOLAR의 66.21보다 높다. 두 모델이 거친 튜닝 과정도 다르다.
 
-## **Comparison to other up-scaling methods**
-다른 up-scaling method들과 비교했을때,
-gating networks or dynamic expert selection같은 모듈들은 필요가 없고,
-기본적인 허깅페이스와 같은 프레임워크에 쉽게 통합해서 만들 수 있다.
+![Table 2 · 모델 규모와 학습 단계를 함께 표기한 여섯 벤치마크 결과](https://momozzing.github.io/assets/images/paper-2024-01-07/t2-p4.png)
 
-# **Training Details**
-## **instruction tuning**
-평가 매트릭스 중 하나인 GSM8K(Cobbe et al., 2021) 와 겹치지 않기 위해 Math (Hendrycks et al., 2021)에 대해서 데이터를 수집을 했고 MetaMath (Yu et al., 2023) 이 방식을 사용해 데이터를 만들어서 학습했다.
+*[원문 Table 2 · PDF 4쪽](https://arxiv.org/pdf/2312.15166v3#page=4) — 모델 규모와 학습 단계를 함께 표기한 여섯 벤치마크 결과.*
 
-## **Alignment tuning**
-DPO활용
+## 어떤 데이터와 병합 방식을 골랐나
 
-Math (Hendrycks et al., 2021)에 대해서 데이터를 수집한 것이 rejected
+<span id="results"></span><span id="experimental-details"></span><span id="evaluation"></span><span id="main-results"></span><span id="ablation-studies"></span><span id="instruction-tuning-1"></span><span id="alignment-tuning-1"></span><span id="conclusion"></span>아래 표에서는 지시 학습에 쓴 자료의 조합을 바꾼다. 수학 문항이 중요한 서비스라면 평균과 함께 GSM8K 열을 읽는 편이 좋다. 뒤의 선호 학습 실험에서도 수학 데이터를 더했을 때 평균은 0.36점 올랐지만 GSM8K 60.27은 지도 학습 기준 64.14에 못 미쳤다.
 
-MetaMath (Yu et al., 2023) 이 방식을 사용해 만든것이 chosen
+![Table 3 · 지시 학습용 데이터 조합별 성능 변화](https://momozzing.github.io/assets/images/paper-2024-01-07/t3-p5.png)
 
-이렇게 해서 DPO를 학습했다. 
+*[원문 Table 3 · PDF 5쪽](https://arxiv.org/pdf/2312.15166v3#page=5) — 지시 학습용 데이터 조합별 성능 변화.*
 
-# **Results**
-
-## **Experimental Details**
-### **Training datasets.**
-학습데이터는 대부분 오픈소스 데이터.
-
-instruct tuning data 
-Alpaca 스타일의 템플릿을 사용해 데이터를 다시 포맷.
-FLAN(Longpre et al., 2023)에서 파생된 OpenOrca와 같은 데이터는 벤치마크 데이터셋과 겹치는 부분을 필터링 했다.
-
-alignment datasets는 {prompt, chosen, rejected}로 구성. Zephyr(Tunstall et al., 2023)에 따라 전처리 진행.
-
-### **Evaluation.**
-HuggingFace Open LLM Leaderboard
-
-## **Main Results**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/b1359781-24ad-488c-8f3d-325ba4a6a590)
-Solar가 1등을 찍었다
-
-## **Ablation Studies**
-
-### **Instruction Tuning**
-**Ablation on the training datasets**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/26997684-03fc-40bb-b527-5c7857a84f57)
-
-SFT v3, SFT v4 = OpenOrca 유무에 관계없이 최고의 성능을 발휘하는 모델이므로 병합을 함 
--> SFT v3 + SFT v4 가장 좋았던 애들 합치니까 성능이 좋았음. 
-
-### **Alignment Tuning**
-**Ablation on the training datasets**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/8a9a24bd-0619-40bf-aebb-bedb8663ccc0)
-
-아까 만든 수학 데이터를 DPO로 사용하는것이 성능향상에 유의미했음. 
-
-**Ablation on the SFT base models.**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/6df130ad-8270-4ca5-a5dd-1fb93d28679f)
-
-DPO v3은 SFT 기본 모델로 SFT v3+v4를 사용
-
-SFT 모델의 성능 격차는 DPO모델에서 똑같이 나오지는 않음.
-
-**Ablation on different merge methods.**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/51126040-9000-4da2-9dec-18c32f5a9108)
-
-merge를 하기 위해 후보들을 선택함(Cand. 1, Cand. 2). 
-
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/941170a1-2ef4-43d2-8852-d564fa270d00)
-
-두개의 merge method를 사용.
-
-1. model의 weight를 비율을 가지고 평균을 내는 방식
-2. SLERP (Shoemake, 1985).
-
-첫번째가 제일 좋아서 첫번째를 사용하고, 그중 Merge v1이 가장 좋아서 SOLAR 10.7B-Instruct model이 됨.
-
-# **Conclusion**
-Solar가 짱이다. Depth Up-Scaling 는 효과적이었다. 
+논문 4.3.2절과 Table 7에서 로컬 평가 평균은 Merge v3이 74.05로 가장 높고, 저자들이 채택한 Merge v1은 74.00이다. 차이가 작아 v1을 선택했다고 밝힌다. 이 실험에서 0.05점 차이로 병합법의 우열을 가리기보다는 실제 배포할 모델을 같은 평가기로 다시 재는 편이 낫다.

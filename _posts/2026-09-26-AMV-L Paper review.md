@@ -13,11 +13,16 @@ tags:
 toc: true
 toc_sticky: true
 field: agent-memory
+header:
+  image: /assets/images/amv-l/fig1-latency-ccdf.png
+  teaser: /assets/images/amv-l/fig1-latency-ccdf.png
+  image_description: "Figure 1 · 요청 지연 CCDF"
+  caption: "[원문 Figure 1 · PDF 9쪽](https://arxiv.org/pdf/2603.04443v1#page=9)"
 ---
 
-AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems
+[AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems](https://arxiv.org/pdf/2603.04443v1) · 2603.04443v1
 
-[https://arxiv.org/abs/2603.04443](https://arxiv.org/abs/2603.04443)
+대부분의 요청에는 금방 답해도 간혹 몇 초씩 걸리면 사용자는 멈췄다고 느낀다. AMV-L은 오래된 항목을 지우는 정책과 한 요청에서 실제로 뒤질 후보 수를 제한하는 정책을 비교한다.
 
 AMV-L은 Georgia Tech에서 만든 에이전트 메모리 관리 방법이다. 2026년 2월 arXiv에 올라왔고, 저자는 1명이다.
 
@@ -25,45 +30,42 @@ AMV-L은 Georgia Tech에서 만든 에이전트 메모리 관리 방법이다. 2
 
 앞의 논문들이 주로 무엇을 어떻게 기억할지를 다뤘다면, 이 논문은 그게 서비스 지연에 어떤 영향을 주는지를 본다. 시스템 쪽 논문이라 다른 논문들과 좀 다르다.
 
-## **1. Introduction**
+## 1. 보관 기한만 정해도 검색 시간이 줄어들까
 
-지금 많이 쓰는 방식은 TTL(Time-To-Live, 저장 후 정해진 시간이 지나면 지우는 방식)이다.
+<span id="1-introduction"></span>지금 많이 쓰는 방식은 TTL(Time-To-Live, 저장 후 정해진 시간이 지나면 지우는 방식)이다.
 
 논문은 문제를 한 문장으로 정리한다. TTL은 항목이 얼마나 오래 남을지는 제한하지만, 요청이 들어왔을 때 메모리가 쓰는 계산량은 제한하지 않는다.
 
 보관된 항목이 쌓이면 검색 후보군과 벡터 유사도 스캔이 예측할 수 없게 커진다. 그래서 지연이 가끔 크게 튀고(heavy-tailed) 처리량이 불안정해진다고 한다.
--> 앞 리뷰들에서 본 느린 검색 수치도 이런 경우가 아닐까 싶다. [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)의 MemoryOS 검색 31.2초, [Mem0 리뷰](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)의 LangMem p95 59.8초. 두 논문 모두 후보군 크기를 재지 않아서 확인은 못 한다.
 
-## **2. Background and Motivation**
+앞 리뷰들에서 본 느린 검색 수치도 이런 경우가 아닐까 싶다. [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)의 MemoryOS 검색 31.2초, [Mem0 리뷰](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)의 LangMem p95 59.8초. 두 논문 모두 후보군 크기를 재지 않아서 확인은 못 한다.
 
-에이전트는 요청마다 메모리 일부를 검색해 프롬프트에 넣으니, 검색 대상 집합 크기가 곧 지연과 비용을 정한다고 본다.
+## 2. 오래 걸리는 소수 요청의 원인
+
+<span id="2-background-and-motivation"></span>에이전트는 요청마다 메모리 일부를 검색해 프롬프트에 넣으니, 검색 대상 집합 크기가 곧 지연과 비용을 정한다고 본다.
 
 TTL은 보관량과 검색 대상을 구분하지 않아서, 프롬프트 상한을 둬도 검색 작업은 묶이지 않는다고 한다. 메모리를 저장소가 아니라 계산 자원으로 관리해야 한다는 게 이 절의 주장이다.
 
-## **3. Design Goals**
+## 3. 처리 시간에 상한을 두는 설계
 
-설계 목표 네 가지를 둔다.
+<span id="3-design-goals"></span>설계 목표 네 가지를 둔다.
 
 1. 전체 보관량과 상관없이 요청 경로의 메모리 비용을 묶음
 2. 오래돼도 효용이 높은 메모리는 남김
 3. 접근 패턴이 바뀌면 온라인 신호로 따라감
 4. 관리 오버헤드를 작게 하고 기존 에이전트 스택에 쉽게 붙임
 
-## **4. AMV-L Overview**
+## 4. AMV-L의 전체 흐름
 
-에이전트 메모리를 그냥 쌓아두는 저장소로 보지 않고, 관리해야 하는 시스템 자원으로 본다.
+<span id="4-amv-l-overview"></span>에이전트 메모리를 그냥 쌓아두는 저장소로 보지 않고, 관리해야 하는 시스템 자원으로 본다.
 
 각 항목에 계속 갱신되는 효용 점수 `V(m)`을 매기고, 그 값에 따라 올리고(승격) 내리고(강등) 빼는(축출) 식으로 계층을 유지한다.
 
-### **4.1 Memory items and value state**
-
-메모리는 사실, 요약, 관측 같은 개별 항목으로 저장하고, 항목마다 내용·메타데이터·임베딩과 효용 점수 `V(m)`을 둔다.
+<span id="41-memory-items-and-value-state"></span>메모리는 사실, 요약, 관측 같은 개별 항목으로 저장하고, 항목마다 내용·메타데이터·임베딩과 효용 점수 `V(m)`을 둔다.
 
 `V(m)`은 접근, 프롬프트 기여, 비활성 시간을 보며 항목 단위로 조금씩 갱신하고, 전체를 다시 훑지 않는다.
 
-### **4.2 Tiered lifecycle organization**
-
-계층은 세 개다.
+<span id="42-tiered-lifecycle-organization"></span>계층은 세 개다.
 
 - Hot : 평소 요청에서 검색하고 프롬프트에 넣을 수 있는 항목
 - Warm : 중간 효용. 기본 검색 경로에서는 빠짐
@@ -71,15 +73,11 @@ TTL은 보관량과 검색 대상을 구분하지 않아서, 프롬프트 상한
 
 이렇게 나누면 보관(retention)과 검색 대상 여부(eligibility)가 분리된다. warm이나 cold에 남아 있는 항목은 지워지지 않지만 매 요청마다 비용을 만들지도 않는다.
 
-### **4.3 Lifecycle transitions**
-
-생애주기 전이는 비동기로 한다.
+<span id="43-lifecycle-transitions"></span>생애주기 전이는 비동기로 한다.
 
 요청을 처리할 때는 사용 기록과 값 갱신만 하고, 계층 이동이나 정리는 요청 처리 경로 밖에서 따로 한다. 유지보수 때문에 요청 지연이 늘어나지 않게 하려는 설계다.
 
-### **4.4 Bounded retrieval and prompt construction**
-
-통제를 두 가지로 나눈다.
+<span id="44-bounded-retrieval-and-prompt-construction"></span>통제를 두 가지로 나눈다.
 
 1. Eligibility control (AMV-L 생애주기) : 어떤 항목이 검색에 참여할 수 있는가
 2. Injection control (프롬프트 상한) : 검색된 것 중 몇 개를 프롬프트에 넣는가
@@ -88,13 +86,13 @@ TTL은 보관량과 검색 대상을 구분하지 않아서, 프롬프트 상한
 
 프롬프트 상한은 프롬프트 길이는 묶지만, 1번 없이는 큰 후보군을 검색하는 비용을 못 막는다.
 
-### **4.5 System invariant**
-
-요청마다 드는 메모리 비용이 전체 보관 항목 수가 아니라 검색 대상 집합 크기에 따라 정해지게 한다는 불변식을 둔다.
+<span id="45-system-invariant"></span>요청마다 드는 메모리 비용이 전체 보관 항목 수가 아니라 검색 대상 집합 크기에 따라 정해지게 한다는 불변식을 둔다.
 
 TTL은 항목 나이만 묶고, LRU는 검색 대상을 최근성으로 줄이지만 효용을 보지 않는다는 점에서 이 불변식과 다르다고 한다.
 
-## **5. Memory Value Model**
+## 5. 메모리의 효용을 계산하는 기준
+
+<div class="paper-anchor"><span id="5-memory-value-model"></span></div>
 
 `V(m)`은 세 가지 신호로 갱신한다.
 
@@ -114,90 +112,99 @@ TTL은 항목 나이만 묶고, LRU는 검색 대상을 최근성으로 줄이�
 2. 증분성 : 전체를 다시 계산하지 않고 온라인으로
 3. 저오버헤드 : 닿은 항목당 상수 시간
 
-## **6. Lifecycle Transitions**
+## 6. 기록이 저장 계층을 이동하는 규칙
 
-두 임계값으로 효용 점수를 hot·warm·cold에 대응시키고, 값이 오르면 승격, 감쇠로 내려가면 강등한다. 축출은 cold 계층에서 더 낮은 임계값 아래로 내려간 항목만 한다.
+<span id="6-lifecycle-transitions"></span>두 임계값으로 효용 점수를 hot·warm·cold에 대응시키고, 값이 오르면 승격, 감쇠로 내려가면 강등한다. 축출은 cold 계층에서 더 낮은 임계값 아래로 내려간 항목만 한다.
 
 경계 근처에서 계층이 왔다 갔다 하지 않게 올라갈 때와 내려갈 때 임계값을 다르게 둔다(hysteresis).
 
-## **7. Retrieval and Prompt Construction**
+## 7. 검색 후보를 제한하고 문맥에 넣는 법
 
-검색 후보는 hot 전체와 warm에서 최대 `k`개 뽑은 샘플이고, cold는 보지 않는다. 그 안에서 유사도 top-`n`을 골라 시스템 프롬프트, 최근 대화와 함께 넣는다.
+<div class="paper-anchor"><span id="7-retrieval-and-prompt-construction"></span></div>
+
+4.2절에서 기본 검색 대상은 hot 계층이다. 선택적으로 warm 계층에서 최대 k개를 더 뽑을 수 있고 cold 계층은 제외한다. 이 후보 중 유사도가 높은 항목을 시스템 지시와 최근 대화에 함께 넣는다.
 
 프롬프트에 들어간 항목은 접근과 기여를, 후보에만 든 항목은 접근만 값에 반영해서 검색 결과가 다시 효용 점수로 돌아온다.
 
-## **8. System Architecture and Implementation**
+## 8. 구현에서의 역할 분담
 
-메모리 저장소, 검색 서비스, 생애주기 관리자, HTTP API 게이트웨이 네 부분으로 구현했다.
+<span id="8-system-architecture-and-implementation"></span>메모리 저장소, 검색 서비스, 생애주기 관리자, HTTP API 게이트웨이 네 부분으로 구현했다.
 
 계층은 메타데이터로만 두고 벡터 인덱스는 하나를 쓰며, 검색 대상 ID 목록을 먼저 만들어 그 안에서만 유사도 검색을 한다. 감쇠와 정리 같은 유지보수는 요청 경로 밖에서 비동기로 돈다.
 
-## **9. Evaluation Methodology**
+## 9. 같은 부하에서 정책 비교하기
 
-같은 서빙 스택에서 메모리를 비우고 같은 워크로드를 TTL, LRU, AMV-L 순으로 세 번 돌린다. 워크로드는 메모리 쓰기, 검색, LLM 요청을 섞은 합성 워크로드다.
+<span id="9-evaluation-methodology"></span>같은 서빙 스택에서 메모리를 비우고 같은 워크로드를 TTL, LRU, AMV-L 순으로 세 번 돌린다. 워크로드는 메모리 쓰기, 검색, LLM 요청을 섞은 합성 워크로드다.
 
 지연 분위수, 처리량, 1초·2초 초과 비율, 검색 후보군 크기, 스캔한 벡터 수 등을 재고, 프롬프트 주입 상한은 모든 정책에서 같게 둔다.
 
-## **10. Results and Discussion**
+## 10. 중앙값과 가장 느린 요청의 차이
 
-베이스라인은 TTL과 LRU(가장 오래 안 쓴 항목부터 내보내는 방식) 둘이다. 같은 장기 실행 워크로드(합성)를 세 조건에 똑같이 돌리고, 프롬프트 주입 상한도 모든 조건에서 똑같이 고정했다.
+<span id="10-results-and-discussion"></span>베이스라인은 TTL과 LRU(가장 오래 안 쓴 항목부터 내보내는 방식) 둘이다. 같은 장기 실행 워크로드(합성)를 세 조건에 똑같이 돌리고, 프롬프트 주입 상한도 모든 조건에서 똑같이 고정했다.
 
 지연은 p50/p95/p99로 본다. 요청을 지연순으로 줄 세웠을 때 50%, 95%, 99% 지점의 값이다. p99가 크면 100건 중 1건은 그만큼 느리다.
 
-### **10.1 End to end latency and throughput**
+<span id="101-end-to-end-latency-and-throughput"></span>세 정책의 성공률, 처리량, 지연 분위수, 1초·2초 초과 비율을 같은 워크로드에서 잰 결과다(논문 Table 1). Direction 열은 값이 클수록 좋은지(Higher), 작을수록 좋은지(Lower)를 뜻한다.
 
-세 정책의 성공률, 처리량, 지연 분위수, 1초·2초 초과 비율을 같은 워크로드에서 잰 결과다(논문 Table 1). Direction 열은 값이 클수록 좋은지(Higher), 작을수록 좋은지(Lower)를 뜻한다.
+![Table 1 · 정책별 신뢰성·지연](https://momozzing.github.io/assets/images/amv-l/table1-reliability-latency.png)
 
-![정책별 신뢰성·지연 (논문 Table 1)](https://momozzing.github.io/assets/images/amv-l/table1-reliability-latency.png)
+*[원문 Table 1 · PDF 8쪽](https://arxiv.org/pdf/2603.04443v1#page=8) — 정책별 신뢰성·지연.*
 
 TTL과 비교하면 AMV-L은 처리량이 4.1배(9.0 → 37.0 req/s), 지연은 중앙값 4.2배, p95 4.7배, p99 4.4배 좋아졌다. 2초 넘는 요청은 13.8%에서 0.007%로 줄었다.
--> 논문 본문과 abstract에는 처리량이 "3.1×"로 적혀 있는데, 같은 문단에 "9.0 to 37.0 requests/s"라고도 쓴다. 37.0 / 9.0은 4.1이라 둘 중 하나가 틀렸다. 표 값을 따랐다.
 
-LRU와는 주고받는 관계다. 중앙값과 p95는 LRU가 조금 낫다(154 vs 194ms, 922 vs 950ms). 대신 p99는 AMV-L이 낫고(1233 vs 1453ms), 2초 넘는 요청은 98% 줄였다(0.343% → 0.007%).
+논문 본문과 abstract에는 처리량이 "3.1×"로 적혀 있는데, 같은 문단에 "9.0 to 37.0 requests/s"라고도 쓴다. 37.0 / 9.0은 4.1이라 둘 중 하나가 틀렸다. 표 값을 따랐다.
+
+LRU와는 주고받는 관계다. 중앙값과 p95는 LRU가 조금 낫다(154 vs 194ms, 922 vs 950ms). 대신 p99는 AMV-L이 낫고(1233 vs 1453ms), 2초 넘는 요청은 98% 줄였다(0.343% → 0.007%). 정책별로 노트북 한 대에서 고정 시드로 한 번 측정했다. 반복 측정에 따른 변동 폭과 사용한 LLM 백엔드는 보고하지 않아 다른 환경의 지연을 예측하기는 어렵다.
+
+![Figure 2 · 검색 정책별 지연 시간의 중앙값과 상위 95·99백분위](https://momozzing.github.io/assets/images/amv-l/fig2-p9.png)
+
+*[원문 Figure 2 · PDF 9쪽](https://arxiv.org/pdf/2603.04443v1#page=9) — 검색 정책별 지연 시간의 중앙값과 상위 95·99백분위.*
 
 값 기반으로 관리하면 recency 기반인 LRU에서도 남아 있는 극단적으로 느린 요청을 줄일 수 있다고 한다.
 
 꼬리 분포는 그림으로 보면 더 분명하다.
 
-![요청 지연 CCDF (논문 Figure 1)](https://momozzing.github.io/assets/images/amv-l/fig1-latency-ccdf.png)
+![Figure 1 · 요청 지연 CCDF](https://momozzing.github.io/assets/images/amv-l/fig1-latency-ccdf.png)
 
-CCDF(지연이 x 이상인 요청의 비율)를 로그 축으로 그린 것이다.
-TTL은 1초 넘는 구간에 요청이 많이 남아 있고, LRU와 AMV-L은 둘 다 꼬리를 크게 줄인다.
-오른쪽 끝을 보면 LRU는 드물게 매우 느린 요청이 길게 남고, AMV-L은 그보다 앞에서 끊긴다.
+*[원문 Figure 1 · PDF 9쪽](https://arxiv.org/pdf/2603.04443v1#page=9) — 요청 지연 CCDF.*
 
-### **10.2 Mechanism: retrieval working set and vector search footprint**
+CCDF(지연이 x 이상인 요청의 비율)를 로그 축으로 그린 것이다. TTL은 1초 넘는 구간에 요청이 많이 남아 있고, LRU와 AMV-L은 둘 다 꼬리를 크게 줄인다. 오른쪽 끝을 보면 LRU는 드물게 매우 느린 요청이 길게 남고, AMV-L은 그보다 앞에서 끊긴다.
 
-지연이 줄어든 이유를 검색 후보군 크기로 설명한다.
+<span id="102-mechanism-retrieval-working-set-and-vector-search-footprint"></span>지연이 줄어든 이유를 검색 후보군 크기로 설명한다.
 
 논문 Table 3이다. Retrieval set p95 행이 요청마다 검색 대상이 된 항목 수 \|R\|의 p95, Vectors scanned p95 행이 실제로 스캔한 벡터 수의 p95다.
 
-![검색 후보군과 스캔 벡터 수 (논문 Table 3)](https://momozzing.github.io/assets/images/amv-l/table3-retrieval-efficiency.png)
+![Table 3 · 검색 후보군과 스캔 벡터 수](https://momozzing.github.io/assets/images/amv-l/table3-retrieval-efficiency.png)
+
+*[원문 Table 3 · PDF 9쪽](https://arxiv.org/pdf/2603.04443v1#page=9) — 검색 후보군과 스캔 벡터 수.*
 
 TTL에서는 p95 후보군이 4,824개까지 커진다. AMV-L은 690으로 85.7% 줄이고, LRU는 261로 94.6% 줄인다.
 
-![검색 후보군 크기 분포 (논문 Figure 3)](https://momozzing.github.io/assets/images/amv-l/fig3-retrieval-working-set.png)
+![Figure 3 · 검색 후보군 크기 분포](https://momozzing.github.io/assets/images/amv-l/fig3-retrieval-working-set.png)
 
-검색 후보군 크기 \|R\|의 누적 분포다.
-TTL은 위쪽 꼬리가 길고, AMV-L은 hot 항목과 상한이 있는 warm 샘플만 검색 대상으로 두어서 분포가 좁아진다.
-\|R\|가 유사도 검색 비용을 곱으로 키우는 요인이라서, 이 분포가 곧 검색 비용을 예측한다고 한다.
+*[원문 Figure 3 · PDF 10쪽](https://arxiv.org/pdf/2603.04443v1#page=10) — 검색 후보군 크기 분포.*
+
+검색 후보군 크기 \|R\|의 누적 분포다. TTL의 지연 분포는 오른쪽 꼬리가 길다. AMV-L은 검색 후보를 hot 계층 중심으로 제한하고, warm을 포함할 때도 개수에 상한을 둔다. \|R\|가 유사도 검색 비용을 곱으로 키우는 요인이라서, 이 분포가 곧 검색 비용을 예측한다고 한다.
 
 근데 LRU가 더 적게 스캔하는데 극단 꼬리는 AMV-L이 낫다. 스캔 수만으로는 설명이 안 된다. 논문도 이걸 "important systems nuance"라고 하고, 효용으로 검색 대상을 고르면 어떤 항목이 검색 경로에 남는지가 달라져서 드문 비싼 요청이 줄어든다고 설명한다. 최근성만 보는 LRU는 국면이 바뀔 때 검색 대상이 자주 뒤바뀌면서(eligibility churn) 효용 낮은 맥락이 올라올 수 있는데, AMV-L은 이걸 피한다는 설명도 덧붙인다.
--> 그럼 LRU의 p99가 왜 더 느린지는 뭐 때문인지?? 자세한 이유는 잘 모르겠다.
 
-### **10.3 Cost and quality tradeoffs**
+그럼 LRU의 p99가 왜 더 느린지는 뭐 때문인지? 자세한 이유는 잘 모르겠다.
 
-토큰 오버헤드는 LRU보다 약 6% 낮다. 아래 논문 Table 4의 Tokens/request mean 행에서 LRU 716.782, AMV-L 675.388이다. 주입 상한을 고정했으니 Chunks/request p95와 Memory refs/request p95는 세 정책 모두 48로 같다.
+<span id="103-cost-and-quality-tradeoffs"></span>토큰 오버헤드는 LRU보다 약 6% 낮다. 아래 논문 Table 4의 Tokens/request mean 행에서 LRU 716.782, AMV-L 675.388이다. 주입 상한을 고정했으니 Chunks/request p95와 Memory refs/request p95는 세 정책 모두 48로 같다.
 
-![요청당 토큰과 주입 항목 수 (논문 Table 4)](https://momozzing.github.io/assets/images/amv-l/table4-token-cost.png)
+![Table 4 · 요청당 토큰과 주입 항목 수](https://momozzing.github.io/assets/images/amv-l/table4-token-cost.png)
+
+*[원문 Table 4 · PDF 10쪽](https://arxiv.org/pdf/2603.04443v1#page=10) — 요청당 토큰과 주입 항목 수.*
 
 검색 품질은 검색된 항목의 값 평균(retrieved value mean)으로 잰다. 워크로드가 항목마다 붙여둔 값 라벨의 평균이라, AMV-L과 LRU는 0.947 vs 0.949로 거의 같고 TTL(0.714)보다는 높다. 아래 논문 Table 5의 Retrieved value mean 행이다.
 
-![검색 품질과 값 효용 (논문 Table 5)](https://momozzing.github.io/assets/images/amv-l/table5-retrieval-quality.png)
--> 에이전트가 과제를 맞혔는지(과제 정확도)는 안 쟀다. 그래서 "품질은 그대로"라고 하려면 이 값 라벨이 실제 과제 품질을 따라간다는 가정이 필요하다.
+![Table 5 · 검색 품질과 값 효용](https://momozzing.github.io/assets/images/amv-l/table5-retrieval-quality.png)
 
-### **10.4 Discussion**
+*[원문 Table 5 · PDF 11쪽](https://arxiv.org/pdf/2603.04443v1#page=11) — 검색 품질과 값 효용.*
 
-병목이 무엇인가를 따진다.
+에이전트가 과제를 맞혔는지(과제 정확도)는 안 쟀다. 그래서 "품질은 그대로"라고 하려면 이 값 라벨이 실제 과제 품질을 따라간다는 가정이 필요하다.
+
+<span id="104-discussion"></span>병목이 무엇인가를 따진다.
 
 논문 Discussion에서는 장기 실행 에이전트 메모리의 병목이 저장 용량보다는 요청마다 커지는 계산이라고 본다. 검색 대상을 통제하지 않아서 생기는 계산이다.
 
@@ -205,25 +212,27 @@ TTL은 위쪽 꼬리가 길고, AMV-L은 hot 항목과 상한이 있는 warm 샘
 
 그래서 검색 대상을 먼저 묶고 그다음에 주입 개수를 묶는 두 단계 통제를 권한다.
 
-## **11. Conclusion**
+## 11. 한 번의 측정으로 알 수 있는 범위
 
-conclusion 부분을 보면, AMV-L은 메모리를 관리해야 하는 시스템 자원으로 보고, 계속 갱신되는 효용 점수로 생애주기를 관리한다.
+<span id="11-conclusion"></span>conclusion 부분을 보면, AMV-L은 메모리를 관리해야 하는 시스템 자원으로 보고, 계속 갱신되는 효용 점수로 생애주기를 관리한다.
 
 논문은 p95, p99 지연을 최대 2~3자릿수 줄이면서 밀리초 단위 중앙값을 유지한다고 쓴다. 전체 보관량과 상관없이 검색 대상 크기를 묶었기 때문이라고 한다.
--> 그런데 논문 Table 1에서 TTL 대비 p95, p99는 4.7배, 4.4배 줄었다. 2~3자릿수가 어디서 나온 건지 표에서는 못 찾았다.
+
+그런데 논문 Table 1에서 TTL 대비 p95, p99는 4.7배, 4.4배 줄었다. 2~3자릿수가 어디서 나온 건지 표에서는 못 찾았다.
 
 한계는 논문 Discussion에 두 가지가 적혀 있다. LRU 베이스라인이 순수 recency 기반이라 recency와 value를 섞은 하이브리드가 더 나을 수 있다는 것, 그리고 AMV-L은 hot 계층 크기에 딱 정해진 상한이 없어서 최악의 경우를 확실하게 보장하지는 못한다는 것이다.
 
 정리하면 AMV-L은 기억은 그대로 두고, 그중 무엇을 검색 대상으로 둘지를 관리하는 방법이다.
 
-## **12. 지금 관점: 검색 지연을 줄일 때 해볼 만한 것**
+## 12. 검색 지연을 줄일 때의 선택
 
-이 시리즈 논문들이 주로 보는 건 정확도다.
+<span id="12-지금-관점-검색-지연을-줄일-때-해볼-만한-것"></span>이 시리즈 논문들이 주로 보는 건 정확도다.
 
 Mem0나 Anatomy도 지연을 재긴 했지만, 꼬리 지연의 원인(후보군 크기)을 직접 통제 변수로 다룬 건 이 논문뿐이다.
 
 앞 리뷰에서 본 LangMem이 이 논문에서 말하는 경우에 맞는 것 같다. 메모리 토큰은 127개까지 줄였는데 검색에 p95 59.8초가 걸렸다.
--> 넣는 양은 묶었는데 후보군은 안 묶어서 그런 게 아닐까?
+
+넣는 양은 묶었는데 후보군은 안 묶어서 그런 게 아닐까?
 
 반대로 Mem0는 p95 0.2초였는데, 사실만 남겨서 후보군이 작았을 것 같다. 둘 다 내 추정이다.
 

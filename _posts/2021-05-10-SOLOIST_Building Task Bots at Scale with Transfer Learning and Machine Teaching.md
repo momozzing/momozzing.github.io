@@ -1,7 +1,6 @@
 ---
 title:  "SOLOIST paper review"
-excerpt: "SOLOIST: Building Task Bots at Scale with Transfer Learning and Machine Teaching"
-
+excerpt: "예약 챗봇이 ‘가격이 싼 곳’을 물었는데 비싼 식당을 내놓았다면 어느 정보를 수정해야 할까? SOLOIST는 대화 상태와 응답을 함께 학습하고, 사람이 실패한 대화를 고쳐서 다시 학습 사례로 넣는 과정까지 제안한다."
 categories:
   - Paper review
 tags:
@@ -13,52 +12,41 @@ tags:
 last_modified_at: 2021-05-10T08:06:00-05:00
 mathjax: true
 field: dialog
+header:
+  image: /assets/images/paper-2021-05-10/f2-p5.png
+  teaser: /assets/images/paper-2021-05-10/f2-p5.png
+  image_description: "Figure 2 · 대화 로그를 고쳐 학습 예시로 만드는 머신 티칭 절차"
+  caption: "[원문 Figure 2 · PDF 5쪽](https://arxiv.org/pdf/2005.05298v4#page=5)"
 ---
 
-[논문 링크](https://arxiv.org/pdf/2005.05298.pdf)
+[원문 PDF · 2005.05298v4](https://arxiv.org/pdf/2005.05298v4)
 
-## introduction
-SOLOIST 는 Transfer learning을 사용한 Task-oriented dialog system    
-SOLOIST 는 Transformer 기반의 Auto-regressive language model -> GPT2 사용    
-데이터가 적은 Task-oriented dialog system 안에서 해결방법을 제시  
+예약 챗봇이 ‘가격이 싼 곳’을 물었는데 비싼 식당을 내놓았다면 어느 정보를 수정해야 할까? SOLOIST는 대화 상태와 응답을 함께 학습하고, 사람이 실패한 대화를 고쳐서 다시 학습 사례로 넣는 과정까지 제안한다.
 
-![image](https://user-images.githubusercontent.com/60643542/117806543-6fc53b00-b295-11eb-867f-e0adfdacf01a.png)
+## 한 턴에 남는 기록
 
-Natural Language Understanding (NLU)은 사용자 의도를 식별하고    
-사용자 입력에서 슬롯 및 해당 값과 같은 관련 정보를 추출한다.    
-Dialog State Tracking (DST)은 대화 기록에서 Belief State(대화 정보)를 추론한다.    
-Belief State는 DB State를 얻기 위해 Data Base에 쿼리를 보내는데 사용    
-그후 Dialog History, Belief State, DB State 정보로 Dialog Policy를 정하고    
-Natural Language Generation(NLG)은 답변을 생성한다.   
+<span id="introduction"></span><span id="architecture"></span>사용자가 말한 내용에서 조건을 추출하고, 데이터베이스를 조회한 다음, 결과를 바탕으로 답을 만든다. 이때 대화 이력과 상태, 조회 결과, 응답을 같은 형식으로 연결하면 한 모델로 여러 도메인의 예시를 읽을 수 있다.
 
-## Architecture
-![image](https://user-images.githubusercontent.com/60643542/117672087-7647aa00-b1e4-11eb-9044-1ddd783320a7.png)
+![Figure 1 · 모듈별로 나뉜 대화 처리 과정과 SOLOIST의 학습 단위](https://momozzing.github.io/assets/images/paper-2021-05-10/f1-p2.png)
 
-![image](https://user-images.githubusercontent.com/60643542/117672142-85c6f300-b1e4-11eb-99fb-c0e206b2ba27.png)
+*[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2005.05298v4#page=2) — 모듈별로 나뉜 대화 처리 과정과 SOLOIST의 학습 단위.*
 
-![image](https://user-images.githubusercontent.com/60643542/117672179-90818800-b1e4-11eb-9eb4-609b303f162e.png)
+모델은 다음 토큰을 예측하면서 대화 상태도 생성한다. 여기에 서로 맞지 않는 상태나 답변을 섞은 예시를 구별하는 대조 학습을 더한다. 문장이 자연스러워도 사용자가 지정한 가격대와 다르면 낮은 점수를 받아야 한다.
 
-여기서 DB는 Belief State를 쿼리로 해서 받아옴으로 1로 설정 그래서 날릴수 있다.
+## 사람이 개입할 지점
 
-![image](https://user-images.githubusercontent.com/60643542/117672395-c6bf0780-b1e4-11eb-930e-c8573cd60aa6.png)
+<span id="data"></span>운영자는 실패한 대화에서 잘못 추출한 조건과 수정할 응답을 찾는다. 가격대를 잘못 읽었으면 상태를, 검색 결과가 맞는데 엉뚱한 곳을 소개했다면 응답을 바꾼다. 이렇게 바꾼 대화를 학습에 되돌려 보낸다.
 
-task 1,2 -> Auto Regressive model 이니 순차적으로 토큰별레벨에 의해 생성됨    
+![Figure 2 · 대화 로그를 고쳐 학습 예시로 만드는 머신 티칭 절차](https://momozzing.github.io/assets/images/paper-2021-05-10/f2-p5.png)
 
-Task3 -> Cross Entropy 사용 시퀀스의 항목이 일치하는지 안하는지 예측    
+*[원문 Figure 2 · PDF 5쪽](https://arxiv.org/pdf/2005.05298v4#page=5) — 대화 로그를 고쳐 학습 예시로 만드는 머신 티칭 절차.*
 
-Full Pre-Training Objective ->Log-likelihood를 최대화 하는 방향으로 학습시킴   
+## 과제에 따라 달라진 효과
 
-![image](https://user-images.githubusercontent.com/60643542/117806650-908d9080-b295-11eb-9bf5-e03bacea91d2.png)
+<span id="experiments"></span><span id="conclusion"></span>MultiWOZ에서 Inform은 85.5, Success는 72.9, BLEU는 16.54다. 앞 두 값의 평균에 BLEU를 더한 종합 점수는 95.74다. 예약에 필요한 정보를 빠뜨린 이유는 종합 점수만으로 알기 어려워 Success를 함께 본다.
 
-## DATA
-![image](https://user-images.githubusercontent.com/60643542/117672582-f4a44c00-b1e4-11eb-87e8-3a74098aba62.png)
+![Table 3 · 대화의 성과와 생성한 문장의 유사도를 나누어 본 실험](https://momozzing.github.io/assets/images/paper-2021-05-10/t3-p7.png)
 
-## Experiments
-![image](https://user-images.githubusercontent.com/60643542/117672632-fcfc8700-b1e4-11eb-9506-f2ae16fa7562.png)
+*[원문 Table 3 · PDF 7쪽](https://arxiv.org/pdf/2005.05298v4#page=7) — 대화의 성과와 생성한 문장의 유사도를 나누어 본 실험.*
 
-![image](https://user-images.githubusercontent.com/60643542/117672665-02f26800-b1e5-11eb-9765-e3f92cffef54.png)
-
-![image](https://user-images.githubusercontent.com/60643542/117672691-08e84900-b1e5-11eb-9604-8fda004863c4.png)
-
-## Conclusion
-![image](https://user-images.githubusercontent.com/60643542/117672722-0e459380-b1e5-11eb-84b1-881b5fc10ada.png)
+다른 과제로 옮기면 순서가 바뀐다. Banking77에서 의도별 예시 10개를 사용한 실험의 SOLOIST 점수는 78.73으로 비교 모델의 85.19보다 낮았다. 업무에 맞게 도입하려면 여러 턴에 걸친 조건 유지와 짧은 문의의 의도 분류를 따로 시험하는 편이 좋겠다.

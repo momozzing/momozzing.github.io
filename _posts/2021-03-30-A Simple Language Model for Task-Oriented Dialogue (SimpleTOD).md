@@ -1,7 +1,6 @@
 ---
 title:  "SimpleTOD Paper review"
-excerpt: "SimpleTOD: A Simple Language Model for Task-Oriented Dialogue"
-
+excerpt: "호텔을 잘 추천한 챗봇이 예약 날짜를 틀리면 어디서 문제가 생겼을까? SimpleTOD는 대화에서 읽은 조건과 선택한 행동, 실제 답변을 한 줄로 이어 생성한다. 답변을 거꾸로 따라가며 어느 시점에 날짜가 바뀌었는지 확인할 수 있다."
 categories:
   - Paper review
 tags:
@@ -14,91 +13,53 @@ tags:
 last_modified_at: 2021-03-30T08:06:00-05:00
 mathjax: true
 field: dialog
+header:
+  image: /assets/images/paper-2021-03-30/f2-p5.png
+  teaser: /assets/images/paper-2021-03-30/f2-p5.png
+  image_description: "Figure 2 · 학습용 시퀀스에 들어가는 발화자 표시와 구간별 시작·종료 토큰"
+  caption: "[원문 Figure 2 · PDF 5쪽](https://arxiv.org/pdf/2005.00796v4#page=5)"
 ---
 
-- [논문 링크](https://arxiv.org/abs/2005.00796)
-- TOD, DST의 Background를 보고 오시면 도움이 됩니다.
-  [링크](https://momozzing.github.io/study/TOD,-DST/)
+[원문 PDF · 2005.00796v4](https://arxiv.org/pdf/2005.00796v4)
 
-## **introduction**
+호텔을 잘 추천한 챗봇이 예약 날짜를 틀리면 어디서 문제가 생겼을까? SimpleTOD는 대화에서 읽은 조건과 선택한 행동, 실제 답변을 한 줄로 이어 생성한다. 답변을 거꾸로 따라가며 어느 시점에 날짜가 바뀌었는지 확인할 수 있다.
 
-- SimpleTOD는 DST를 위한 생성 모델 - SOTA
+## 대화를 읽고 다음에 쓸 내용을 정하는 법
 
-- SimpleTOD는 dialogue state tracking, action decisions, response generation을 함께 수행하는
-   최초의 End to End방식 모델 - SOTA
+<span id="introduction"></span><span id="model-architecture"></span><span id="training-objective"></span>기존 목적 지향 대화 시스템은 상태 추적기에서 사용자의 요구를 정리하고, 정책 모듈에서 행동을 결정한 뒤, 자연어 생성기에서 문장을 만든다. SimpleTOD는 이 경계들을 토큰으로 표시한다. GPT-2 계열의 언어 모델이 지금까지 읽은 토큰을 조건으로 다음 토큰을 예측할 때, 어떤 종류의 정보를 써야 하는지도 그 표시로 배운다.
 
-- SimpleTOD는 noisy-labeled annotation 에서도 강인하다
+![Figure 1 · 기존 대화 모듈을 하나의 생성 순서에 대응시킨 SimpleTOD](https://momozzing.github.io/assets/images/paper-2021-03-30/f1-p2.png)
 
-- END토큰의 중요성을 보여준다. 
+*[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2005.00796v4#page=2) — 기존 대화 모듈을 하나의 생성 순서에 대응시킨 SimpleTOD.*
 
-- MultiWOZ dataset를 사용
+가령 ‘북쪽에 있는 싼 호텔’을 찾다가 ‘금요일부터 이틀’이라고 덧붙이면 지역과 가격 조건을 유지하면서 체크인 날짜와 숙박 일수를 추가해야 한다. 이렇게 매 턴 누적한 조건이 대화 상태다. 개념이 낯설다면 [TOD와 DST 정리](https://momozzing.github.io/study/TOD,-DST/)부터 읽어도 좋다.
 
-- Base 모델은 GPT-2이다.  -> hugging face 에서 불러와서 사용 
+## 경계 토큰 하나가 결과를 바꾼다
 
+<span id="data"></span>입력에서 사용자와 시스템 발화를 구분하고 각 구간의 끝을 알려 주면, 생성된 내용 중 어디까지를 검색 조건으로 읽을지 정할 수 있다. Figure 2를 따라가면 대화 이력에 이어 상태, DB 결과, 행동, 응답이 놓인다.
 
+![Figure 2 · 학습용 시퀀스에 들어가는 발화자 표시와 구간별 시작·종료 토큰](https://momozzing.github.io/assets/images/paper-2021-03-30/f2-p5.png)
 
-![image](https://user-images.githubusercontent.com/60643542/112971984-bb5ed200-918a-11eb-8d32-70ced7eb3496.png)
+*[원문 Figure 2 · PDF 5쪽](https://arxiv.org/pdf/2005.00796v4#page=5) — 학습용 시퀀스에 들어가는 발화자 표시와 구간별 시작·종료 토큰.*
 
-1. User의 발화가 들어감
-2. 비어있는 slot의 value값을 User의 발화를 보고 생성
-3. 완성된 Belief값을 DB Query에 입력한다.
-4. DB는 입력된 Query를 가지고 Result값을 출력 후 입력으로 사용
-5. Result값으로 Action값 생성
-6. 이 Action값으로 System 발화 생성
+[Table 4의 제거 실험](https://arxiv.org/pdf/2005.00796v4#page=9)에서 User와 System 열은 발화자를 표시하는 토큰을 뜻한다. 두 구분 토큰과 종료 토큰을 모두 뺀 설정의 공동 정확도는 16.79%, 모두 넣으면 55.76%였다. 대화 내용이 같아도 파서가 경계를 찾지 못하면 그 턴 전체를 틀릴 수 있다.
 
-## **Model Architecture**
+![Table 4 · 발화자와 구간 끝을 표시하는 토큰을 하나씩 뺀 경우의 성능](https://momozzing.github.io/assets/images/paper-2021-03-30/t4-p9.png)
 
-![image](https://user-images.githubusercontent.com/60643542/112972870-b1899e80-918b-11eb-8d24-839db68ffe26.png)
+*[원문 Table 4 · PDF 9쪽](https://arxiv.org/pdf/2005.00796v4#page=9) — 발화자와 구간 끝을 표시하는 토큰을 하나씩 뺀 경우의 성능.*
 
-1. User, system의 대화를 가지고 SimpleTOD(GPT-2 Architecture)안에 넣어서 Belief state생성
-2. Belief state 값을 DB에 넣고 결과값 받은후 다시 입력으로 사용
-3. 대화쌍, Belief값, DB값을 SimpleTOD에 넣고 Action값 생성
-4. 대화쌍, Belief값, DB값, Action값을 SimpleTOD에 넣고 Response 생성
+## 상태를 맞히는 것과 예약을 끝내는 것
 
-### **Training Objective**
+<span id="experiment"></span><span id="result"></span><span id="conclusion"></span>MultiWOZ에는 대화 10,438개가 있다. 이 연구는 다섯 도메인의 도메인·슬롯 30쌍을 평가한다. 한 턴의 모든 상태 값이 맞아야 정답으로 세는 Joint Accuracy는 MultiWOZ 2.1에서 레이블 정제 전 55.72%, 표준 정제 후 55.76%다. 저자가 일부 오류를 추가로 바로잡은 57.47%는 별도 조건이다.
 
-![image](https://user-images.githubusercontent.com/60643542/112973471-53a98680-918c-11eb-9b49-cd17be67378e.png)
+![Table 1 · MultiWOZ 2.1의 상태 추적 성능과 레이블 정제 조건](https://momozzing.github.io/assets/images/paper-2021-03-30/t1-p7.png)
 
-- GPT-2는 Autoregressive 한 모델 즉 본인이 생성한 값을 다시 입력받고 다음 값 생성
-- (생성한 값)과 (데이터 입력된 값 -1step) 과 CE를 통한 LOSS 최소화하면서 학습
+*[원문 Table 1 · PDF 7쪽](https://arxiv.org/pdf/2005.00796v4#page=7) — MultiWOZ 2.1의 상태 추적 성능과 레이블 정제 조건.*
 
-## **Experiment**
+응답까지 생성하는 MultiWOZ 2.0에서는 필요한 대상을 찾았는지(Inform), 요청 정보를 모두 제공했는지(Success), 표현이 정답과 얼마나 겹치는지(BLEU)를 함께 본다. 동적으로 DB를 조회한 행은 Success 69.7, DB 결과 입력을 생략한 행은 70.1이다.
 
-### **Data**
+![Table 2 · 검색 결과를 제공하는 방식에 따른 응답 생성 평가](https://momozzing.github.io/assets/images/paper-2021-03-30/t2-p8.png)
 
-데이터셋은 MultiWOZ 2.1, MultiWOZ 2.0에 대해서 진행한다.
-이들은 10000개 이상의 multi-domain 발화로 구성 되어 있으며 35개의 domain-slot쌍과 5개의 도메인(기차, 레스토랑, 호텔, 택시, 명소)로 구성되어 있다. 공개적으로 사용 가능한 가장 큰 3개의 multi-domain TOD dataset이다.
+*[원문 Table 2 · PDF 8쪽](https://arxiv.org/pdf/2005.00796v4#page=8) — 검색 결과를 제공하는 방식에 따른 응답 생성 평가.*
 
-### **Result**
-
-
-MultiWOZ2.0
-
-![image](https://user-images.githubusercontent.com/60643542/131679702-92c2618e-c8d2-4524-94b3-fb169bf8c898.png)
-
-MultiWOZ2.1
-
-![image](https://user-images.githubusercontent.com/60643542/112974136-142f6a00-918d-11eb-8465-3e47bc7f20b1.png)
-
-- (O) MultiWOZ 2.1 그대로 넣음 noisy-labeled annotation 에도 강인한 걸 보여줌   
-- (*) MultiWOZ 2.1 라벨 청소   
-- (+) MultiWOZ 2.1 라벨 정규화 
-
-![image](https://user-images.githubusercontent.com/60643542/112974373-58bb0580-918d-11eb-9b87-92d4ec24edb8.png)
-
-- 여기서 User/System은 대화임 
-  - 대화가 없으니 점수가 현저히 낮은걸 볼 수 있음
-- 각각의 Context, Belief State, DB Search, Action, Response를 BOS, EOS를 각각 설정해줌
-  - BOS, EOS를 잘 설정해 주니 점수가 높은걸 볼 수 있음
-  
-이 두개를 합쳐서 사용하니 매우 높은 점수가 나왔다고 한다. 
-
-## Conclusion
-- SimpleTOD는 dialogue state tracking, action decisions, response generation을    
-  함께 수행하는 최초의 End to End방식 모델
-
-- DST분야에서는 SOTA를 찍은 모델이다. 
-
-- 다른 sub-task를 분류하는 end토큰을 사용하니 성능이 높아졌다. 
-
-- noisy-labeled annotation에서도 강인했다
+실서비스에서 이 결과를 적용할 때는 실제 예약 가능 여부를 별도로 검사해야 한다. 벤치마크의 답변에 올바른 속성이 등장하는 것과 그 시각에 실제 객실이 남아 있는 것은 서로 다른 검증 문제다.

@@ -1,7 +1,6 @@
 ---
 title:  "Proxy tuning Paper review"
-excerpt: "Proxy-tuning: Tuning Language Models by Proxy"
-
+excerpt: "큰 언어 모델의 가중치를 바꿀 수 없어도 다음 토큰의 점수를 읽을 수 있다면, 작은 모델이 지시 학습으로 배운 변화를 빌릴 수 있을까? Proxy-tuning은 이 변화를 토큰별 점수 차이로 표현한다."
 categories:
   - Paper review
 tags:
@@ -15,68 +14,41 @@ mathjax: true
 toc: true
 toc_sticky: true
 field: llm
+header:
+  image: /assets/images/paper-2024-02-04/f2-p8.png
+  teaser: /assets/images/paper-2024-02-04/f2-p8.png
+  image_description: "Figure 2 · 보정 강도를 바꿨을 때 TruthfulQA에서 정보성과 사실성이 움직이는 방향"
+  caption: "[원문 Figure 2 · PDF 8쪽](https://arxiv.org/pdf/2401.08565v4#page=8)"
 ---
 
-Proxy tuning은 Allen AI에서 발표한 논문이며, 계속 커져나가는 Large Language model에서 모델 튜닝을
-효율적으로 하는 방법을 새롭게 제시한 논문이다. 
+[원문 PDF · 2401.08565v4](https://arxiv.org/pdf/2401.08565v4)
 
+큰 언어 모델의 가중치를 바꿀 수 없어도 다음 토큰의 점수를 읽을 수 있다면, 작은 모델이 지시 학습으로 배운 변화를 빌릴 수 있을까? Proxy-tuning은 이 변화를 토큰별 점수 차이로 표현한다.
 
-# **Introduction**
+## 작은 모델 두 개에서 얻은 차이
 
-계속 커져 나가는 Large language model을 파인튜닝을 하려면, 많은 리소스가 필요하다. 따라서 본 논문은 Proxy tuning이라는 효율적으로 학습을 시킬 수 있는 방법론을 제안한다
+<span id="introduction"></span><span id="proxy-tuning"></span>같은 입력을 작은 기본 모델과 지시 학습 모델에 넣는다. 두 모델의 로짓을 빼면 지시 학습 후 어떤 토큰의 점수가 더 높아졌는지 알 수 있다. 큰 기본 모델의 로짓에 이 차이를 α배만큼 더하고 다음 토큰을 고른다. 생성한 토큰은 세 모델이 다음 단계에서 함께 읽는다.
 
-이 방법은 LLAMA2처럼 7B, 13B, 70B처럼 같은 토크나이저를 가지고 같은 계열의 모델에 적용 할 수 있다. 
+![Figure 1 · 큰 기본 모델의 예측에 작은 모델 두 개의 로짓 차이를 더하는 과정](https://momozzing.github.io/assets/images/paper-2024-02-04/f1-p2.png)
 
-또한 기존의 PEFT처럼 새로운 파라미터를 삽입하는 것이 아니다.
+*[원문 Figure 1 · PDF 2쪽](https://arxiv.org/pdf/2401.08565v4#page=2) — 큰 기본 모델의 예측에 작은 모델 두 개의 로짓 차이를 더하는 과정.*
 
-예로 들면, Target으로 튜닝하고 싶은 모델은 LLAMA2 70B 모델이다. 이 70B 모델을 Proxy tuning 하기 위해 LLAMA2 7B를 사용해 원하는 데이터로 fine-tuning을 진행한다. 그리고 학습된 7B모델과 학습이 안된 7B모델의 output logit값을 뺀다. 빼고 난 logit값을, baseline에 더해, 7B에서 학습된 모델의 logit값을 70B에 적용하는, 아주 간단한 메커니즘을 가진 방법이다.
+이 방식은 세 모델의 토큰을 서로 대응시킬 수 있어야 한다. 또 매 단계 로짓을 사용하므로 완성된 답변 문자열만 받는 API로 같은 절차를 구현하기는 어렵다.
 
-이렇게 했을 때, 전반적인 task내에서 fine-tuning과 비교해서 88퍼 정도의 성능을 달성하며, TruthfulQA에서 fine-tuning 대비 성능이 좋았다고 한다. 
+## 논문에서 말하는 88%의 분모
 
-# **Proxy tuning**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/4a16f598-af60-44e0-8df6-3e06ca706986)
+저자들은 70B에서 기본 모델과 Llama 2-Chat 사이의 성능 격차를 평균적으로 88%, 13B에서는 91% 메웠다고 보고한다. 예를 들어 기본 모델의 점수가 10이고 목표 모델이 20이라면 격차의 88%를 메운 점수는 18.8이다.
 
-target large language model(llama-13B) = $S_(M)$
+![Table 2 · 작은 7B 모델 쌍으로 13B와 70B 모델의 출력을 조정한 결과](https://momozzing.github.io/assets/images/paper-2024-02-04/t2-p4.png)
 
-tuned small language model (chat-llama-7B) = $S_(M^+)$
+*[원문 Table 2 · PDF 4쪽](https://arxiv.org/pdf/2401.08565v4#page=4) — 작은 7B 모델 쌍으로 13B와 70B 모델의 출력을 조정한 결과.*
 
-untuned small model (llama-7B) = $S_(M^-)$
+AlpacaFarm의 70B 승률은 기본 모델 3.7%, Proxy-tuning 88.0%, 직접 튜닝한 Chat 90.4%다. 이 열의 88.0%는 우연히 앞의 격차 회복률과 숫자가 같다. GSM에서는 32.0%와 51.8%로 차이가 더 남는다.
 
-target language model의 logit값= softmax(($S_M$의 logit값) + ($S_{M^+}$의 logit값 - $S_{M^-}$의 logit값))
+## 어느 답변을 좋다고 채점했는가
 
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/4d177af6-4f50-4b97-bcae-7c4748ed154e)
+<span id="results"></span><span id="conclusion"></span>TruthfulQA의 자유 응답에서 정확하면서 정보를 주는 답의 비율은 70B 기준 85.1%로 Chat의 79.6%보다 높다. 반면 객관식 정확도는 59.2%와 68.3%로 순서가 뒤집힌다. α를 조절할 때도 조심스럽게 대답하면서 정보량이 줄지 않는지 함께 봐야 한다.
 
-이렇게 해서 디코딩 하면, target language model이 small language model이 튜닝한 학습 경향을 배울 수 있다. 
+![Figure 2 · 보정 강도를 바꿨을 때 TruthfulQA에서 정보성과 사실성이 움직이는 방향](https://momozzing.github.io/assets/images/paper-2024-02-04/f2-p8.png)
 
-# **Results**
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/7562a708-9840-4648-99cb-b861fa819b3b)
-전체적인 경향을 보았을 때, fine-tuning과 비교해서 88퍼 정도의 성능을 달성한다.
-
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/3cbcea70-b53c-4fd4-8818-3abc71f97c9c)
-TruthfulQA에서는 full-fine-tuning대비 좋은 성능이 나온다.
-
-![image](https://github.com/momozzing/KLUE-TOD/assets/60643542/c5a8ba38-4e3b-4307-a089-b864e0b5a095)
-
-table6에서 보면 TruthfulQA에서는 Proxy-tuning을 하면, 최다 빈출 Token에 대해서 4-gram을 뽑게 되면, 확률적으로 추론에 대한 context가 많이 추출 된다. 
-
-따라서 figure 2 를 봤을 때, 
-$S_(M^+)$의 logit값 - $S_(M^-)$의 logit값에 대해 $Alpha$라는 하이퍼 파라미터를 달았을 때, (튜닝한 모델과 그 베이스라인의 차이에 대한 비율)
-
-튜닝한 모델과 베이스 라인의 크기가 크면, 진실성이 높아지고 정보성이 떨어진다. 
-
-그 이유는, 알파값이 크면, 추론에 대한 context가 추출 될 때, 이 정보에 대한 답변을 예 아니요 라고만 이야기 하고, 다른 추가적인 정보성이 있는 context에 대해서는 답변을 거부하는 경향이 있다고 한다. 
-
-# **Conclusion**
-본 논문은 Large Language model에서 모델 튜닝을
-효율적으로 하는 방법을 새롭게 제시한 논문이다. 
-
-여태까지 나온 논문들은 파인튜닝을 할때, 다른 파라미터를 프리징하고, 파라미터를 새롭게 추가해 학습해서 리소스에 부담을 줄이거나, 인퍼런스 시에, 프롬프트 튜닝을 해 성능을 올리는 방법론들이 대부분이었다면,
-
-이 방법은 디코딩 시에, 로짓값의 차이를 변경해 Target language model이 튜닝 한것 처럼 사용하는 방법이다. 
-
----
-새롭게 Large language model을 학습하는 방법이 나온것 같아 정말 신기하고 재밌게 읽었던것 같다.
-
-이 논문의 장점: Full fine-tuning할 때, 사용하는 리소스를 줄일 수 있다.
-
-이 논문의 단점: 로짓값을 계산하려면 70B, 7B, 7B 이렇게 3개의 모델을 인퍼런스 해야 해서 생각보다 많은 양의 리소스를 먹긴 한다. 하지만 full-fine-tuning대비해서 확실히 적은양의 GPU가 소모된다. 
+*[원문 Figure 2 · PDF 8쪽](https://arxiv.org/pdf/2401.08565v4#page=8) — 보정 강도를 바꿨을 때 TruthfulQA에서 정보성과 사실성이 움직이는 방향.*
