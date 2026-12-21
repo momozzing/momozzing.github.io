@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/orchbench/review-cover.png
+  teaser: /assets/images/orchbench/review-cover.png
+  image_description: "과제 DAG 구성, 담당 에이전트와 전달 계획 작성, 품질·시간·토큰 시뮬레이션 평가 흐름"
 ---
 
 OrchBench: Evaluating Multi-Agent Orchestration Plans in Isolation via Deterministic Simulation
@@ -27,7 +31,7 @@ Zhenzhen Ren 외 7명이 arXiv에 올린 논문이다.
 
 ![작업 의존성이 에이전트 경계를 넘는 세 경우를 설명한 도식 (논문 Figure 1, 2)](https://momozzing.github.io/assets/images/orchbench/review-handoff.png)
 
-도식과 아래 차트는 Ren 외의 실험과 수치를 바탕으로 리뷰에서 작성했다.
+대표 이미지와 본문 도표는 Ren 외의 논문을 바탕으로 이 리뷰에서 작성했다.
 원본 Figure 1과 Figure 2는 각각 [원문 1쪽](https://arxiv.org/pdf/2607.25656v1#page=1)과 [원문 3쪽](https://arxiv.org/pdf/2607.25656v1#page=3)에 있다.
 
 ## **1. Introduction**
@@ -121,7 +125,10 @@ Finance Agent(금융 조사), DS-1000(데이터 과학 코딩), Qasper(논문 �
 두 검정의 p값은 각각 0.047과 0.103이다.
 Doubao-Mini를 빼면 피어슨 상관계수가 0.421까지 내려갔다.
 시뮬레이션 시간과 실제 시간 간 피어슨 상관은 -0.264, 토큰 사용량 간 상관은 -0.607이었다.
-[원문 5쪽의 Table 2와 Table 3](https://arxiv.org/pdf/2607.25656v1#page=5)에 두 비교가 나란히 나온다.
+
+![실제 품질과 종합 점수의 피어슨 상관 0.816, Doubao-Mini 제외 시 0.421, 시간 −0.264, 토큰 −0.607](https://momozzing.github.io/assets/images/orchbench/review-validation.png)
+
+*Table 2–3 · 실제 실행과 시뮬레이션의 상관. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=5).*
 
 ### **6.2 Evaluating Orchestration**
 
@@ -129,7 +136,10 @@ Doubao-Mini를 빼면 피어슨 상관계수가 0.421까지 내려갔다.
 100개 작업에서 Gemini-3.1-Pro와 Doubao-Seed-2.0-Mini의 선언 에이전트 수는 각각 63.23명과 63.80명이었다.
 전달 누락은 0.07건과 22.70건, 품질은 0.690과 0.443으로 벌어졌다.
 100개 작업에서 전달 충족률과 품질 간 상관은 0.614이고, 에이전트 수와 품질 간 상관은 -0.021이다.
-9개 모델의 전체 결과는 [원문 6쪽의 Table 4와 Table 5](https://arxiv.org/pdf/2607.25656v1#page=6)에 있다.
+
+![100개 작업에서 Gemini와 Doubao의 선언 에이전트는 약 63명이지만 평균 전달 누락은 각각 0.07건과 22.70건](https://momozzing.github.io/assets/images/orchbench/review-transfers.png)
+
+*Table 4–5 · 에이전트 수, 전달 누락과 품질 비교. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=6).*
 
 500개 작업에서 1,000개로 늘리면 Claude의 전달 충족률은 0.981에서 0.441로, DeepSeek-V4-Flash는 0.981에서 0.398로 떨어졌다.
 Gemini는 이 설정에서도 요구된 전달을 모두 충족했다.
@@ -158,7 +168,10 @@ Gemini는 이 설정에서도 요구된 전달을 모두 충족했다.
 MultiAgentBench 20개 과제에서 실행 모델은 DeepSeek-V4-Flash, 평가 모델은 DeepSeek-V4-Pro였다.
 효과가 있는 추가 전달을 찾지 못하면 기존 계획을 그대로 썼다.
 실제 실행 평가 평균은 5점 만점에 3.754에서 4.150으로 올랐다.
-Table 6부터 Table 9까지는 [원문 7쪽](https://arxiv.org/pdf/2607.25656v1#page=7)에 있다.
+
+![MultiAgentBench 20개 과제의 실제 실행 평균 점수가 기존 계획 3.754에서 보완 계획 4.150으로 변화](https://momozzing.github.io/assets/images/orchbench/review-refinement.png)
+
+*Table 9 · 시뮬레이터로 보완한 계획의 실제 실행 점수. [논문 원문](https://arxiv.org/pdf/2607.25656v1#page=7).*
 
 ## **7. Conclusion**
 
