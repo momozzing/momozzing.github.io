@@ -64,19 +64,19 @@ Argus는 저장 후보를 만든 역할과 실제로 반영하는 역할을 구�
 
 Argus에서 연구는 한 번의 답변으로 끝나는 일이 아니다. 가설을 세우고 실행한 뒤, 결과를 확인해 다음 시도에 반영하는 과정이다. 논문은 이를 설명하기 위해 미션이 진행되는 방식, 검토를 거쳐 남는 상태, 그 상태가 후속 과제에 주는 가치를 구분한다.
 
-### 미션은 어떻게 진행되는가 {#31-dense-intelligence-tasks}
+### 미션은 어떻게 진행되는가
 
-하나의 연구 목표를 다루는 **캠페인**은 범위와 완료 기준이 정해진 여러 **미션**으로 나뉜다. 각 미션에서 Planner가 작업과 의존성을 정하면 Engineer가 실행하고 결과를 측정한다. <span id="32-role-state-and-stage-dynamics"></span>Reviewer가 수정을 요청하면 Engineer가 같은 미션에서 다시 작업한다. 승인되거나 진행이 막히면 Manager가 결정을 넘겨받아 현재 단계에 머물지, 다음으로 넘어갈지, 이전 단계로 돌아갈지 정한다.
+<span id="31-dense-intelligence-tasks"></span>하나의 연구 목표를 다루는 **캠페인**은 범위와 완료 기준이 정해진 여러 **미션**으로 나뉜다. 각 미션에서 Planner가 작업과 의존성을 정하면 Engineer가 실행하고 결과를 측정한다. <span id="32-role-state-and-stage-dynamics"></span>Reviewer가 수정을 요청하면 Engineer가 같은 미션에서 다시 작업한다. 승인되거나 진행이 막히면 Manager가 결정을 넘겨받아 현재 단계에 머물지, 다음으로 넘어갈지, 이전 단계로 돌아갈지 정한다.
 
-### 다음 미션으로 무엇을 넘기는가 {#34-online-life-and-runtime-evolution}
+### 다음 미션으로 무엇을 넘기는가
 
-<span id="37-the-information-advantage-of-process-data"></span>완성된 산출물만 봐서는 어떤 접근을 시도했고 왜 포기했는지 알기 어렵다. Argus는 미션의 목표, 계획, 산출물, 검토 판정, 공유 상태 변경을 실행 기록에 연결한다. <span id="310-role-resolved-vertical-traces"></span>후속 미션이 앞선 결과를 실제로 사용했는지는 이 기록을 따라가며 확인할 수 있다. 당장 필요한 근거와 미해결 질문은 짧은 체크포인트에 담아 다음 세션에 전달한다.
+<span id="34-online-life-and-runtime-evolution"></span><span id="37-the-information-advantage-of-process-data"></span>완성된 산출물만 봐서는 어떤 접근을 시도했고 왜 포기했는지 알기 어렵다. Argus는 미션의 목표, 계획, 산출물, 검토 판정, 공유 상태 변경을 실행 기록에 연결한다. <span id="310-role-resolved-vertical-traces"></span>후속 미션이 앞선 결과를 실제로 사용했는지는 이 기록을 따라가며 확인할 수 있다. 당장 필요한 근거와 미해결 질문은 짧은 체크포인트에 담아 다음 세션에 전달한다.
 
 <span id="35-capability-set-expansion"></span>승인된 결과는 메모리, 작업 절차, 검증 기준, 역할 배정 정책을 바꾸는 데 쓰인다. 모델 가중치는 고정한다. <span id="38-reusable-state-and-compounding-intelligence"></span>저장된 절차가 오래되거나 새 과제가 더 어려우면 재사용이 오히려 손해일 수 있다. 같은 후속 과제를 갱신 전후의 상태에서 각각 실행해 실패나 자원 사용이 줄었는지 비교해야 한다.
 
-### 실행과 검토의 가치는 어떻게 재는가 {#33-dense-intelligence-density}
+### 실행과 검토의 가치는 어떻게 재는가
 
-논문은 시간당 토큰 처리량에 유효한 추론·실행·검증의 비중을 곱해 직접 작업에 쓰인 정도를 추정한다. 결과 재정리와 상태 동기화에 든 비용은 따로 집계한다. <span id="36-research-value"></span>연구 성과는 새로 얻은 결과, 검토를 통과할 가능성, 후속 과제에서의 재사용 가치를 함께 본다. 실험에서는 성공률이나 실행 시간처럼 과제에 맞는 단위를 유지한다.
+<span id="33-dense-intelligence-density"></span>논문은 시간당 토큰 처리량에 유효한 추론·실행·검증의 비중을 곱해 직접 작업에 쓰인 정도를 추정한다. 결과 재정리와 상태 동기화에 든 비용은 따로 집계한다. <span id="36-research-value"></span>연구 성과는 새로 얻은 결과, 검토를 통과할 가능성, 후속 과제에서의 재사용 가치를 함께 본다. 실험에서는 성공률이나 실행 시간처럼 과제에 맞는 단위를 유지한다.
 
 <span id="39-review-as-selective-error-correction"></span>검토가 실제로 품질을 높이는지도 따로 본다. 저자들은 처음 제안이 맞을 확률과 Reviewer가 맞은 제안·틀린 제안을 각각 승인할 확률로, 승인된 결과의 정확도를 추정한다. 맞는 제안을 승인할 가능성이 틀린 제안을 승인할 가능성보다 높을 때 검토를 거친 결과의 정확도가 올라간다.
 
