@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/at-equal-inference/fig1-team-does-not.png
+  teaser: /assets/images/at-equal-inference/fig1-team-does-not.png
+  image_description: "ALFWorld와 WebShop에서 기본 실행기, 최적화한 실행기, 세 역할 팀의 점수와 평가 호출 수 (논문 Figure 1)"
 ---
 
 At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent

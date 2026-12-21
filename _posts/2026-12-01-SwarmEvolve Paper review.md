@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/swarmevolve/mean-best-score.png
+  teaser: /assets/images/swarmevolve/mean-best-score.png
+  image_description: "모델과 프레임워크별 21개 문제의 평균 최고 점수"
 ---
 
 SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization

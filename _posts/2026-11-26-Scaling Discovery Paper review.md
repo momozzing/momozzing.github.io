@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/scaling-discovery-through/fig1-communication-outperforms-independent.png
+  teaser: /assets/images/scaling-discovery-through/fig1-communication-outperforms-independent.png
+  image_description: "공개 게임 완주율, 폴리오미노 배치 점수, MNIST 압축 크기 비교 (논문 Figure 1)"
 ---
 
 Scaling Discovery through Test-Time Communication

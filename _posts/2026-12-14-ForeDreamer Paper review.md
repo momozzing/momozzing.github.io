@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent-memory
+header:
+  image: /assets/images/foredreamer/fig2-overview-foredreamer-during.png
+  teaser: /assets/images/foredreamer/fig2-overview-foredreamer-during.png
+  image_description: "검색 근거를 가공해 넘기는 두 에이전트와 예측 경험·증거 처리 절차의 갱신 흐름 (논문 Figure 2)"
 ---
 
 ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction

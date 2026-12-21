@@ -13,6 +13,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/progagent/fig1-overview-progagent-task.png
+  teaser: /assets/images/progagent/fig1-overview-progagent-task.png
+  image_description: "ProgAgent 개요. (a) 과제 합성, (b) PTC 런타임, (c) 2단계 학습 (논문 Figure 1)"
 ---
 
 ProgAgent: Learning Tool Orchestration through Programmatic Training

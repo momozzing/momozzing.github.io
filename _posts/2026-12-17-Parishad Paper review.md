@@ -13,6 +13,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/two-calls-beat-five-agents/review-execution-paths.png
+  teaser: /assets/images/two-calls-beat-five-agents/review-execution-paths.png
+  image_description: "한 번 답하기, 다섯 역할에 넘기기, 초안을 다시 검토하기를 비교한 흐름 (논문 Section 3 기반)"
 ---
 
 Two Calls Beat Five Agents: Evaluating Multi-Agent Pipelines Against Self-Refinement for Local Language Models

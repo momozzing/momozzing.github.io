@@ -14,6 +14,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/measuring-ai-agents/fig2-evaluation-protocol-summary.png
+  teaser: /assets/images/measuring-ai-agents/fig2-evaluation-protocol-summary.png
+  image_description: "단독·기본 팀·시험 팀의 실행 조건과 채점 기준 (논문 Figure 2 및 §2.3 바탕)"
 ---
 
 Measuring AI Agents as Teammates with Collaborative Intelligence

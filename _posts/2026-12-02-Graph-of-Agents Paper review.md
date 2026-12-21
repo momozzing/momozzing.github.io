@@ -13,6 +13,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/graph-of-agents/goa-workflow.png
+  teaser: /assets/images/graph-of-agents/goa-workflow.png
+  image_description: "모델 선택에서 최종 답까지 이어지는 GoA의 네 단계"
 ---
 
 Graph-of-Agents: A Graph-based Framework for Multi-Agent LLM Collaboration

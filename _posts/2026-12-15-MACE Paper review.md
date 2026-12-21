@@ -14,6 +14,10 @@ toc: true
 toc_sticky: true
 field: agent
 mathjax: true
+header:
+  image: /assets/images/multi-agent-llms/fig4-regret-offset.png
+  teaser: /assets/images/multi-agent-llms/fig4-regret-offset.png
+  image_description: "무작위 선택 대비 누적 후회 차이의 변화 (논문 Figure 4)"
 ---
 
 Do Multi-Agent LLMs Explore Each Other?

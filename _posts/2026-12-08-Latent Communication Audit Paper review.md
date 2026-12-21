@@ -13,6 +13,10 @@ tags:
 toc: true
 toc_sticky: true
 field: agent
+header:
+  image: /assets/images/when-does-latent/audit-cache-pairing.png
+  teaser: /assets/images/when-does-latent/audit-cache-pairing.png
+  image_description: "문제와 캐시의 짝만 바꾸는 실험 설계 (논문 Figure 1을 바탕으로 작성)"
 ---
 
 When Does Latent Communication Pay? A Causal Audit of Relayed KV Caches in Multi-Agent LLMs
