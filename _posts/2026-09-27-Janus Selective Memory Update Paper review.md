@@ -54,6 +54,8 @@ Figure 1 그래프를 보면 태스크가 진행되면서 테스트 정확도가
 
 <span id="2-이전-기억과-새-후보를-비교하는-janus"></span><span id="21-problem-setting"></span>LLM이 태스크를 하나씩 풀면서 외부 메모리를 들고 간다. 풀고 나서 피드백을 받으면 기존 갱신기가 새 후보 메모리를 만든다. 기존 방법은 이 후보를 바로 쓰는데, Janus는 이전 메모리와 후보 중 하나를 고르는 배포 결정으로 다룬다.
 
+### 기존 메모리 시스템에 갱신 후보를 붙이는 법
+
 <span id="22-janus-plug-in-memory-control"></span>ExpeL, DC-RS 같은 기존 갱신기를 감싸는 플러그인이다. 갱신 규칙 자체는 안 바꾼다. 태스크 `t`에서 기존 갱신기가 후보 메모리 `M̂_t`를 내놓으면, Janus가 이걸 쓸지 이전 메모리 `M_{t-1}`을 유지할지 정한다.
 
 ![Figure 2 · Janus 전체 구조](https://momozzing.github.io/assets/images/janus/fig2-janus-overview.png)
@@ -67,6 +69,8 @@ Figure 1 그래프를 보면 태스크가 진행되면서 테스트 정확도가
 1. 언제 비교할 것인가 (when to compare)
 2. 무엇으로 비교할 것인가 (what to compare)
 
+### 이전 기억과 새 후보를 언제 비교할까
+
 <span id="memory-momentum-trigger-mmt"></span>언제 비교할지를 정하는 부분이다. 매번 비교하면 비싸다. 그래서 후보 갱신이 최근 갱신 흐름에서 벗어날 때만 비교하고, 아니면 후보를 바로 받는다.
 
 재는 방법은 이렇다.
@@ -76,6 +80,8 @@ Figure 1 그래프를 보면 태스크가 진행되면서 테스트 정확도가
 3. `z_t`와 직전 momentum `m_{t-1}`의 코사인 유사도가 임계값 τ보다 작으면 비교를 건다 (τ=0.0)
 
 τ=0.0이면 이번 갱신 방향이 최근 흐름과 90도 넘게 틀어졌을 때 비교한다는 뜻이다. 갱신들이 대체로 같은 방향으로 가면 조금씩 다듬는 중이라 비교해 봐야 얻을 게 적고, 방향이 확 틀어지면 쓸 만한 새 지식일 수도 있고 최근 태스크 내용으로 덮어쓰는 중일 수도 있어서 그때 확인한다.
+
+### 어떤 문제로 두 기억을 시험할까
 
 <span id="hybrid-trigger-time-evaluation-set"></span>무엇으로 비교할지를 정하는 부분이다. 이력 전체를 다시 돌리는 건 비싸서, 작게 만든 평가 집합을 쓴다. 세 가지를 섞는다.
 
@@ -98,6 +104,8 @@ boundary는 따로 고르는 게 아니라 비교를 돌릴 때마다 생긴다.
 
 Janus는 DC-RS와 ExpeL 위에 붙인다.
 
+### 갱신 방식과 모델에 따라 달라진 결과
+
 <span id="32-main-results"></span>논문 Table 1이다. 위쪽 묶음이 Qwen3-8B, 아래쪽 묶음이 DeepSeek-V4-Flash에서 여섯 데이터셋 정확도이고, 맨 오른쪽 Avg. 열이 평균이다. 회색 행이 Janus를 붙인 결과다.
 
 ![Table 1 · 여섯 데이터셋 주요 결과](https://momozzing.github.io/assets/images/janus/table1-main-results.png)
@@ -107,6 +115,8 @@ Janus는 DC-RS와 ExpeL 위에 붙인다.
 갱신기 두 개, 백본 두 개에서 모두 +2.7 ~ +4.6점 올랐다. 갱신기는 그대로 두고 감싸기만 해서 얻은 거다. 제일 많이 오른 건 GPQA에서 DC-RS 73.4 → 81.5로 8.1점이다. 기본 임계값을 사용한 결과이며 주 실험의 반복 시드와 분산은 보고되지 않았다.
 
 DC-RS, ExpeL이 단순히 비슷한 과거 문제를 가져오는 ExpRAG를 늘 이기지는 못한다. 논문은 규칙을 뽑는 과정에서 쓸모 있는 세부가 빠지거나 너무 좁은 규칙이 들어가서 그렇다고 본다.
+
+### 매번 비교할 때와 골라서 비교할 때의 차이
 
 <span id="33-mmt-trigger-ablation"></span>트리거 시점에 따라 결과가 달라지는지 본다. MMT를 네 가지 방식이랑 비교했다.
 
@@ -124,6 +134,8 @@ Qwen3-8B로 GPQA와 HumanEval에서 정확도와 트리거 비율을 쟀다. Tri
 DC-RS GPQA에서 Always는 80.0(비교 100%), Janus는 81.5(비교 72.4%)다. Random은 77.4, Periodic은 76.4였다. HumanEval에서는 DC-RS의 Always와 Janus가 둘 다 93.9인데, Janus는 태스크의 12%에서만 비교했다.
 
 ExpeL에서는 매번 갱신한 Always가 79.0과 94.7로 Janus의 78.5와 93.9를 앞섰다. 비교를 시작한 비율도 Periodic 50.2%와 Janus 72.4%로 달라, 시점을 고른 효과와 비교 횟수의 효과를 나누기 어렵다. GPQA의 DC-RS에서 Janus가 Always보다 높은 건, 평가 집합이 작고 잡음이 있어서 자주 비교한다고 꼭 좋지는 않기 때문이라고 논문은 해석한다.
+
+### 평가용 문제를 구성하는 방식의 영향
 
 <span id="34-support-set-composition-ablation"></span>절 이름은 support set인데, 실제로는 fresh까지 포함한 evaluation set 세 구성요소를 하나씩 빼 봤다.
 
@@ -143,6 +155,8 @@ Qwen3-8B와 DC-RS 갱신기로 GPQA, HumanEval의 최종 테스트 정확도를 
 
 coverage는 본 분포를 넓게 대표하고, boundary는 메모리에 따라 답이 바뀌는 사례에 비교를 모은다.
 
+### 갱신한 기억을 실제로 사용할 때의 변화
+
 <span id="35-memory-deployment-ablation"></span>갱신을 다 받았을 때 중간 메모리 성능이 어떻게 변하는지 본다. 스트림의 20%, 40%, 60%, 80%, 100% 시점마다 중간 메모리로 정확도를 쟀다. Qwen3-8B로 GPQA와 MMLU-Pro (Eng.)에서 쟀다.
 
 ![Figure 4 · 옛 메모리 대 새 메모리 배포 결정 ablation](https://momozzing.github.io/assets/images/janus/fig4-deployment-ablation.png)
@@ -152,6 +166,8 @@ coverage는 본 분포를 넓게 대표하고, boundary는 메모리에 따라 �
 빨간 선이 갱신을 다 받는 기존 갱신기, 파란 선이 Janus를 붙인 경우다. DC-RS와 ExpeL 둘 다 갱신을 전부 받으면 초중반에는 좋아지다가, 그 뒤로는 정체하거나 떨어진다.
 
 앞에서 본 [Experience-Following 리뷰](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)의 Add all 결과랑 같은 모양이다. 거기서는 최종 성능만 봤는데, 여기서는 곡선이 꺾이는 지점까지 보여준다.
+
+### 평가 집합 크기와 임계값에 얼마나 민감할까
 
 <span id="36-hyperparameter-sensitivity"></span>support set 크기 K와 MMT 임계값 τ를 바꿔본다. Qwen3-8B, DC-RS, GPQA 기준이고 논문 Table 3이다. 맨 위 Default 행(K=20, τ=0.0)이 기본 설정이고, Cost는 평가 비용 근사치(#Trig. × (K + fresh 5개))다.
 

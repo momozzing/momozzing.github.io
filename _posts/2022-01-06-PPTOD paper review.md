@@ -48,11 +48,15 @@ T5-small, base, large를 출발점으로 여러 대화 과제를 학습한다. �
 
 ## **4. Experiments**
 
+### 모델이 클수록 대화 성공률도 높아질까
+
 <span id="experiments"></span><span id="모델-크기와-성능이-나란히-가지-않았다"></span><span id="relative-position-encoding"></span>MultiWOZ 2.0 종합 점수는 small 101.44, base 102.92, large 97.56이다. 2.1에서도 base 102.26이 large 98.28보다 높다. 표의 UBAR 94.27은 PPTOD 저자들이 공개 모델로 다시 평가한 값이고 정답 상태 이력을 사용하는 조건이다. UBAR 논문의 105.1과 나란히 놓기 전에 입력 이력을 확인해야 한다.
 
 ![Table 2 · 모델 크기와 평가 이력의 조건을 함께 확인할 수 있는 전체 데이터 실험](https://momozzing.github.io/assets/images/paper-2022-01-06/t2-p5.png)
 
 *[원문 Table 2 · PDF 5쪽](https://arxiv.org/pdf/2109.14739v2#page=5) — 모델 크기와 평가 이력의 조건을 함께 확인할 수 있는 전체 데이터 실험.*
+
+### 학습 데이터 비율을 바꾼 실험
 
 <span id="대화를-얼마나-모아야-할까"></span><span id="conclusion"></span>MultiWOZ 학습 데이터의 1%를 썼을 때 base의 종합 점수는 76.41, 5%에서는 86.55, 20%에서는 95.32다. 1% 조건에서 Success는 52.44에 그친다. 초기 데모라면 어떤 정보를 자주 빠뜨리는지부터 확인하고 그 유형의 대화를 더 수집하겠다.
 

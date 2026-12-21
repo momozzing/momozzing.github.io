@@ -54,6 +54,8 @@ KU(knowledge update)까지 다섯 능력을 전부 보는 건 LongMemEval뿐이�
 
 <span id="3-longmemeval이-만드는-대화와-질문"></span>벤치마크 설계부터 보자.
 
+### 기억력을 어떤 질문으로 평가할까
+
 <span id="31-problem-formulation"></span>평가 단위는 (S, q, t_q, a) 네 개다. 타임스탬프가 붙은 이력 세션 S를 시스템에 하나씩 넣고, 마지막 세션 뒤 날짜 t_q에 질문 q를 던져서 답 a와 비교한다.
 
 <span id="32-longmemeval-benchmark-curation"></span>장기기억을 다섯 가지 능력으로 나눈다.
@@ -86,6 +88,8 @@ abstention은 따로 모으지 않고 기존 질문을 틀린 전제로 바꿔�
 
 왼쪽이 증거 문장이고 오른쪽이 질문과 정답이다. abstention 예시는 10-gallon, 20-gallon 탱크만 말했는데 30-gallon 탱크를 묻는다.
 
+### 여러 세션에 근거를 나눠 넣는 법
+
 데이터는 이렇게 만든다. 사용자 속성 164개를 다섯 범주(생활양식, 소유물, 생애 사건, 상황 맥락, 인구통계)로 나눠 정리했다. 속성마다 LLM(Llama 3 70B Instruct)으로 사용자 배경 문단을 만들고, 그걸 증거 문장과 대화 세션으로 늘린다. 문항 500개는 직접 골라 다듬었다.
 
 ![Figure 2 · LongMemEval 데이터 생성 파이프라인](https://momozzing.github.io/assets/images/longmemeval/fig2-data-pipeline.png)
@@ -101,9 +105,13 @@ abstention은 따로 모으지 않고 기존 질문을 틀린 전제로 바꿔�
 
 세션을 더 넣으면 이력을 얼마든지 늘릴 수 있다.
 
+### 답변과 검색 결과를 채점하는 기준
+
 <span id="33-evaluation-metric"></span>답 형태가 자유로워서 exact match 대신 gpt-4o로 채점한다. 사람 전문가와 97% 넘게 일치했다고 한다. 답이 있는 위치를 사람이 표시해뒀기 때문에, 시스템이 검색 결과를 보여주면 Recall@k와 NDCG@k도 잴 수 있다.
 
-<span id="34-longmemeval-represents-a-significant-challenge"></span>사전 평가로 난이도를 먼저 보여준다.
+### 짧은 이력의 상용 서비스와 긴 이력의 언어 모델 평가
+
+<span id="34-longmemeval-represents-a-significant-challenge"></span>Figure 3의 두 패널은 평가 조건이 다르다. 상용 서비스에는 짧은 대화 이력을, 긴 문맥을 처리하는 언어 모델에는 LongMemEval-S의 이력을 제공했다.
 
 ![Figure 3 · 상용 시스템과 long-context LLM의 사전 평가](https://momozzing.github.io/assets/images/longmemeval/fig3-pilot.png)
 
@@ -115,6 +123,8 @@ abstention은 따로 모으지 않고 기존 질문을 틀린 전제로 바꿔�
 abstract에서는 이걸 한 줄로 요약한다. 대화가 이어지면서 정보를 기억해야 하는 상황에서 정확도가 약 30% 떨어진다고 한다.
 
 ## **4. A Unified View of Long-Term Memory Assistants**
+
+### 저장부터 답변까지의 세 단계
 
 <span id="4-저장부터-답변까지-바꿔-볼-네-지점"></span><span id="41-long-term-memory-system-formulation"></span>장기 메모리를 큰 key-value 저장소로 본다. 키는 종류가 달라도 된다. 문장, 문단, 사실, 엔티티 같은 텍스트일 수도 있고 모델 내부 표현일 수도 있다. 값은 중복돼도 된다.
 
@@ -135,6 +145,8 @@ abstract에서는 이걸 한 줄로 요약한다. 대화가 이어지면서 정�
 *[원문 Table 2 · PDF 8쪽](https://arxiv.org/pdf/2410.10813v2#page=8) — 아홉 개 메모리 프레임워크 비교.*
 
 ChatGPT와 Coze는 알 수 없는 설계 항목을 비워뒀다.
+
+### 저장 단위와 검색 키, 질의와 읽기 방식
 
 <span id="42-long-term-memory-system-design-choices"></span>여기서 설계할 때 정해야 하는 제어점(CP, control point) 네 개를 뽑는다.
 
@@ -160,6 +172,8 @@ CP 4: Reading Strategy
 
 <span id="51-experimental-setup"></span>GPT-4o, Llama 3.1 70B Instruct, Llama 3.1 8B Instruct 세 모델로 돌린다. 검색기는 Stella V5(1.5B) dense retrieval이고, 색인 단계의 요약·키프레이즈·사실 추출은 Llama 3.1 8B Instruct로 한다.
 
+### LongMemEval-M에서 대화를 얼마나 잘게 나눌까
+
 <div class="paper-anchor"><span id="52-value-decomposition-improves-rag-performance"></span></div>
 
 5.2~5.4절은 LongMemEval-M을 사용했다. Figure 5에서 사용자 메시지와 응답을 한 쌍으로 묶은 라운드 단위가 세션 단위보다 유리한 것은 GPT-4o로 읽을 때다. Llama 3.1 8B에서는 차이가 작다. 라운드에서 사용자 사실까지 더 쪼개면 정보가 빠져서 전체 성능은 떨어지는데, multi-session 추론 정확도는 올라간다. 잘게 쪼갤수록 여러 세션을 엮는 추론은 좋아지고 전체 성능은 나빠지는 trade-off다.
@@ -170,6 +184,8 @@ CP 4: Reading Strategy
 
 Full과 Multi-Session Subset을 나눠서 토큰 수 대비 정확도를 그렸다. Multi-Session Subset에서는 Round Facts(보라색) 점이 위로 올라간다.
 
+### 검색 키에 사실을 덧붙인 효과
+
 <span id="53-key-multi-key-indexing-improves-retrieval-and-rag"></span>키를 사실로 늘리면 검색이랑 QA가 같이 오른다(CP 2). 값을 그대로 키로 쓰는 flat 인덱스도 이미 꽤 강한 베이스라인이다. 여기에 뽑아낸 사용자 사실을 키로 더 붙이면 recall@k가 9.4%, 정확도가 5.4% 오른다. 요약, 키프레이즈, 사용자 사실, 타임스탬프 이벤트를 값에서 뽑아서 검색 경로를 여러 개 만드는 방식이다.
 
 ![Table 3 · key 설계별 검색·QA 성능](https://momozzing.github.io/assets/images/longmemeval/table3-key-designs.png)
@@ -178,6 +194,8 @@ Full과 Multi-Session Subset을 나눠서 토큰 수 대비 정확도를 그렸�
 
 굵게 표시된 K = V + fact 행이 검색과 QA를 같이 올린다. Value = Round에서는 K = fact나 K = keyphrase만 쓰면 검색 지표가 K = V보다 낮다. 값을 키로 그대로 두고 사실을 더해야 오른다.
 
+### 질문에서 시간 범위를 추출하면 달라지는 점
+
 <span id="54-query-time-aware-query-expansion-improves-temporal-reasoning"></span>시간을 고려해야 시간 질문을 푼다(CP 3). 값을 타임스탬프 이벤트로 색인하고 검색을 그 시간 범위로 제한하면, temporal reasoning의 recall이 6.8~11.3% 오른다. 단 질의를 늘릴 때 강한 LLM을 써야 그렇다고 한다.
 
 ![Table 4 · temporal reasoning 부분집합 검색 성능](https://momozzing.github.io/assets/images/longmemeval/table4-time-aware.png)
@@ -185,6 +203,8 @@ Full과 Multi-Session Subset을 나눠서 토큰 수 대비 정확도를 그렸�
 *[원문 Table 4 · PDF 10쪽](https://arxiv.org/pdf/2410.10813v2#page=10) — temporal reasoning 부분집합 검색 성능.*
 
 질의 확장 모델을 Llama 3.1 8B Instruct로 바꾸면 K = V보다 낮아지는 칸도 있다.
+
+### 정답 세션만 주고 읽는 방식을 바꾸면
 
 <span id="55-improving-reading-with-chain-of-note-and-structured-format"></span>잘 꺼내도 잘 읽는 건 따로다(CP 4). 검색이 완벽해도 가져온 걸 제대로 쓰는 건 쉽지 않다고 한다. Chain-of-Note(답하기 전에 필요한 내용을 먼저 뽑음)랑 구조화된 포맷으로 프롬프팅하면 LLM 세 개에서 최대 10점 오른다.
 

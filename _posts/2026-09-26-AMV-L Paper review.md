@@ -61,6 +61,8 @@ TTL은 보관량과 검색 대상을 구분하지 않아서, 프롬프트 상한
 
 각 항목에 계속 갱신되는 효용 점수 `V(m)`을 매기고, 그 값에 따라 올리고(승격) 내리고(강등) 빼는(축출) 식으로 계층을 유지한다.
 
+### 어떤 기억을 바로 검색할 수 있게 둘까
+
 <span id="41-memory-items-and-value-state"></span>메모리는 사실, 요약, 관측 같은 개별 항목으로 저장하고, 항목마다 내용·메타데이터·임베딩과 효용 점수 `V(m)`을 둔다.
 
 `V(m)`은 접근, 프롬프트 기여, 비활성 시간을 보며 항목 단위로 조금씩 갱신하고, 전체를 다시 훑지 않는다.
@@ -73,9 +75,13 @@ TTL은 보관량과 검색 대상을 구분하지 않아서, 프롬프트 상한
 
 이렇게 나누면 보관(retention)과 검색 대상 여부(eligibility)가 분리된다. warm이나 cold에 남아 있는 항목은 지워지지 않지만 매 요청마다 비용을 만들지도 않는다.
 
+### 기억의 등급을 바꾸는 시점
+
 <span id="43-lifecycle-transitions"></span>생애주기 전이는 비동기로 한다.
 
 요청을 처리할 때는 사용 기록과 값 갱신만 하고, 계층 이동이나 정리는 요청 처리 경로 밖에서 따로 한다. 유지보수 때문에 요청 지연이 늘어나지 않게 하려는 설계다.
+
+### 검색 후보 수와 프롬프트 길이를 따로 제한하기
 
 <span id="44-bounded-retrieval-and-prompt-construction"></span>통제를 두 가지로 나눈다.
 
@@ -92,6 +98,8 @@ TTL은 항목 나이만 묶고, LRU는 검색 대상을 최근성으로 줄이�
 
 ## **5. Memory Value Model**
 
+### 기억의 효용을 판단하는 세 가지 신호
+
 <div class="paper-anchor"><span id="5-메모리의-효용을-계산하는-기준"></span></div>
 
 `V(m)`은 세 가지 신호로 갱신한다.
@@ -103,6 +111,8 @@ TTL은 항목 나이만 묶고, LRU는 검색 대상을 최근성으로 줄이�
 일부러 운영 신호(operational)로 골랐다. 의미 라벨이나 오프라인 학습, 사람 피드백 없이 서빙 시스템이 바로 잴 수 있다.
 
 앞에서 본 [Experience-Following 리뷰](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)의 "미래 태스크 평가가 공짜 품질 라벨이 된다"와 비슷하다. 따로 평가 비용 없이 사용 기록에서 효용이 나온다.
+
+### 모든 기억을 다시 계산하지 않는 갱신 방식
 
 갱신은 lazy하게 한다. 항목이 요청에 닿을 때만 하고 전체를 스캔하지 않는다. 지수 감쇠 `V(m) ← V(m)·e^{−λΔt}`를 먼저 적용하고 이벤트에 따라 더한다.
 
@@ -144,6 +154,8 @@ TTL은 항목 나이만 묶고, LRU는 검색 대상을 최근성으로 줄이�
 
 지연은 p50/p95/p99로 본다. 요청을 지연순으로 줄 세웠을 때 50%, 95%, 99% 지점의 값이다. p99가 크면 100건 중 1건은 그만큼 느리다.
 
+### 평소 요청과 가장 느린 요청의 지연 시간
+
 <span id="101-end-to-end-latency-and-throughput"></span>세 정책의 성공률, 처리량, 지연 분위수, 1초·2초 초과 비율을 같은 워크로드에서 잰 결과다(논문 Table 1). Direction 열은 값이 클수록 좋은지(Higher), 작을수록 좋은지(Lower)를 뜻한다.
 
 ![Table 1 · 정책별 신뢰성·지연](https://momozzing.github.io/assets/images/amv-l/table1-reliability-latency.png)
@@ -162,6 +174,8 @@ LRU와는 주고받는 관계다. 중앙값과 p95는 LRU가 조금 낫다(154 v
 
 값 기반으로 관리하면 recency 기반인 LRU에서도 남아 있는 극단적으로 느린 요청을 줄일 수 있다고 한다.
 
+### 유난히 오래 걸리는 요청은 얼마나 줄었을까
+
 꼬리 분포는 그림으로 보면 더 분명하다.
 
 ![Figure 1 · 요청 지연 CCDF](https://momozzing.github.io/assets/images/amv-l/fig1-latency-ccdf.png)
@@ -169,6 +183,8 @@ LRU와는 주고받는 관계다. 중앙값과 p95는 LRU가 조금 낫다(154 v
 *[원문 Figure 1 · PDF 9쪽](https://arxiv.org/pdf/2603.04443v1#page=9) — 요청 지연 CCDF.*
 
 CCDF(지연이 x 이상인 요청의 비율)를 로그 축으로 그린 것이다. TTL은 1초 넘는 구간에 요청이 많이 남아 있고, LRU와 AMV-L은 둘 다 꼬리를 크게 줄인다. 오른쪽 끝을 보면 LRU는 드물게 매우 느린 요청이 길게 남고, AMV-L은 그보다 앞에서 끊긴다.
+
+### 검색 후보 수가 지연 시간을 설명할 수 있을까
 
 <span id="102-mechanism-retrieval-working-set-and-vector-search-footprint"></span>지연이 줄어든 이유를 검색 후보군 크기로 설명한다.
 
@@ -190,6 +206,8 @@ TTL에서는 p95 후보군이 4,824개까지 커진다. AMV-L은 690으로 85.7%
 
 그럼 LRU의 p99가 왜 더 느린지는 뭐 때문인지? 자세한 이유는 잘 모르겠다.
 
+### 토큰 비용과 검색 품질 사이의 균형
+
 <span id="103-cost-and-quality-tradeoffs"></span>토큰 오버헤드는 LRU보다 약 6% 낮다. 아래 논문 Table 4의 Tokens/request mean 행에서 LRU 716.782, AMV-L 675.388이다. 주입 상한을 고정했으니 Chunks/request p95와 Memory refs/request p95는 세 정책 모두 48로 같다.
 
 ![Table 4 · 요청당 토큰과 주입 항목 수](https://momozzing.github.io/assets/images/amv-l/table4-token-cost.png)
@@ -203,6 +221,8 @@ TTL에서는 p95 후보군이 4,824개까지 커진다. AMV-L은 690으로 85.7%
 *[원문 Table 5 · PDF 11쪽](https://arxiv.org/pdf/2603.04443v1#page=11) — 검색 품질과 값 효용.*
 
 에이전트가 과제를 맞혔는지(과제 정확도)는 안 쟀다. 그래서 "품질은 그대로"라고 하려면 이 값 라벨이 실제 과제 품질을 따라간다는 가정이 필요하다.
+
+### 검색과 프롬프트 중 어디가 병목일까
 
 <span id="104-discussion"></span>병목이 무엇인가를 따진다.
 
@@ -226,6 +246,8 @@ TTL에서는 p95 후보군이 4,824개까지 커진다. AMV-L은 690으로 85.7%
 
 ## **12. 지금 관점: 검색 지연을 줄일 때 해볼 만한 것**
 
+### 보관한 기억과 검색할 기억을 나누는 이유
+
 <span id="12-검색-지연을-줄일-때의-선택"></span>이 시리즈 논문들이 주로 보는 건 정확도다.
 
 Mem0나 Anatomy도 지연을 재긴 했지만, 꼬리 지연의 원인(후보군 크기)을 직접 통제 변수로 다룬 건 이 논문뿐이다.
@@ -241,6 +263,8 @@ Mem0나 Anatomy도 지연을 재긴 했지만, 꼬리 지연의 원인(후보군
 앞에서 본 [Zep](https://momozzing.github.io/paper%20review/Zep-Paper-review/)은 오래된 사실을 지우지 않고 무효 표시만 했다. 그렇게 남긴 걸 전부 검색 대상으로 두면 이 논문의 문제가 그대로 생긴다.
 
 앞에서 본 [NEMORI](https://momozzing.github.io/paper%20review/NEMORI-Paper-review/)는 저장할 때 내용을 증류해서 성능을 올렸는데, 이 논문은 저장은 그대로 두고 검색 대상만 줄인다.
+
+### 운영에서 따로 재야 할 비용과 지연
 
 저장과 검색 중 어디가 병목인지는 뒤에서 볼 [MemMachine](https://momozzing.github.io/paper%20review/MemMachine-Paper-review/)에서, 원본을 남기는 쪽은 [Rate-Distortion](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)과 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)에서 다시 나온다.
 

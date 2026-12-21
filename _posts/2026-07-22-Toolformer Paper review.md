@@ -44,6 +44,8 @@ Toolformer는 Meta AI에서 만든, 도구 쓰는 법을 스스로 배우는 언
 
 ## **2. Approach**
 
+### 문장 안에 API 호출 후보를 만들기
+
 <span id="2-학습에-남길-호출을-고르는-방법"></span>API 호출을 텍스트로 표현하는 게 출발점이다. 호출은 `[API(입력) → 결과]` 형태의 특수 토큰 시퀀스로 일반 텍스트 사이에 끼워 넣는다. 이렇게 하면 도구 사용 학습이 그냥 language modeling이 된다.
 
 학습 데이터는 3단계로 만든다.
@@ -56,6 +58,8 @@ Toolformer는 Meta AI에서 만든, 도구 쓰는 법을 스스로 배우는 언
 2. Execute : 후보 API 호출을 실제로 실행해서 결과를 받는다
 3. Filter : 호출이 쓸모 있었는지 보고 쓸모없는 호출은 버린다
 
+### 다음 토큰 예측에 도움이 된 호출만 남기기
+
 이 논문에서 제일 중요한 게 3번 필터 기준이다. API 호출과 그 결과를 프리픽스로 줬을 때, 뒤에 오는 토큰들의 loss가 충분히 줄어드는지를 잰다.
 
 $$L_i^- - L_i^+ \geq \tau_f$$
@@ -66,6 +70,8 @@ $$L_i^- - L_i^+ \geq \tau_f$$
 "이 도구 호출이 다음 토큰 예측에 도움이 됐는가"를 모델 자신의 loss로 판단한다. 사람이 판단할 자리가 없다.
 
 이 필터를 통과한 호출만 원문에 끼워 넣어 증강 데이터셋을 만들고, 그걸로 모델(GPT-J 6.7B)을 파인튜닝한다. 필터링으로 학습 예시의 분포가 조금 바뀌긴 하지만, 원래 분포와 충분히 가까워서 언어 모델링 능력은 그대로 남는다고 가정한다(각주 4). 이 가정은 4.3에서 perplexity로 확인한다.
+
+### 도구별 호출 예시를 어떻게 줄까
 
 1번 Sample 단계에서 QA 도구에 쓰는 프롬프트는 아래와 같다.
 
@@ -89,6 +95,8 @@ $$L_i^- - L_i^+ \geq \tau_f$$
 
 ## **4. Experiments**
 
+### 추가 학습과 도구 사용의 효과를 나눠 보는 기준
+
 <span id="4-계산과-검색에서-달라진-점수"></span>모든 태스크를 zero-shot으로 평가한다.
 
 <span id="41-experimental-setup"></span>언어 모델링 데이터는 CCNet 일부, 모델은 GPT-J를 쓴다. 비용을 줄이려고 도구별 휴리스틱으로 API 호출이 도움될 만한 텍스트만 골라 호출을 붙이고, 그 데이터로 파인튜닝한다.
@@ -102,6 +110,8 @@ $$L_i^- - L_i^+ \geq \tau_f$$
 
 GPT-J + CC가 있어서, 성능 차이가 추가 학습 때문인지 API 호출 데이터 때문인지 나눠 볼 수 있다.
 
+### 빈칸에 들어갈 사실을 찾을 때 쓴 도구
+
 <span id="42-downstream-tasks"></span><span id="421-lama"></span>LAMA는 "OO의 수도는 ___" 같은 빈칸을 채우는 사실 조회 태스크다. SQuAD 기준으로 GPT-J 17.8 → Toolformer 33.8이다. 6.7B 모델이 GPT-3 175B(26.8)를 넘는다.
 
 아래 표는 LAMA 중 SQuAD, Google-RE, T-REx 세 부분집합의 정답률이다.
@@ -111,6 +121,8 @@ GPT-J + CC가 있어서, 성능 차이가 추가 학습 때문인지 API 호출 
 *[원문 Table 3 · PDF 6쪽](https://arxiv.org/pdf/2302.04761v1#page=6) — LAMA 결과.*
 
 모델은 예제의 98.1%에서 QA 도구를 부르기로 스스로 정했다.
+
+### 계산기를 끈 뒤에도 산술 성적이 남을까
 
 <span id="422-math-datasets"></span>ASDiv, SVAMP, MAWPS(초등 수준 문장형 수학 문제) 전부에서 OPT랑 GPT-3를 크게 이긴다. 계산기 호출 비율은 97.9%다.
 
@@ -123,6 +135,8 @@ GPT-J + CC가 있어서, 성능 차이가 추가 학습 때문인지 API 호출 
 API를 끈 Toolformer(disabled)도 베이스라인보다 오르는데, API 호출을 허용하면 그 두 배 이상이 된다. 논문은 API 호출과 결과가 담긴 예시를 많이 보고 학습해서 모델 자체의 계산 능력이 오른 걸로 추정한다.
 
 그럼 계산기 결과를 보면서 산수를 따라 배운 건가? GPT-J + CC는 거의 안 오른 걸 보면 추가 학습 때문은 아닌 것 같다.
+
+### 검색 결과를 받아도 답을 놓치는 이유
 
 <span id="423-question-answering"></span>WebQS, NQ, TriviaQA에서는 같은 크기 베이스라인은 이기는데 GPT-3 175B에는 진다. 세 질의응답 데이터셋에서 모델이 생성한 첫 20단어 안에 정답이 포함됐는지 측정했다. 전용 QA 도구를 막았을 때 모델은 99.3%의 사례에서 위키백과 검색을 선택했다.
 
@@ -137,11 +151,15 @@ API를 끈 Toolformer(disabled)도 베이스라인보다 오르는데, API 호�
 
 2번은 검색 → 결과 확인 → 재검색 루프가 없다는 건데, ReAct가 프롬프팅으로 풀었던 문제랑 같다.
 
+### 다국어 질문에서 번역 효과를 가리는 요인
+
 <span id="424-multilingual-question-answering"></span>MLQA(영어 문단 + 다른 언어 질문)에서는 번역 도구를 쓰긴 하는데 GPT-J를 일관되게 이기지는 못한다. 논문은 CCNet으로 추가 학습한 게 다국어 성능을 떨어뜨렸다고 본다. GPT-J와 GPT-J + CC 행을 비교하면 추가 학습으로 떨어진 폭이, Toolformer (disabled)와 Toolformer 행을 비교하면 번역 도구로 오른 폭이 보인다.
 
 ![Table 6 · MLQA 언어별 결과](https://momozzing.github.io/assets/images/toolformer/table6-mlqa.png)
 
 *[원문 Table 6 · PDF 7쪽](https://arxiv.org/pdf/2302.04761v1#page=7) — MLQA 언어별 결과.*
+
+### 달력 계산과 시기에 따라 바뀌는 지식
 
 <span id="425-temporal-datasets"></span>달력 도구의 효과는 TempLAMA(시기마다 답이 바뀌는 사실 조회)와 새로 만든 Dateset("30일 전은 무슨 요일이었나" 같은 날짜 질문)으로 본다. Toolformer가 두 데이터셋 모두 가장 높다. TempLAMA 16.3, Dateset 27.3이고 GPT-3 175B는 각각 15.5, 0.8이다.
 
@@ -153,6 +171,8 @@ API를 끈 Toolformer(disabled)도 베이스라인보다 오르는데, API 호�
 
 TempLAMA에 맞는 방법은 달력으로 오늘 날짜를 얻고 그 날짜로 QA를 부르는 건데, 예시당 호출을 한 번으로 제한해서 이게 안 된다. 아래 Limitations의 연쇄 문제와 같은 얘기다.
 
+### 도구 학습이 일반 문장의 예측에도 영향을 줄까
+
 <span id="43-language-modeling"></span>API 호출을 넣어 학습해도 원래 언어 모델링 능력이 떨어지지 않는지 perplexity로 확인한다. WikiText와, 학습에 안 쓴 CCNet 문서 1만 개로 잰다. 결과는 GPT-J 9.9 / 10.6, GPT-J + CC 10.3 / 10.5, Toolformer (disabled) 10.3 / 10.5 (WikiText / CCNet, 낮을수록 좋음)다.
 
 ![Table 8 · WikiText·CCNet perplexity](https://momozzing.github.io/assets/images/toolformer/table8-perplexity.png)
@@ -160,6 +180,8 @@ TempLAMA에 맞는 방법은 달력으로 오늘 날짜를 얻고 그 날짜로 
 *[원문 Table 8 · PDF 8쪽](https://arxiv.org/pdf/2302.04761v1#page=8) — WikiText·CCNet perplexity.*
 
 CCNet으로 학습하면 WikiText에서 조금 나빠지긴 하는데, API 호출을 넣은 데이터로 학습한 것과 안 넣은 것은 perplexity가 같다. 도구 호출을 배우느라 생긴 손해는 없다는 얘기다.
+
+### 어느 크기의 모델부터 도구를 활용할까
 
 <span id="44-scaling-laws"></span>GPT-2 계열 작은 모델들(124M~1.6B)로 같은 실험을 해보면, 도구를 활용하는 능력은 775M 부근에서야 나타난다. 그보다 작은 모델은 도구가 있든 없든 성능이 비슷하다. 쓰기 쉬운 Wikipedia 검색만 예외다.
 

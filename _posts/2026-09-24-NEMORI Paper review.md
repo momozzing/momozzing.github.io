@@ -51,6 +51,8 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 
 ## **3. Methodology**
 
+### 다음 경험을 예측해 보는 이유
+
 <span id="3-사건을-자르고-지식을-갱신하는-nemori"></span><span id="31-overview--motivations"></span>Predictive Coding Theory(Rao & Ballard 1999, Friston 2010, Clark 2013)에서 기준을 가져온다. 위쪽 뇌 영역이 예측을 내려보내고, 아래쪽은 예측과 어긋난 오차를 주로 올려보낸다는 이론이다.
 
 상호작용 안의 정보는 대부분 중복이고, 예상 밖의 정보가 기억으로 남길 후보라고 본다.
@@ -73,6 +75,8 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 
 오른쪽은 뽑은 지식을 받는 쪽이다. 자체 관리 모듈이나 MemoryOS(OS에서 착안한 계층형 저장 메모리), A-MEM 같은 외부 시스템에 증류 층으로 붙일 수 있다고 한다.
 
+### 긴 대화를 에피소드로 나누는 기준
+
 <span id="32-episodic-memory-integration"></span>원시 대화를 이야기처럼 이어지는 에피소드로 바꾼다. 세 단계다.
 
 1. Local Message Partitioning : 메시지가 관측 창 길이 `w`만큼 쌓이면 LLM이 보고 에피소드 경계를 나눔
@@ -80,6 +84,8 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 3. Associative Memory Integration : 창 경계에서 잘린 에피소드가 있으면 기존 것과 합치고, 없으면 따로 넣음
 
 [LongMemEval](/paper%20review/LongMemEval-Paper-review/)의 GPT-4o 실험에서는 세션을 라운드로 나눌 때 이득이 있었다. 여기서는 LLM이 내용에 따라 경계를 찾는다.
+
+### 예상과 다른 부분에서 새 지식 뽑기
 
 <span id="33-semantic-knowledge-distillation"></span>예측 오차로 지식을 뽑는 모듈이다. 메모리를 어떻게 관리하든 붙을 수 있게(management-agnostic) 인터페이스만 정해뒀다.
 
@@ -97,6 +103,8 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 
 예측 오차 기준은 넣을 때만 쓰고, 합치거나 지우는 건 결국 LLM 판단이다.
 
+### 질문에 맞는 기억을 고르고 답하는 과정
+
 <span id="34-response-generation"></span>질문 임베딩으로 에피소드 DB에서 top-k, 의미 DB에서 top-m을 따로 검색하고, 이야기 에피소드·원시 에피소드 일부·의미 지식을 이어 붙여 LLM에 넣어 답을 만든다.
 
 답변 단계는 메모리 구축과 따로 놀아서 다른 검색 전략으로 바꿔도 된다고 한다.
@@ -106,6 +114,8 @@ LLM 에이전트 메모리는 어떤 정보를 남길 가치가 있는지 정하
 <span id="4-질문-유형별-결과와-저장-비용"></span><span id="41-experimental-setup"></span>벤치마크는 LoCoMo와 LongMemEvalS 두 개, 베이스라인은 Full Context, RAG-4096, LangMem, Zep, Mem0, A-MEM, MemoryOS 일곱 개다.
 
 지표는 gpt-4o-mini가 채점하는 LLM-judge 점수가 주이고, 백본은 gpt-4o-mini와 gpt-4.1-mini 두 가지를 쓴다.
+
+### 시간 추론과 개방형 질문에서 달라진 결과
 
 <span id="42-main-results-rq1"></span>아래는 LoCoMo(대화 10개, 평균 24K 토큰, 질문 1,540개) 결과인 논문 Table 2다. 맨 오른쪽 Average 묶음의 LLM 열(gpt-4o-mini가 0~100으로 채점한 LLM-judge 점수)을 보면 된다. Improv. 행은 밑줄 친 가장 센 베이스라인 대비 상대 개선율이다. gpt-4o-mini에서는 73.0으로 Mem0(61.3)보다 19.1%, gpt-4.1-mini에서는 80.8로 LangMem(73.4)보다 10.1% 높다.
 
@@ -125,6 +135,8 @@ Temporal Reasoning이 특히 높다. gpt-4.1-mini에서 77.3(A-MEM 대비 +15.9%
 
 논문은 에피소드 중심으로 만들어두면 추론 부담 일부가 답변 생성 단계에서 메모리 만들 때로 옮겨가기 때문으로 본다.
 
+### 대화를 기억으로 정리할 때 드는 비용
+
 <span id="43-efficiency-analysis-rq2"></span>먼저 메모리 구축 비용(논문 Table 3)이다. LoCoMo, gpt-4o-mini 기준이고 베이스라인 수치는 Fang et al.(2025)에서 가져왔다. Calls 열과 Total 열을 보면 되고, Improv. 행은 가장 나은 베이스라인 대비 상대 변화다.
 
 ![Table 3 · 메모리 구축 비용](https://momozzing.github.io/assets/images/nemori/table3-construction-cost.png)
@@ -132,6 +144,8 @@ Temporal Reasoning이 특히 높다. gpt-4.1-mini에서 77.3(A-MEM 대비 +15.9%
 *[원문 Table 3 · PDF 7쪽](https://arxiv.org/pdf/2508.03341v4#page=7) — 메모리 구축 비용.*
 
 LLM 호출이 59.5% 줄었다. 프롬프트를 여러 개 쓰는 복잡한 파이프라인인데도 그렇다. 논문은 메시지 단위 대신 에피소드 단위로 처리해서라고 설명한다.
+
+### 저장한 기억으로 답할 때의 토큰과 지연
 
 다음은 응답 생성 비용(논문 Table 4)이다. 같은 LoCoMo, gpt-4o-mini에서 질문을 받고 답을 낼 때까지를 쟀다. FullContext 행과 NEMORI 행의 Tokens, Total 열을 비교하면 된다.
 
@@ -142,6 +156,8 @@ LLM 호출이 59.5% 줄었다. 프롬프트를 여러 개 쓰는 복잡한 파�
 Full Context 대비 토큰은 88%, 지연은 47% 줄었고 정확도는 더 높다.
 
 LangMem은 토큰이 125개인데 검색에 19.8초를 쓴다. 앞에서 본 [Mem0 리뷰](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)에서도 같은 패턴이었다. 토큰이 적다고 빨라지지는 않는다.
+
+### 예측 단계를 빼도 같은 지식이 남을까
 
 <span id="44-ablation-study-rq3"></span>예측 오차로 증류하는 것과, 들어온 에피소드에서 바로 지식을 뽑는 직접 증류를 비교한다. 아래 논문 Table 5(LoCoMo)에서 볼 행은 두 개다.
 
@@ -162,6 +178,8 @@ native 관리 모듈(3.3의 new/merge/conflict 처리)은 켜고 꺼도 거의 �
 
 켰을 때가 오히려 조금 낮다. 업데이트가 많은 데이터로 따로 재봤으면 좋았을 것 같다.
 
+### 한 번에 읽는 대화의 길이를 바꾸면
+
 관측 창 길이 `w`도 5~40으로 바꿔 봤다. gpt-4.1-mini에서 80.4~81.2로 거의 같다(기본값 20에서 80.8). 경계를 LLM이 찾고 잘린 건 뒤에서 합치니 창 길이에 덜 민감하다는 설명이다.
 
 ![Figure 2 · 관측 창 길이 w별 LoCoMo 점수](https://momozzing.github.io/assets/images/nemori/fig2-observation-window.png)
@@ -169,6 +187,8 @@ native 관리 모듈(3.3의 new/merge/conflict 처리)은 켜고 꺼도 거의 �
 *[원문 Figure 2 · PDF 8쪽](https://arxiv.org/pdf/2508.03341v4#page=8) — 관측 창 길이 w별 LoCoMo 점수.*
 
 가로축이 창 길이(메시지 수), 세로축이 LLM 점수다. 점선이 기본값 20이고, 5부터 40까지 선이 거의 평평하다.
+
+### 몇 개의 기억을 어떤 형태로 꺼낼까
 
 <span id="45-retrieval-hyperparameter-analysis-rq4"></span>검색 개수 k를 2에서 30까지 바꿔 보면 10까지는 크게 오르고, 그 뒤로는 Full Context보다 높은 수준에서 평평하다.
 
@@ -184,6 +204,8 @@ native 관리 모듈(3.3의 new/merge/conflict 처리)은 켜고 꺼도 거의 �
 
 *[원문 Table 6 · PDF 8쪽](https://arxiv.org/pdf/2508.03341v4#page=8) — 인덱스·검색 대상 조합별 결과.*
 
+### 다른 메모리 시스템에 에피소드를 넣은 실험
+
 <span id="46-third-party-integration-rq5"></span>NEMORI를 다른 메모리 시스템 앞단의 증류 모듈로 붙여본다.
 
 원시 메시지 대신 증류한 의미 지식을 넣어주면, A-MEM과 MemoryOS 둘 다 저장량이 45~64% 줄고 평균 성능은 ±4% 안에서 유지된다. Temporal을 뺀 나머지 유형의 가중 평균(core)은 +1.9% ~ +6.1% 올랐다. 아래 논문 Table 7에서 P는 원시 메시지, K는 NEMORI가 증류한 의미 지식을 넣은 경우이고, Δ 행이 그 차이다.
@@ -193,6 +215,8 @@ native 관리 모듈(3.3의 new/merge/conflict 처리)은 켜고 꺼도 거의 �
 *[원문 Table 7 · PDF 9쪽](https://arxiv.org/pdf/2508.03341v4#page=9) — 제3자 메모리 시스템에 붙였을 때 성능과 저장량.*
 
 기존 시스템을 바꾸지 않고 앞에 끼워 넣을 수 있다는 얘기다.
+
+### 대화가 길어질수록 전체 문맥과의 차이는 커질까
 
 <span id="47-scalability-analysis-rq6"></span>LongMemEvalS(대화 500개, 평균 105K 토큰)에서 질문 유형별 LLM-judge 점수다(논문 Table 8). 아래쪽 gpt-4.1-mini 부분을 기준으로 본다. 이 표의 비교군은 Full Context 하나다.
 
@@ -226,6 +250,8 @@ gpt-4o-mini에서는 single-session-assistant(89.3 → 83.9)에 더해 Knowledge
 
 ## **6. 지금 관점: importance 점수 대신 써볼 만한가**
 
+### 경험에서 남길 정보를 고르는 기준
+
 <span id="6-중요도를-정하는-다른-기준"></span>앞에서 본 시스템들은 무엇을 남길지를 대부분 LLM이 판단했다.
 
 Generative Agents는 LLM이 importance를 1~10점으로 매기고, Mem0는 LLM이 대화에서 기억할 사실을 골라 뽑는다.
@@ -237,6 +263,8 @@ NEMORI도 예상 스키마를 LLM이 만드니 LLM 판단이 빠지진 않는다
 다른 건 묻는 질문이다. "무엇이 중요한가" 대신 "지금 메모리로 맞힐 수 있나"를 묻는다. 기준이 이미 쌓인 메모리에 따라 바뀐다.
 
 그래서 importance 점수보다는 데이터 쪽에 가깝다고 본다.
+
+### 기존 서비스에 붙일 때 고려할 비용
 
 실제로 쓴다면 제3자 통합 실험처럼 지금 쓰는 메모리 앞에 증류 층으로 끼우는 게 제일 현실적일 것 같다. 저장이 45~64% 줄고 평균 성능은 ±4% 안이었다.
 

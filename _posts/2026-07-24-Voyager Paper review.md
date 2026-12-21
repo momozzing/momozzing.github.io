@@ -53,6 +53,8 @@ Voyager는 NVIDIA, Caltech 등에서 만든 마인크래프트 에이전트다. 
 
 왼쪽부터 자동 커리큘럼, 반복 프롬프팅, 스킬 라이브러리다. 커리큘럼이 새 과제를 내면 스킬을 꺼내 코드를 짜고, 아래쪽 self-verification이 성공을 확인하면 그 코드가 새 스킬로 라이브러리에 들어간다.
 
+### 지금 가진 자원에서 다음 목표 고르기
+
 <span id="21-automatic-curriculum"></span>뭘 배울지부터 모델이 정한다. "최대한 다양한 것을 발견하라"는 목표 아래에서, GPT-4가 에이전트의 현재 상태(인벤토리, 장비, 주변 블록, 바이옴, 체력)와 지금까지 성공/실패한 과제 목록을 보고 다음 과제를 낸다.
 
 프롬프트에 "너무 어려운 과제는 내지 마라. 아직 자원과 스킬이 부족할 수 있다"는 지시가 들어 있다. 그래서 실력에 맞춰 난이도가 올라가는 커리큘럼이 된다.
@@ -72,6 +74,8 @@ Voyager는 NVIDIA, Caltech 등에서 만든 마인크래프트 에이전트다. 
 
 탐험 자체를 보상으로 쓰는 강화학습의 오래된 아이디어를, 학습 없이 프롬프트로 만든 거다.
 
+### 성공한 코드를 다시 쓸 수 있는 기술로 저장하기
+
 <span id="22-skill-library"></span>과제를 푼 코드는 버리지 않고 스킬로 저장한다. 스킬 하나는 Mineflayer(마인크래프트 봇을 JavaScript로 조종하는 라이브러리) API를 부르는 함수다. 예를 들어 `combatZombie(bot)`은 무기를 챙기고, 없으면 만들고, 좀비랑 싸우는 절차 전체를 담는다.
 
 ![Figure 4 · 스킬 저장과 검색](https://momozzing.github.io/assets/images/voyager/fig4-skill-library.png)
@@ -84,6 +88,8 @@ Voyager는 NVIDIA, Caltech 등에서 만든 마인크래프트 에이전트다. 
 
 1. 복잡한 스킬이 단순한 스킬을 불러서 조합되니까 능력이 쌓인다
 2. 완성된 코드는 안 바뀌니까 catastrophic forgetting(새로 배우면서 예전 것을 잊는 문제)이 없다
+
+### 실행 오류와 환경 피드백으로 코드 고치기
 
 <span id="23-iterative-prompting-mechanism"></span>코드가 한 번에 완성되지는 않는다. 세 종류의 피드백으로 고쳐 나간다.
 
@@ -107,9 +113,13 @@ GPT-4가 인벤토리와 과제를 보고 근거(Reasoning)와 성공 여부를 
 
 ## **3. Experiments**
 
+### 탐험 조건과 비교 대상
+
 <span id="3-탐험-범위와-기술-재사용-실험"></span><span id="31-experimental-setup"></span>텍스트 생성에는 gpt-4-0314와 gpt-3.5-turbo-0301, 임베딩에는 text-embedding-ada-002를 쓴다. temperature는 전부 0인데, 과제 다양성을 위해 automatic curriculum만 0.1이다. 환경은 MineDojo 위에 만들고, 캐릭터 조작은 Mineflayer JavaScript API로 한다.
 
 <span id="32-baselines"></span>베이스라인은 ReAct, Reflexion, AutoGPT(큰 목표를 하위 목표로 쪼개 스스로 실행하는 오픈소스 에이전트 도구)다. 전부 같은 GPT-4와 같은 Mineflayer API를 쓴다.
+
+### 어떤 도구까지 몇 번 만에 만들었을까
 
 <span id="33-evaluation-results"></span>탐험 결과는 앞의 Figure 1이다. 고유 아이템 63종으로 베이스라인의 3.3배다. ReAct와 Reflexion이 거의 못 나아간 이유로 논문은 "다양한 것을 발견하라" 같은 열린 목표가 커리큘럼 없이는 실행하기 어렵다는 점을 든다.
 
@@ -121,6 +131,8 @@ GPT-4가 인벤토리와 과제를 보고 근거(Reasoning)와 성공 여부를 
 
 나무 도구는 AutoGPT보다 15.3배 빨리 뚫는다(6회 vs 92회 반복). 돌은 8.5배, 철은 6.4배다. 다이아몬드 도구는 Voyager만 도달했다. 다만 3번 중 1번 성공이다.
 
+### 지도를 얼마나 넓게 탐험했을까
+
 지도 탐사에서는 여러 지형을 넘나들며 베이스라인의 2.3배 거리를 이동했다. 베이스라인은 좁은 지역에 갇히는 경우가 많다.
 
 ![Figure 7 · 이동 범위 조감도](https://momozzing.github.io/assets/images/voyager/fig7-map.png)
@@ -131,6 +143,8 @@ GPT-4가 인벤토리와 과제를 보고 근거(Reasoning)와 성공 여부를 
 
 커리큘럼이 새 자원을 요구하니 새 지형으로 가야 하고, 이동 스킬이 쌓이니 멀리 갈 수 있게 되는 식으로 도는 것 같다.
 
+### 다른 월드에서도 저장한 기술이 통할까
+
 새 월드 일반화 실험은 인벤토리를 비우고 처음 보는 월드에서 다이아몬드 곡괭이, 황금 검, 용암 양동이, 나침반을 만들게 한다. 아래 표는 과제 4개 각각의 성공 횟수(3번 중)와 걸린 반복 횟수이고, 그래프는 그중 두 과제의 진행 과정이다. 반복은 최대 50번까지 준다.
 
 ![Table 2 · Figure 8 · 새로운 월드에서의 zero-shot 일반화](https://momozzing.github.io/assets/images/voyager/fig8-zeroshot.png)
@@ -138,6 +152,8 @@ GPT-4가 인벤토리와 과제를 보고 근거(Reasoning)와 성공 여부를 
 *[원문 Table 2 · Figure 8 · PDF 8쪽](https://arxiv.org/pdf/2305.16291v2#page=8) — 새로운 월드에서의 zero-shot 일반화.*
 
 Voyager는 4개 전부 3/3 성공이고, 베이스라인은 전부 0/3이다. 그리고 Voyager의 스킬 라이브러리를 AutoGPT에 붙이면 AutoGPT도 일부 과제를 풀기 시작한다. 나침반은 2/3, 다이아몬드 곡괭이와 황금 검은 1/3이다. 쌓아둔 스킬을 다른 에이전트에 옮겨서도 쓸 수 있다는 결과다.
+
+### 커리큘럼과 기술 저장소, 검증을 하나씩 빼면
 
 <span id="34-ablation-studies"></span>설계 선택 6가지(자동 커리큘럼, 스킬 라이브러리, 환경 피드백, 실행 에러, self-verification, GPT-4)를 하나씩 빼거나 바꿔서 탐험 성능이 어떻게 되는지 본다.
 
@@ -152,6 +168,8 @@ Voyager는 4개 전부 3/3 성공이고, 베이스라인은 전부 0/3이다. �
 피드백 3종 중에서는 self-verification이 제일 중요하다. 빼면 발견 아이템이 73% 줄어든다. 성공인지 판단해야 다음 과제로 갈지 다시 할지를 정할 수 있다. 코드 생성을 GPT-4에서 GPT-3.5로 바꾸면 고유 아이템이 5.7배 적다.
 
 self-verification 결과는 Reflexion 리뷰에서 본 Table 3(테스트 생성 없이 반성만 시키면 HumanEval Rust 정확도가 60%에서 52%로 떨어진 실험)이랑 같은 방향이다. 성공했는지 판정하는 부분이 빠지면 나머지 피드백이 있어도 잘 안 된다.
+
+### 사람이 화면을 보며 피드백을 준 실험
 
 <span id="35-multimodal-feedback-from-humans"></span>Voyager는 화면을 못 본다. 논문을 쓸 당시 GPT-4 API가 텍스트만 받았기 때문이다. 그래서 사람이 self-verification(눈으로 보고 비평)과 커리큘럼(큰 건축을 단계로 나누기) 역할을 대신하는 실험을 했다. 사람 피드백을 받으면 네더 포탈이나 집 같은 3D 건축까지 한다.
 

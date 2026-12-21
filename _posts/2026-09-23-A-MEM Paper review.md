@@ -54,6 +54,8 @@ Figure 1이 이 차이를 보여준다. 기존 메모리 시스템은 워크플�
 
 세 부분으로 돌아간다.
 
+### 한 장의 노트에 원문과 무엇을 함께 남길까
+
 <span id="31-note-construction"></span>메모리 노트 하나는 일곱 항목으로 되어 있다.
 
 ```
@@ -80,9 +82,13 @@ e_i = f_enc[ concat(c_i, K_i, G_i, X_i) ]
 
 제텔카스텐의 원자성 원칙에 따라 노트 하나에 지식 단위 하나를 담는다.
 
+### 새 노트와 기존 기억을 연결하는 기준
+
 <span id="32-link-generation"></span>새 노트가 들어오면 임베딩 코사인 유사도로 가까운 과거 메모리 상위 k개를 먼저 꺼내고, 연결을 맺을지는 LLM이 판단한다. 규칙으로 정하지 않는다. 논문 구현 설명에서 주로 10으로 둔 k는 메모리 검색의 top-k 값이다.
 
 논문은 이걸 box라고 부른다. 맥락 서술이 비슷한 메모리들이 서로 연결돼서 상자 하나를 이룬다. 제텔카스텐이랑 다른 점은 메모리 하나가 여러 상자에 동시에 들어갈 수 있다는 점이다.
+
+### 과거 노트의 설명을 다시 쓰는 과정
 
 <span id="33-memory-evolution"></span>이 논문에서 제일 다른 부분이다. 링크를 만든 다음 꺼내온 기존 메모리들을 고친다. 링크 생성 때 꺼낸 가까운 이웃 k개(`M_near`)의 메모리 `m_j` 각각에 대해 맥락·키워드·태그를 갱신할지 판단한다.
 
@@ -98,9 +104,13 @@ m*_j ← LLM( m_n ∥ M_near \ m_j ∥ m_j ∥ P_s3 )
 
 ## **4. Experiment**
 
+### 대화 데이터와 채점 조건
+
 <span id="4-답변-품질과-검색-비용"></span><span id="41-dataset-and-evaluation"></span>LoCoMo를 주로 쓰고 DialSim도 같이 본다. LoCoMo는 대화 하나가 평균 9K 토큰, 최대 35세션이고 질문은 single-hop, multi-hop, temporal, open-domain, adversarial 다섯 범주다. 지표는 F1과 BLEU-1이다.
 
 <span id="42-implementation-details"></span>시스템 프롬프트는 공통이고 작은 Qwen과 Llama는 Ollama에서 실행했다. Table 1의 GPT 계열은 질문 유형별로 검색 개수를 40~50개로 조정했고, 일부 3B 모델도 범주별로 다르게 설정했다. 점수와 토큰 소비를 함께 읽을 때는 부록 A.5의 검색 설정을 기준으로 삼아야 한다.
+
+### 모델 크기에 따라 달라진 정확도와 토큰 수
 
 <span id="43-empirical-results"></span>LoCoMo(긴 다중 세션 대화 QA 벤치마크)에서 파운데이션 모델 여섯 개로 비교한다. 비교 대상은 네 가지다.
 
@@ -125,6 +135,8 @@ GPT 모델에서는 다르다. GPT-4o의 Single Hop은 LOCOMO가 더 높고(61.5
 
 뒤에서 볼 Mem0 논문도 A-MEM을 LoCoMo에서 다시 돌리는데, 그 재현 결과에서는 순위가 다르게 나온다.
 
+### 연결과 갱신을 각각 빼면 어떤 차이가 날까
+
 <span id="44-ablation-study"></span>Link Generation(LG)과 Memory Evolution(ME)을 하나씩 빼본다.
 
 아래는 GPT-4o-mini를 기반 모델로 잰 LoCoMo 결과다(논문 Table 3). 범주별 F1 열을 세 줄끼리 비교하면 된다.
@@ -135,6 +147,8 @@ GPT 모델에서는 다르다. GPT-4o의 Single Hop은 LOCOMO가 더 높고(61.5
 
 둘 다 빼면 모든 범주에서 크게 떨어진다. Multi Hop은 27.02 → 9.65다. 링크만 두면(w/o ME) 중간이고, 진화까지 켜면 Temporal이 31.24 → 45.85로 제일 많이 오른다. 링크 생성이 메모리 조직의 토대고, 진화는 거기에 정제를 더하는 거라고 한다.
 
+### 질문마다 검색할 노트 수를 다르게 정한 이유
+
 <span id="45-hyperparameter-analysis"></span>GPT-4o-mini에서 검색 k를 10~50으로 바꿔 본다. k를 늘리면 대체로 오르다가 점점 평평해지고, 큰 값에서는 조금 떨어지기도 한다고 한다.
 
 ![Figure 3 · 검색 k에 따른 범주별 성능](https://momozzing.github.io/assets/images/a-mem/fig3-retrieval-k.png)
@@ -142,6 +156,8 @@ GPT 모델에서는 다르다. GPT-4o의 Single Hop은 LOCOMO가 더 높고(61.5
 *[원문 Figure 3 · PDF 8쪽](https://arxiv.org/pdf/2502.12110v11#page=8) — 검색 k에 따른 범주별 성능.*
 
 범주마다 k를 10~50으로 바꾼 F1(파란색)과 BLEU-1(주황색) 막대다. Multi Hop은 30 이후 거의 그대로고, Single Hop은 50까지 계속 오르고, Adversarial은 50에서 조금 내려간다.
+
+### 기록이 늘어날 때의 저장 비용과 검색 시간
 
 <span id="46-scaling-analysis"></span>1,000 → 10,000 → 100,000 → 1,000,000 항목으로 열 배씩 늘려가며 잰다.
 
@@ -157,6 +173,8 @@ GPT 모델에서는 다르다. GPT-4o의 Single Hop은 LOCOMO가 더 높고(61.5
 비용은 본문 4.3절에 따로 나온다. 메모리 연산 한 번에 약 1,200토큰이다. top-k로 골라 검색하는 덕에 LoCoMo·MemGPT(16,900토큰)보다 85~93% 적다고 한다. 연산 한 번에 상용 API 기준 $0.0003 미만이고, 메모리 처리 시간은 GPT-4o-mini로 평균 5.4초, 로컬 Llama 3.2 1B로 1.1초다.
 
 토큰 절감은 검색 쪽 얘기다. 노트 생성·링크·진화에 드는 쓰기 비용, 진화가 연쇄될 때 쌓이는 비용은 따로 명시하지 않았다.
+
+### 노트의 분포는 어떻게 달라졌을까
 
 <span id="47-memory-analysis"></span>LoCoMo 대화 두 개의 메모리 임베딩을 t-SNE로 그린다. 링크 생성과 진화를 뺀 기본 메모리보다 A-MEM 쪽이 더 뭉쳐서 군집을 이룬다고 한다.
 

@@ -46,6 +46,8 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 *[원문 Figure 2 · PDF 4쪽](https://arxiv.org/pdf/2504.19413v1#page=4) — Mem0 아키텍처.*
 
+### 대화 요약과 최근 발화에서 사실 뽑기
+
 <span id="21-mem0"></span>먼저 추출 단계다. 새 메시지 쌍 `(m_{t-1}, m_t)`가 들어오면 시작한다. 보통 사용자 발화랑 어시스턴트 응답 한 쌍이다.
 
 맥락은 두 가지를 같이 준다.
@@ -54,6 +56,8 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 - 최근 메시지 `{m_{t-m}, ..., m_{t-2}}` : `m`은 최근 몇 개를 볼지 정하는 하이퍼파라미터(실험에서는 10)
 
 `S`로 전체 주제를 알고, 최근 메시지로 아직 요약에 안 들어간 세부를 챙긴다고 한다. 요약은 비동기로 따로 돌린다. 메인 파이프라인이랑 별개로 주기적으로 갱신해서, 추출할 때 최신 맥락을 쓰면서도 지연이 안 생기게 했다.
+
+### 새로 추가할 사실과 고칠 사실 구별하기
 
 다음은 갱신 단계다. 뽑은 사실마다 기존 메모리랑 비교한다. 벡터 임베딩으로 비슷한 기존 메모리 상위 `s`개(실험에서는 10)를 꺼내고, 새 사실이랑 같이 LLM에게 tool call로 넘긴다. LLM이 네 가지 중 하나를 고른다.
 
@@ -65,6 +69,8 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 따로 분류기를 두지 않고 LLM이 직접 판단하게 했다. 추출과 갱신 모두 GPT-4o-mini를 쓴다.
 
 질문이 들어왔을 때 base Mem0가 메모리를 어떻게 꺼내는지는 본문에 자세히 안 나온다. 질문과 관련된 메모리만 골라 가져온다(selective retrieval)고만 적었다.
+
+### 사실을 관계 그래프로 저장하는 방법
 
 <span id="22-mem0g"></span>메모리를 방향이 있는 레이블 그래프 `G = (V, E, L)`로 둔 버전이다.
 
@@ -78,6 +84,8 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 1. 엔티티 추출기가 사람, 장소, 사물, 개념, 사건, 속성을 뽑는다
 2. 관계 생성기가 엔티티 쌍마다 관계가 있는지 보고 트리플을 만든다
+
+### 서로 충돌하는 관계를 어떻게 처리할까
 
 갱신할 때는 충돌을 찾아서 해소하는 과정이 돈다.
 
@@ -97,6 +105,8 @@ Mem0는 Mem0 팀에서 만든 장기 메모리 시스템이다. 2025년 4월 arX
 
 ## **4. Evaluation Results, Analysis and Discussion.**
 
+### 질문 유형에 따라 달라지는 그래프의 효과
+
 <span id="4-정확도와-지연-토큰을-함께-비교하기"></span><span id="41-performance-comparison-across-memory-enabled-systems"></span>LOCOMO 질문 유형별 결과다(논문 Table 1). 유형마다 F1·B1·J 세 열이 있고, 아래 이야기는 J 열 기준이다. J는 A-Mem* 줄부터 아래에만 있다. A-Mem*의 별표는 Mem0 팀이 A-Mem을 temperature 0으로 다시 돌려서 J 점수를 낸 결과라는 뜻이다. 앞에서 본 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/) 논문은 LLM-as-a-Judge(J) 점수를 보고하지 않아서 J가 없었다.
 
 ![Table 1 · LOCOMO 질문 유형별 성능](https://momozzing.github.io/assets/images/mem0/table1-locomo.png)
@@ -115,7 +125,11 @@ open-domain은 Zep이 76.60으로 Mem0g(75.71)보다 조금 높다. 논문도 Ze
 
 <span id="42-cross-category-analysis"></span>질문 유형별 결과를 다시 정리한다. 자연어 사실로 저장하는 Mem0는 single-hop·multi-hop에 강하고, 그래프를 붙인 Mem0g는 관계나 시간 순서가 얽힌 질문에서 낫다고 한다.
 
+### 문서 조각의 크기와 검색 개수를 바꾼 비교
+
 <span id="43-performance-comparison-of-mem0-and-mem0g-against-rag-approaches-and-full-context-model"></span>청크 크기(128~8192 토큰)와 k(1, 2)를 바꾼 RAG 설정 중 가장 좋은 것도 전체 J가 61% 정도인데, Mem0는 약 67%, Mem0g는 68%를 넘는다. 원문 청크를 가져오기보다 중요한 사실만 뽑아두는 게 낫다고 본다.
+
+### 응답을 기다리는 시간과 답변 품질의 균형
 
 <span id="44-latency-analysis"></span>지연과 비용이다. LOCOMO 전체에서 잰 값이다(논문 Table 2). 위쪽 RAG 열네 줄은 4.3절의 청크 크기·k 실험이고, 여기서는 Full-context 줄부터 아래를 보면 된다. memory tokens 열은 검색해서 가져온 메모리의 토큰 수다. Search는 메모리를 꺼내는 시간, Total은 답변 생성까지의 시간(초)이다. p50은 중앙값, p95는 느린 쪽 5% 경계다.
 
@@ -128,6 +142,8 @@ open-domain은 Zep이 76.60으로 Mem0g(75.71)보다 조금 높다. 논문도 Ze
 Mem0는 J를 72.90 → 66.88로 6점 정도 내주고, p95를 17.1초 → 1.44초로 줄인다. 토큰은 26,031 → 1,764다. abstract에 나오는 "p95 지연 91% 감소, 토큰 90% 이상 절감"이 여기서 나온 숫자다.
 
 LangMem은 메모리 토큰을 127개까지 줄였는데 p95가 59.82초다. 토큰이 적다고 빠른 건 아니다.
+
+### 기억을 유지하는 데 드는 비용
 
 <span id="45-memory-system-overhead-token-analysis-and-construction-time"></span>메모리 저장소 크기는 대화당 평균 Mem0 7k 토큰, Mem0g 14k 토큰이고, Zep 그래프는 600k 토큰을 넘는다고 한다. 노드마다 요약을 두고 엣지에도 사실을 저장해서 중복이 많다는 설명이다. Zep은 메모리를 넣고 바로 검색하면 답을 잘 못 했고, 몇 시간 뒤 다시 검색하면 나아졌다고 한다. Mem0 그래프 구성은 최악의 경우에도 1분 안에 끝난다고 한다.
 

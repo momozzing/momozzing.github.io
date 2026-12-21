@@ -50,6 +50,8 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 
 ## **3. Methodology**
 
+### 새 과제의 성적과 이전 과제의 망각을 재는 법
+
 <span id="3-여러-프롬프트를-유지하고-선택하는-절차"></span><span id="31-problem-statement"></span>파라미터가 고정된 모델 Φ 가 있다. 단계 t 마다 학습 배치가 들어오고, 학습기는 외부 텍스트 상태 S를 갱신한다. S에는 프롬프트·스킬 같은 텍스트가 들어간다. 평가는 각 단계의 held-out 평가셋에서 하고, 이 평가셋은 S 갱신에 절대 쓰지 않는다.
 
 지표는 continual learning의 고전 두 가지다. plasticity는 현재 과제 점수가 학습 전후로 얼마나 올랐는가. stability는 이전 과제들의 점수가 이번 단계 전후로 평균 얼마나 변했는가. 음수면 잊은 것, 0 이면 변화 없음, 양수면 뒤로 전이된 것이다. 부록을 보면 stability는 "이번 단계 직전 대비"라서, 처음 배웠을 때 대비로 재는 누적 backward transfer 와는 다르다고 명시한다.
@@ -58,6 +60,8 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 
 문제는 이 채택 규칙이 현재 과제만 본다는 것이다. 이전 과제에서의 유지는 전혀 확인하지 않으니, 반복해서 다시 쓰다 보면 앞 과제를 지탱하던 지시가 사라진다. 동시에 프롬프트에는 사례별 규칙이 쌓여서 새 요구를 받아들이기 어려워진다. 부록 E에 GEPA와 ACE가 세 과제를 거치며 만든 프롬프트 예시가 있는데, "이전에 성공한 예와 비슷하면 그때 절차를 따르라", "revenue 질문은 마지막 표의 마지막 열을 보라" 같은 규칙이 영역별로 길게 붙어 있다.
 
+### 기존 기능을 고칠 때와 새로 만들 때
+
 <span id="33-efre-evolving-functional-repertoires"></span>function f_k는 추론 절차나 특정 입력 처리법 같은 학습된 능력을 담은 프롬프트다. repertoire F_t는 단계 t에 쓸 수 있는 function 들의 집합이다. function 마다 최근에 그 function이 성공적으로 흡수한 예시를 최대 H 개(기본 20) 보관하는 history가 있다. function과 과제는 미리 짝지어 두지 않는다. 한 function이 여러 과제를 맡을 수 있고, 한 과제가 여러 function을 쓸 수 있다.
 
 갱신은 이렇게 돈다. repertoire는 function 하나로 시작한다. 배치가 들어오면 현재 function으로 돌려 피드백을 받고, refinement 모델이 후보 f'_k를 만든다. 후보는 먼저 학습 배치와 검증셋 양쪽에서 원래 function보다 점수가 올라야 한다. 동점도 탈락이다. 여기서 떨어지면 다른 function은 보지 않고 그 배치는 끝난다.
@@ -65,6 +69,8 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 현재 과제 개선을 통과한 후보는 historical consistency 검사를 받는다. 그 function의 history에서 후보 점수가 원래 점수의 (1 − ε) 배 이상이어야 한다. 기본 ε = 0.1, 즉 과거 사례 점수의 90% 이상을 지켜야 한다. history가 비어 있으면 검사를 건너뛴다. 통과하면 현재 function을 교체하고 성공한 예시를 history에 붙인다. 이것이 refinement.
 
 현재 과제는 개선되는데 history를 못 지키면, 나머지 function을 저장된 순서대로 돈다. 각 function으로 배치를 돌려 피드백을 받고 그 function 용 후보를 새로 만든다. 원래 가지에서 떨어진 후보를 복사해 오는 게 아니다. 그 function 자신의 학습·검증·history 세 조건을 모두 처음 통과하는 것을 채택하고 멈춘다. 전부 다 보고 최댓값을 고르지 않는다. 이것이 reuse.
+
+### 추론할 때 어떤 기능을 선택할까
 
 어느 function도 못 받으면 refinement 모델이 실패한 시도들의 피드백까지 넣어 새 function을 만든다. 이번 갱신 전 현재 프롬프트보다 학습·검증 점수가 올라야 추가되고, history는 새 function이 성공한 예시로 초기화된다. 이것이 emergence. repertoire는 최대 50개까지이고, 꽉 찼을 때 기존 function이 못 받는 갱신은 버린다. 어느 경로로든 채택된 가지가 다음 배치의 현재 function이 된다.
 
@@ -75,6 +81,8 @@ EFRE는 홍콩중문대(선전)·상하이 AI Lab·USTC·NJIT 저자들이 만�
 historical consistency는 "직전 버전 대비 10% 이내 하락"이다. 부록 D.2에서 저자들도 이 손실이 갱신을 거듭하며 누적될 수 있다고 인정하고, 그래서 시스템 수준 유지는 held-out 셋의 stability로 따로 잰다고 쓴다.
 
 ## **4. Experiments**
+
+### 연속 학습과 단일 과제를 나눈 비교 조건
 
 <span id="4-과제를-순차적으로-학습한-결과"></span><span id="41-experimental-setup"></span>continual learning 열은 ToolUse(ToolAlpaca에서 뽑은 도구 선택·인자 구성) → FinQA(재무 보고서 표·텍스트에서 수치 계산) → SciKE-Bio(SciKnowEval의 생물 객관식) 순서다. 데이터와 평가 프로토콜은 Harrington et al.(2026)을 따른다. 단계마다 끝나면 현재 과제와 이전 과제를 모두 평가한다.
 
@@ -87,6 +95,8 @@ Qwen3-8B를 백본으로 쓸 때 기본 EFRE는 로컬에서 프롬프트를 고
 단일 과제 최적화는 한 번만 돌리고, 나머지 실험은 세 번 반복해 평균과 표준편차를 낸다.
 
 selector를 refinement 모델이 맡는다는 말은, EFRE†라면 Qwen3-8B가 답을 내기 전에 GPT-5.6-Luna가 입력마다 한 번씩 호출된다는 뜻이다. 추론 비용 비교는 논문에 없다.
+
+### 새 과제를 배운 뒤에도 이전 성적이 남을까
 
 <span id="42-main-results"></span>Figure 3은 열두 가지 설정에서 세 과제 점수가 단계별로 어떻게 움직이는지 보여 준다.
 
@@ -112,6 +122,8 @@ Figure 2와 Table 1은 repertoire가 어떻게 조직됐는지 보여 준다. co
 
 학습된 function 예시로는 "다음 행동을 정하고 도구를 고른 뒤 스키마에 맞춰 인자를 확인하라", "재무 수치와 단위를 뽑아 계산식을 쓰고 원 표와 대조하라" 같은 것이 나온다. 과제별로 프롬프트 하나씩 배정된 구조와는 다르다는 근거로 제시한다.
 
+### 과거 사례를 얼마나 자주 다시 볼까
+
 <span id="43-ablation-study-and-mechanism-analysis"></span>Table 2는 ToolUse → FinQA → Bio 열에서 history 크기, ε, 선택 전략을 하나씩 바꿔 plasticity와 stability를 잰 표다.
 
 history는 최근 20개(Last-20), 50개, 20개 + 검증셋 세 가지를 비교한다. Last-20이 모든 단계에서 plasticity가 가장 높고 Bio 이후 stability도 −0.31로 가장 덜 떨어진다. history를 늘린다고 좋아지지 않는다.
@@ -120,9 +132,13 @@ history는 최근 20개(Last-20), 50개, 20개 + 검증셋 세 가지를 비교�
 
 ε = 1 이면 history 검사가 사실상 없으니 reuse와 emergence가 거의 안 일어나고 프롬프트 하나를 계속 고치는 것에 가까울 텐데, 그래도 stability가 −2.57로 GEPA의 −11.82보다 훨씬 낫다. GEPA 와의 차이가 history 검사만은 아니라는 뜻이다. selector와 다중 프롬프트 구조 자체의 효과인지 refinement 프롬프트 차이인지는 이 표만으로는 가를 수 없다.
 
+### 기능을 고르는 전략이 바꾼 결과
+
 선택 전략은 First(항상 첫 function), Random, Embedding-20/50(Qwen3-Embedding-0.6B를 function 당 20/50개 history로 파인튜닝해 검색), LLM-selector, Oracle(모든 function을 돌려 보고 가장 높은 점수를 고르는 상한)을 비교한다.
 
 LLM-selector가 Oracle을 뺀 것 중 모든 단계에서 plasticity가 가장 높다. Embedding-50은 Bio 단계 stability가 −0.29로 아주 조금 낫지만 plasticity는 내내 낮다. Oracle은 Bio 단계 plasticity를 +19.52에서 +24.35로 올린다. 같은 repertoire 안에서도 선택을 더 잘하면 5점 가까이 남아 있다는 뜻이다.
+
+### 단일 과제에서도 성능이 나아질까
 
 단일 과제 네 벤치마크 결과가 Table 3 이다. 백본은 Qwen3-8B 고정, refinement 모델만 두 가지다.
 
@@ -136,6 +152,8 @@ AIME-2025에서는 GRPO가 38.00으로 가장 높고 EFRE†는 36.00이다. Tab
 
 ## **5. Extension: EFRE for Agent Continual Learning**
 
+### 에이전트가 차례로 접한 여섯 환경
+
 <span id="5-새-환경으로-넓힌-실험"></span>Continual Learning Bench의 가벼운 scaffold를 그대로 쓰고, 모든 방법을 같은 agent–environment 루프에 넣는다. EFRE에서는 frozen LLM 하나가 과제 실행, function 선택, refinement를 다 한다. 관찰이 들어오면 function을 고르고 그 프롬프트 아래서 행동을 만든다. 상호작용 피드백으로 function을 갱신하고, 과거 상호작용을 재생(replay)해서 historical consistency를 확인한다.
 
 여섯 환경은 Blind Spectrum Monitoring, Codebase Adaptation, Cohort Studies, Database Exploration, Exploitable Poker, Sales Prediction 이다. 점수는 벤치마크가 정한 기준 보상을 0, 상한 보상을 100으로 둔 정규화 보상이라 음수가 나올 수 있다. 정확도가 아니다.
@@ -143,6 +161,8 @@ AIME-2025에서는 GRPO가 38.00으로 가장 높고 EFRE†는 36.00이다. Tab
 ![Table 4 · 여섯 환경에서 ICL·GEPA·ACE·EFRE의 정규화 보상. 백본은 Qwen3-8B와 GPT-5.6-Luna](https://momozzing.github.io/assets/images/from-a-prompt-to-repertoires/table4-minimal-agent-results.png)
 
 *[원문 Table 4 · PDF 9쪽](https://arxiv.org/pdf/2610.11373v1#page=9) — 여섯 환경에서 ICL·GEPA·ACE·EFRE의 정규화 보상. 백본은 Qwen3-8B와 GPT-5.6-Luna.*
+
+### 두 모델에서 관찰한 성능 차이와 변동 폭
 
 Qwen3-8B에서 EFRE는 여섯 환경 모두 평균이 가장 높고, 전체 평균 18.0 대 GEPA 9.5, ICL −3.5 다. GPT-5.6-Luna에서는 36.3 대 GEPA 29.5, ICL 22.2. 다섯 환경에서 가장 높고 Codebase Adaptation은 ACE와 25.0으로 같다.
 
@@ -162,6 +182,8 @@ ACE는 두 백본 모두에서 ICL보다 못한 환경이 여럿이다(Qwen3-8B�
 
 ## **7. 지금 관점: 프롬프트 갱신에 회귀 테스트를 붙이는 방법**
 
+### 이전 성공 사례를 프롬프트 수정의 기준으로 삼기
+
 <span id="7-프롬프트-갱신의-회귀-검사"></span>이 논문을 메모리 글로 읽으면 "갱신을 언제 받아들일 것인가"의 문제다. [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)는 후보 갱신을 옛 메모리와 비교해 나은 쪽을 남겼고, [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)는 playbook의 어떤 교훈을 남길지를 무작위 실험으로 정했다.
 
 EFRE는 여기에 "과거에 성공한 사례 20개에서 점수가 10% 넘게 빠지면 반려"라는 규칙을 둔다. 소프트웨어로 치면 프롬프트 변경 PR에 회귀 테스트를 붙인 것이고, 테스트가 깨지면 다른 모듈에 넣어 보고, 그래도 안 되면 모듈을 새로 판다. [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)가 성공한 행동을 코드로 저장해 skill library를 키웠다면, 여기서는 프롬프트가 그 단위다.
@@ -169,6 +191,8 @@ EFRE는 여기에 "과거에 성공한 사례 20개에서 점수가 10% 넘게 �
 지금 가져다 쓸 수 있는 부분은 규칙 자체다. 시스템 프롬프트나 스킬 문서를 LLM이 고쳐 쓰게 하는 자기진화 루프를 돌리고 있다면, 최근 성공 사례 20개를 붙여 두고 갱신 후 점수를 재는 것만으로 Table 2의 ε = 0과 ε = 1 사이 어딘가는 얻을 수 있다. history를 50개로 늘린다고 좋아지지 않았다는 결과도 실무에 편하다. 검증 비용이 20개 분량으로 묶인다.
 
 Table 10을 보면 Qwen3-8B로 refinement까지 로컬에서 돌린 EFRE가 세 단계 전체에 6.8 GPU 시간, GEPA가 6.0 GPU 시간 + API 호출 1,400회다. reuse 탐색과 history 검사가 붙어도 학습 비용은 GEPA와 같은 자릿수다.
+
+### 시험한 과제 순서와 모델 조합에서 생기는 한계
 
 그대로 받아들이기 어려운 부분도 있다. 첫째, selector 다. ablation에서 selector는 GPT-5.6-Luna 였고, Oracle 과의 차이가 Bio 단계 plasticity 5점이다. 작은 모델이 selector를 맡는 설정은 Qwen3-8B 단독(EFRE, †없음)뿐인데 그 설정의 ablation은 없다. 실제 서비스라면 입력마다 selector를 한 번 더 부르는 비용과 지연이 붙고, function이 19개쯤 되면 프롬프트 19개를 전부 selector 컨텍스트에 넣어야 한다.
 

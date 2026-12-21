@@ -46,7 +46,11 @@ header:
 
 ## **5. Joint intent and slot models**
 
+### 의도 분류의 오류가 슬롯 예측으로 번지는 과정
+
 <span id="두-예측이-정보를-나누는-방식"></span><span id="statistical-based"></span><span id="recursive-neural-networks"></span>두 모델을 순서대로 실행하면 첫 모델이 ‘검색’으로 잘못 분류한 순간 뒤의 모델은 예약 인원을 놓치기 쉽다. 공동 모델은 어느 단계에서든 두 과제가 표현이나 예측 결과를 나눠 쓰게 한다.
+
+### 두 과제가 정보를 나누는 세 가지 방식
 
 초기 TriCRF는 토큰과 슬롯, 문장 의도를 서로 다른 수준에서 연결했다. 이후에는 문맥을 읽는 신경망을 공유하거나, 문장 전체에서 얻은 의도 정보를 각 단어의 슬롯을 고를 때 다시 주는 방법이 등장했다. 구체적인 계산은 [Slot-Gate 리뷰](/paper%20review/Slot-gate/)에서 이어 본다.
 

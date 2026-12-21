@@ -44,6 +44,8 @@ SYNAPSE는 University of Georgia 외 3개 기관에서 만든 에이전트 메�
 
 ## **3. Methodology**
 
+### 사건과 사실을 한 그래프에서 연결하는 법
+
 <span id="3-활성을-퍼뜨리고-불필요한-경로를-줄이는-과정"></span><span id="31-unified-episodic-semantic-graph"></span>메모리를 방향 그래프 `G = (V, E)`로 두고, 노드를 두 종류로 나눈다.
 
 - Episodic `V_E` : 턴 하나하나를 `(c_i, h_i, τ_i)`(텍스트, 임베딩, 타임스탬프)로 턴마다 만듦
@@ -69,6 +71,8 @@ SYNAPSE는 University of Georgia 외 3개 기관에서 만든 에이전트 메�
 
 왼쪽은 질의가 어휘·의미 두 트리거로 그래프에 에너지를 넣는 부분, 가운데는 활성 확산, 오른쪽은 세 신호로 순위를 다시 매기는 부분이다. 질의에 없는 "Mark" 노드가 다리 역할로 활성화돼서 "스키 여행"과 "연애"를 잇는다.
 
+### 검색한 단서가 주변 기억으로 퍼지는 과정
+
 <span id="32-cognitive-dynamics-spreading-activation"></span>Collins와 Loftus(1975)의 사람 의미기억 모델에서 가져왔다. 먼저 초기화(Initialization)다. 질의 `q`가 오면 앵커 노드를 찾는데, 두 경로를 쓴다.
 
 - Lexical Trigger : BM25(단어 일치 기반 희소 검색). "Kendall" 같은 고유명사를 정확히 매칭
@@ -89,6 +93,8 @@ u^(t+1)_i = (1−δ)·a^(t)_i + Σ_{j∈N(i)} S · w_ji · a^(t)_j / fan(j)
 - 시간 엣지 : `w_ji = e^{−ρ|τ_i−τ_j|}` (시간 감쇠 `ρ = 0.01`)
 - 의미 엣지 : `w_ji = sim(h_i, h_j)`
 
+### 비슷한 후보가 몰릴 때 점수 조정하기
+
 마지막은 측면 억제(Lateral Inhibition)다. 주의 선택을 모델링한 부분으로, 강하게 활성화된 개념이 경쟁 개념을 누르고 나서 발화한다.
 
 방식은 이렇다. 전파가 끝난 뒤 잠재값이 가장 높은 노드 M개(기본 7개)를 고른다. 각 노드는 자기보다 잠재값이 높은 노드들과의 차이를 더한 만큼, 거기에 β(기본 0.15)를 곱해서 깎인다. 0 아래로는 안 내려간다. 깎인 값을 시그모이드에 넣어 최종 활성값을 만든다.
@@ -98,6 +104,8 @@ u^(t+1)_i = (1−δ)·a^(t)_i + Σ_{j∈N(i)} S · w_ji · a^(t)_j / fan(j)
 ```
 
 위쪽 노드와 차이가 클수록 많이 깎이니까, 1등 근처만 남고 나머지는 약해진다. 이게 뒤에서 적대적 질의를 거절하는 데 쓰인다.
+
+### 세 가지 신호로 검색 순위를 정하는 이유
 
 <span id="33-triple-signal-hybrid-retrieval"></span>점수는 세 개를 합친다.
 
@@ -110,6 +118,8 @@ S(v_i) = λ₁·sim(h_i,h_q) + λ₂·a^(T)_i + λ₃·PageRank(v_i)
 - PageRank : 전역 구조 사전확률. 질의와 상관없이 중요한 허브(주요 인물 등)를 먼저 올림
 
 이렇게 나누는 이유는, 새로 나왔지만 지금 질의랑 관련 있는 세부 정보가 전역 허브에 묻히지 않게 하려는 것이라고 한다. 효율 쪽으로는 점수를 캐시해두고 통합 시점(N=5턴)에만 갱신한다. 그래서 질의 지연이 이력 길이 `T`와 상관없이 유지된다. 기본 `k = 30`.
+
+### 근거가 없는 질문을 두 단계로 거르는 법
 
 <span id="34-uncertainty-aware-rejection"></span>없는 엔티티에 대해 묻는 적대적 질의를 다루는 부분이다. 사람 기억의 "Feeling of Knowing"(FOK, 답을 알 것 같은 느낌)에서 아이디어를 가져왔다. 두 단계로 돈다.
 
@@ -127,6 +137,8 @@ S(v_i) = λ₁·sim(h_i,h_q) + λ₂·a^(T)_i + λ₃·PageRank(v_i)
 
 <span id="41-experimental-setup"></span>LoCoMo의 다섯 범주(Single-Hop, Temporal, Open-Domain, Multi-Hop, Adversarial)에서 F1과 BLEU-1을 잰다. 베이스라인은 시스템·그래프·검색·에이전트/압축 네 계열에서 열 개를 골랐다. 재현 가능한 베이스라인은 GPT-4o-mini로 다시 돌렸다. HippoRAG는 정적 코퍼스용이라 온라인으로 읽고 쓰는 LoCoMo에 맞지 않는다며 뺐다고 한다.
 
+### 질문 유형과 비교 모델에 따라 달라지는 점수
+
 <span id="42-main-results"></span>논문 Table 1이다. 적대적 범주를 뺀 네 범주 평균은 오른쪽 Average 묶음의 Performance F1 열에 있다.
 
 ![Table 1 · LoCoMo 범주별 결과](https://momozzing.github.io/assets/images/synapse/table1-locomo-main-results.png)
@@ -142,6 +154,8 @@ Performance F1 열에서 A-Mem 33.3, AriGraph 33.7, Zep 39.7, SYNAPSE 40.5다. �
 3. Adversarial은 96.6이다. 베이스라인 중 가장 높은 건 대화 전체를 프롬프트에 넣는 full-context 베이스라인(표에서 이름이 LoCoMo)의 69.2다.
 
 게이트를 끈 SYNAPSE의 평균 F1도 40.3이다. 게이트로 인해 무엇이 변하는지 보려면 같은 모델 안에서 질문 유형별 결과를 비교하는 편이 낫다.
+
+### 같은 질문에 서로 다른 기억을 꺼낸 사례
 
 논문의 정성 비교 표(Table 2)에 실제 예시가 있다. 위쪽 두 행(Uncertainty-Aware Rejection, Spreading Activation)에서 왼쪽 A-Mem 칸과 오른쪽 Synapse 칸을 비교하면 된다.
 
@@ -161,6 +175,8 @@ Performance F1 열에서 A-Mem 33.3, AriGraph 33.7, Zep 39.7, SYNAPSE 40.5다. �
 
 유사도만 보면 오래된 기억이 이긴다. 시간 정보를 저장만 해두고 점수에 안 넣으면 같은 일이 생길 것 같다.
 
+### 억제와 거절 장치를 하나씩 끄면
+
 <span id="43-ablation-study"></span>장치를 하나씩 끄고 LoCoMo 범주별 F1을 잰 표다(GPT-4o-mini).
 
 ![Table 3 · 장치별 제거 실험](https://momozzing.github.io/assets/images/synapse/table3-mechanism-ablation.png)
@@ -172,6 +188,8 @@ Performance F1 열에서 A-Mem 33.3, AriGraph 33.7, Zep 39.7, SYNAPSE 40.5다. �
 논문은 이걸 측면 억제가 게이트 앞에서 전처리 역할을 한다고 설명한다. 억제가 없으면 관련 없는 후보들도 활성이 남아서, 최상위 노드의 활성 에너지를 신뢰도로 쓰기 어려워진다. 게이트의 임계값은 LoCoMo의 10%를 따로 떼어 조정했다. 임계값 0의 적대적 질문 F1이 Table 3에는 67.2, Table 7에는 60.2로 적혀 있어 하락 폭은 어느 표를 쓰는지에 따라 달라진다. 두 기능을 한꺼번에 뺀 행도 없어 상호작용의 크기는 알기 어렵다.
 
 다른 장치는 각자 맡은 범주가 있다. Fan Effect를 빼면 Open Domain이 25.9에서 16.8로, Node Decay를 빼면 Temporal이 50.1에서 14.2로 떨어진다.
+
+### 질의당 토큰과 응답 시간, API 비용 비교
 
 <span id="44-efficiency-analysis"></span>논문 Table 4다. 질의당 토큰, 평균 지연(A100 한 장, 질의 100개 평균), 1,000질의 API 비용, 적대적 범주를 뺀 F1, 비용 효율(F1/$)이다. LoCoMo 행은 앞의 full-context 베이스라인이다.
 
@@ -194,6 +212,8 @@ LangMem도 비용 효율이 150.7로 비슷한데, F1이 34.3으로 낮다. 그�
 1. Cold Start : 이력이 적은 초기 대화에서는 그래프 유지 비용에 비해 단순한 선형 버퍼보다 얻는 게 적음
 2. Cognitive Tunneling : 측면 억제 때문에, 다 찾는 게 나은 단순한 질의에서 성능이 떨어질 때가 있음
 3. 평가가 LoCoMo 텍스트 벤치마크 하나뿐
+
+### 연결이 많은 항목에 점수가 쏠리는 실패
 
 부록에 Cognitive Tunneling 실패 사례가 있다.
 

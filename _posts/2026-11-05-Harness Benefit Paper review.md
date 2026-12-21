@@ -32,6 +32,8 @@ header:
 
 ## **1. Introduction**
 
+### 실행 능력과 실행 환경을 고치는 능력
+
 <span id="1-좋은-지시를-만드는-모델과-잘-쓰는-모델"></span>LLM 에이전트는 모델 하나로 돌지 않는다. 프롬프트·스킬·메모리·도구로 이루어진 harness 위에서 돈다. 논문은 이 harness를 "모델 파라미터를 바꾸지 않고 실행 방식을 정하는, 편집 가능한 바깥쪽 상태"로 정의한다. 사람이 손으로 짠 harness는 배포 환경에서 잘 깨진다. 과제 분포가 바뀌고, 엣지 케이스가 나오고, 쓸 만한 절차는 실제 과제를 돌려 본 뒤에야 보인다.
 
 그래서 실행 증거(실패, 피드백, 궤적, 성공한 절차)를 harness에 다시 써 넣는 방식이 나왔고, 논문은 이를 harness self-evolution이라 부른다. 갱신을 만드는 LLM 역할을 evolver 라 부른다.
@@ -39,6 +41,8 @@ header:
 지금까지의 평가는 end-to-end 질문 하나였다. "이 자기진화 방법이 에이전트 성능을 올리는가". 논문은 이 질문이 개선의 출처를 숨긴다고 본다. 점수가 오른 게 evolver가 좋은 갱신을 만든 덕인지, 과제를 푸는 에이전트가 갱신을 잘 써먹은 덕인지 구분이 안 된다. 그래서 두 능력을 따로 정의한다. harness-updating은 실행 증거에서 쓸모 있는 갱신을 만드는 능력이다. harness-benefit은 갱신된 harness로 과제를 더 잘 푸는 능력이다.
 
 한 모델은 evolver로 쓰일 때 앞의 능력을, 과제 해결 에이전트로 쓰일 때 뒤의 능력을 쓴다.
+
+### 일곱 모델을 두 역할에 배치한 이유
 
 7개 LLM을 에이전트와 evolver 양쪽에 짝지어 3개 벤치마크에서 돌린 결과, 두 가지 어긋남이 나온다. 첫째, 갱신 능력은 base 능력(진화 없이 과제를 푸는 능력)과 무관하게 평평하다. Qwen3.5-9B가 만든 갱신도 Claude Opus 4.6이 만든 갱신과 비슷한 이득을 낸다. 둘째, 득을 보는 능력은 base 능력에 대해 단조롭지 않다. 중간 체급(GPT-OSS-120B 등)이 가장 많이 득을 보고, 강한 모델은 천장에 닿아 덜 득을 본다.
 
@@ -64,9 +68,13 @@ Qwen3-32B의 이득은 MCP에서 1.0점이지만 SWE에서는 4.4점으로 Claud
 
 *[원문 Figure 1 · PDF 1쪽](https://arxiv.org/pdf/2605.30621v1#page=1) — 경험을 진단해 프롬프트와 도구, 스킬을 바꾸는 순환.*
 
+### 과제를 풀고 실행 환경을 갱신하는 순서
+
 <span id="31-preliminaries-harness-state-and-evolver"></span>진화 단계 $t$에서 에이전트는 $A_t = (f, H_t)$ 로 쓴다. $f$는 고정된 모델 백본, $H_t$는 $t$단계 이후의 harness 상태다. 갱신 대상은 프롬프트·스킬·메모리 같은 편집 가능한 부분이고, 도구 인터페이스와 실행 정책은 고정한다. evolver $e$는 직전 harness $H_{t-1}$과 누적 실행 증거 $D_t$를 받아 갱신 $\Delta H_t = e(H_{t-1}, D_t)$ 를 내고, 이를 적용해 $H_t$를 만든다.
 
 <span id="32-evolution-protocol"></span>과제 풀기와 harness 갱신을 번갈아 도는 루프다. 초기 harness $H_0$에서 시작해 $T$단계를 돈다. 각 단계에서 에이전트 $A_{t-1}$이 과제 배치 $X_t$를 풀고, 궤적 $\tau$와 최종 출력 $y$를 낸다. 이 (과제, 궤적, 출력) 묶음이 실행 증거 $D_t$가 되고, evolver가 이걸로 $H_t$를 만든다.
+
+### 잘 고치는 능력과 개선을 활용하는 능력의 측정법
 
 <span id="33-capability-metrics"></span>세 가지를 잰다. base 능력 $M_{base}(f)$는 초기 harness $H_0$로 과제 집합 $X$를 풀었을 때의 성능이다. 에이전트 $f$와 evolver $e$ 짝의 진화 이득 $\Delta(f,e)$는, $T$단계 진화 후 harness로 푼 성능에서 base 성능을 뺀 값이다.
 
@@ -75,6 +83,8 @@ harness-updating 능력 $\Delta_{update}(e)$는 고정된 anchor 에이전트 �
 갱신 능력은 평균으로, 활용 능력은 세 가지 갱신 중 최댓값으로 잰다. 특정 갱신 하나만 잘 맞아도 점수가 올라가므로 약한 모델의 활용 능력이 낮다는 해석에는 보수적인 기준이다.
 
 ## **4. Experiments**
+
+### 모델과 과제를 어떻게 짝지었을까
 
 <span id="4-모델과-과제에-따라-달라진-이득"></span><span id="41-experimental-setup"></span>벤치마크는 셋이다. SWE-bench Verified(SWE, 실제 GitHub 이슈를 패치로 고치는 소프트웨어 엔지니어링 벤치마크, 500개), MCP-Atlas(MCP, 실제 MCP 서버 36개·도구 220개 위에서 3~6번의 도구 호출로 과제를 푸는 벤치마크, 500개), SkillsBench(SB, 11개 도메인에서 스킬을 써서 과제를 푸는 벤치마크, 86개)다. 세 벤치마크의 구성은 아래 표에 있다.
 
@@ -90,6 +100,8 @@ harness-updating 능력 $\Delta_{update}(e)$는 고정된 anchor 에이전트 �
 
 구현은 solve-evolve 루프 하나로 고정한다. 에이전트와 evolver의 프롬프트 템플릿, 궤적 윈도우, 초기 harness, 과제 스트림, 진화 예산, 과제당 턴 제한을 모든 짝에서 같게 두고 백본만 바꾼다. 갱신 가능한 부분은 SWE와 SB에서는 스킬 디렉터리만, MCP에서는 스킬·프롬프트·append-only 메모리다. evolver 시스템 프롬프트는 부록 Table 10에 있고, "작고 재사용 가능한 갱신을 선호하라", "평가 스크립트·모델 가중치는 건드리지 말라" 정도의 일반 지시다.
 
+### 실행 모델을 고정하고 갱신 모델만 바꾸면
+
 <span id="42-evolver-side-analysis"></span>에이전트를 Opus 4.6, Sonnet 4.6, Qwen3-235B 셋으로 고정하고 evolver를 7개로 바꿔 가며 $\Delta_{update}$를 잰다. 아래는 벤치마크별 evolver의 갱신 능력이다.
 
 ![Figure 3 · evolver별 harness-updating 능력. 세 anchor 에이전트의 이득 평균, 단위는 pp](https://momozzing.github.io/assets/images/harness-updating-is-not-harness-benefit/fig3-harness-updating-capability-update.png)
@@ -101,6 +113,8 @@ Observation 1은 갱신 능력이 base 능력과 무관하게 평평하다는 �
 사례로 SB의 flink-query 과제를 든다. 에이전트를 Opus 4.6으로 고정하고 evolver 없음, Qwen3.5-9B, Opus 4.6 세 조건을 비교한다. 스킬이 없으면 에이전트가 FINISH 이벤트 필터를 빠뜨려 0.67점에 그친다. 어느 쪽이 쓴 스킬이든 넣으면 1.0점이 된다. 두 스킬은 같은 다섯 단계를 처방하고, 구현 세부(세션 윈도우를 배치로 자를지 KeyedProcessFunction을 쓸지)와 장황함만 다르다. 논문은 이를 procedurally isomorphic이라 부른다.
 
 Observation 2는 진화 후 점수가 evolver보다 에이전트의 base 능력에 좌우된다는 것이다. MCP에서 한 에이전트가 7개 evolver 아래서 보이는 점수 폭은 최대 5.1pp(Qwen3-235B)인데, Opus와 Qwen3-235B의 base 차이는 36.0pp다. 가장 약한 anchor 에이전트에 가장 잘 맞는 evolver를 붙이고 가장 강한 에이전트에 가장 안 맞는 evolver를 붙여도, 강한 에이전트가 모든 벤치마크에서 18.6~35.2pp 앞선다.
+
+### 벤치마크별 차이를 평균과 함께 읽는 법
 
 세 벤치마크, 세 anchor 에이전트, 7개 evolver의 전체 pass rate는 아래 표에 있다.
 
@@ -114,6 +128,8 @@ Observation 2는 진화 후 점수가 evolver보다 에이전트의 base 능력�
 
 Take-away는 능력 예산을 evolver 대신 과제 해결 에이전트에 쓰라는 것이다.
 
+### 같은 개선안으로 어느 모델이 가장 이득을 볼까
+
 <span id="43-agent-side-analysis"></span>이번에는 evolver를 Opus 4.6, Sonnet 4.6, Qwen3-235B 셋으로 고정하고 에이전트를 6개로 바꿔 $\Delta_{benefit}$을 잰다. 아래는 벤치마크별 base pass rate와 득, 그리고 SWE에서 base 대비 득을 그린 그림이다.
 
 ![Table 1 · Figure 6 · 모델별 base pass rate(%)와 harness-benefit(pp), 그리고 SWE에서 base pass rate 대비 득](https://momozzing.github.io/assets/images/harness-updating-is-not-harness-benefit/fig6-benefit-versus-base.png)
@@ -123,6 +139,8 @@ Take-away는 능력 예산을 evolver 대신 과제 해결 에이전트에 쓰�
 Observation 1은 득이 base 능력에 대해 단조롭지 않다는 것이다. SWE에서 득은 Qwen3-235B에서 19.3pp로 정점이고, 더 약한 Qwen3-32B는 4.4pp, 더 강한 Opus 4.6은 2.6pp다. MCP에서는 정점이 GPT-OSS-120B(7.0pp)로 옮겨 가지만 양 끝이 낮은 모양은 같다. 강한 쪽이 낮은 건 천장 효과로 설명된다. 약한 쪽이 낮은 건 다른 병목이고, 이걸 SB에서 파고든다. 부록 D.2를 보면 SB는 base가 0에 가까운 모델이 여럿이라 저점 구간이 더 흔들린다.
 
 Haiku 4.5가 15.1pp로 가장 크고 Qwen3-235B는 비슷한 base에서 1.1pp에 그친다. 논문도 SWE와 MCP가 비단조 패턴의 가장 깨끗한 증거이고 SB는 변동이 크다고 적는다.
+
+### 지침을 찾지 못한 경우와 따르지 못한 경우
 
 저자들은 이득이 작았던 실행에서 지시를 활성화하는 단계와 끝까지 따르는 단계의 실패를 구분한다. 첫째는 activation failure 다. SB에서 스킬 로드율 SLR(궤적 중 스킬을 하나라도 컨텍스트에 불러온 비율)을 재면, Opus·Sonnet·Qwen3-235B는 0.957~0.961인데 GPT-OSS-120B는 0.446, Qwen3-32B는 0.251이다. Qwen3-32B는 어떤 스킬이 필요한지는 알아보는데, 로드 요청을 analysis·plan과 함께 한 JSON에 묶어 낸다.
 
@@ -139,6 +157,8 @@ SB 환경은 단일 키 액션만 받으므로 이걸 거부하고, 스킬 본�
 오른쪽 사례에서 Qwen3-32B는 스킬을 "따라야 할 절차"가 아니라 "그대로 실행할 스크립트"로 읽는다. 첫 단계에서 FileNotFoundError가 나자 스킬이 적어 둔 TTS fallback 체인(kokoro, edge-tts, pyttsx3, espeak, gTTS 순)을 시도하지 않고, 10턴째에 task_complete를 내고 끝낸다. 반면 GPT-OSS-120B는 처음 11턴을 스킬 없이 헤매다가 12턴에 로드한 뒤 체인을 따라가서 통과한다.
 
 부록 D.1은 이를 *"weak-tier models do not fail to read the harness, they fail to operate under it."* 라고 정리한다.
+
+### 실패가 발생한 단계를 구분하는 지표
 
 Diagnosis 절에서는 준수가 궤적을 따라 떨어지는지를 본다. LLM 판정자가 harness 로드 직후, 중간, 최종 검증 세 시점에서 0~1 준수 점수를 매긴다. Qwen3-32B는 0.52에서 0.13으로, GPT-OSS-120B는 0.67에서 0.43으로, Opus 4.6은 0.89에서 0.80으로 간다. 약한 모델은 로드 시점에 잘못 읽은 게 아니라 진행하면서 점점 지시를 잃는다. 논문은 이를 긴 궤적에서의 instruction following 병목이라 부른다.
 
@@ -162,6 +182,8 @@ Take-away는 에이전트 학습 목표 둘이다. harness 호출을 학습에 �
 
 ## **8. 지금 관점: evolver에 큰 모델을 쓸 필요가 있나**
 
+### 스킬을 만드는 모델과 쓰는 모델을 따로 고르기
+
 <span id="8-어느-역할에-강한-모델을-쓸까"></span>이 블로그에서 본 자기진화 계열은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)의 반성문에서 [Voyager](https://momozzing.github.io/paper%20review/Voyager-Paper-review/)의 스킬 라이브러리, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)의 SOP와 코드로 이어진다.
 
 전부 "경험을 harness에 써 넣으면 좋아진다"를 보인 논문이다. 이 논문은 그 좋아짐을 쓰는 쪽과 받는 쪽으로 쪼갠다. [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)이 메모리에 무엇을 넣느냐가 행동을 바꾼다고 했다면, 여기서는 같은 걸 넣어도 받는 모델에 따라 행동이 달라진다.
@@ -169,6 +191,8 @@ Take-away는 에이전트 학습 목표 둘이다. harness 호출을 학습에 �
 바로 가져다 쓸 수 있는 부분은 역할 분리다. 스킬이나 프롬프트를 자동으로 고쳐 쓰는 루프를 돌릴 때, 궤적을 읽고 갱신을 쓰는 evolver 자리에 가장 비싼 모델을 둘 이유가 이 결과로는 약하다. 세 벤치마크에서 evolver 간 차이가 3.1pp 이내였고 9B가 1등인 벤치마크도 있었다. evolver 호출은 과제마다 궤적 전체를 넣으니 토큰이 많이 든다. 그 자리를 작은 오픈 모델로 바꾸고, 아낀 예산을 과제를 푸는 쪽 모델에 쓰는 게 이 논문의 처방이다.
 
 다만 여기서 evolver가 한 일은 "같은 절차를 스킬로 적는 것"이었다. flink-query 사례처럼 정답 절차가 궤적 안에 이미 있으면 9B도 그걸 옮겨 적을 수 있다. 궤적에 없는 걸 추론해서 써야 하는 갱신이라면 결과가 같을지는 이 논문으로는 모른다.
+
+### 작은 모델이 추가한 스킬을 활용하는지 확인하려면
 
 받는 쪽 결과는 작은 모델로 에이전트를 돌리는 사람에게 더 아프다. Qwen3-32B가 스킬을 못 불러온 이유는 이해 부족이 아니었다. 액션 포맷이 문제였다. 단일 키 JSON만 받는 러너에 다중 키를 보냈다. 이건 모델 학습 전에 러너 쪽에서 풀 수 있는 문제다. 포맷을 느슨하게 받거나, 로드 요청만 따로 뽑아내는 파서를 두면 활성화 실패의 일부는 사라진다. 준수 실패는 러너로 못 푼다. 스킬을 스크립트로 읽고 첫 오류에서 포기하는 건 모델 쪽 문제이고, 논문이 긴 궤적 지시 준수를 학습 목표로 꼽은 이유다.
 

@@ -50,6 +50,8 @@ Table 1에 있는 벤치마크 열네 개(V2 포함) 중에 V2 기준 다섯 능
 
 ## **3. LongMemEval-V2**
 
+### 웹 작업에서 기억해야 할 정보의 종류
+
 <span id="3-환경-경험을-묻는-longmemeval-v2"></span><span id="31-core-memory-ability-definition"></span>한 환경에서 반복해서 일하고 나면 숙련된 동료는 뭘 익히게 되는가? 라는 질문에서 시작한다. 다섯 가지로 나눈다.
 
 1. Static State Recall : 중요한 랜드마크, 페이지 레이아웃, 모듈 기능, 상태 사이의 작은 차이를 기억
@@ -70,6 +72,8 @@ V1의 다섯 가지와 비교하면 사실보다 절차와 함정 쪽으로 옮�
 
 Gotchas는 이 시리즈에서 처음 보는 축이다. 논문 Table 1에서 Gotchas까지 다루는 건 MemoryArena, EMemBench, 여러 종류의 에이전트 궤적을 다루는 AMA-Bench, 그리고 V2 네 개다.
 
+### 실행 기록에서 평가 문항 만들기
+
 문항은 WorkArena-ServiceNow(46.8%), WebArena-Reddit(20.2%), WebArena-CMS(18.4%), WebArena-OneStopShop(14.6%)에서 나온다. 형식은 단답(50.1%), 자유형(34.6%), 객관식(15.3%)이다.
 
 ![Figure 2 · LME-V2 질문의 도메인·유형·형식 분포](https://momozzing.github.io/assets/images/longmemeval-v2/fig2-question-distribution.png)
@@ -79,6 +83,8 @@ Gotchas는 이 시리즈에서 처음 보는 축이다. 논문 Table 1에서 Got
 전체 451문항을 출처 도메인, 질문 유형, 형식별로 나눈 그림이다. 가운데 질문 유형에는 static, dynamic, workflow마다 abstention 문항이 따로 있다.
 
 <span id="32-annotation"></span>WebArena, WorkArena, WorkArena++에서 웹 에이전트 궤적을 모으고, 사람이 궤적을 보고 질문을 직접 만들었다. 그다음 질문마다 답이 들어 있는 궤적을 표시하고, 이 궤적들로 이력(haystack)을 구성한다.
+
+### 같은 근거를 더 긴 이력에 섞는 과정
 
 <span id="33-evaluation-formulation"></span>평가를 맥락 수집(context gathering) 과제로 둔다. 메모리 시스템은 API 두 개를 지원해야 한다.
 
@@ -100,6 +106,8 @@ haystack은 두 크기가 있다. Small은 도메인마다(ServiceNow, WebArena)
 메모리가 쓸 만한 증거를 돌려주는지를 리더 성능과 떼어서 재려는 설계다. 논문도 한계 절에서 이건 일부러 한 설계라고 밝힌다. 엔드투엔드 태스크 성공률은 재지 않는다.
 
 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서는 메모리를 재는 건지 컨텍스트 길이를 재는 건지 따졌는데, 여기서는 리더를 고정해서 차이가 메모리에서만 나오게 했다.
+
+### 근거를 미리 알려 줘도 풀기 어려울까
 
 <span id="34-pilot-studies"></span>난이도를 두 가지로 검증한다. 첫째, 궤적 없이 풀 수 있나? 질문만 주고 프런티어 LLM에 물어봤다. 제일 좋은 모델이 14.1%다. 공개 지식이나 파라미터 지식만으로는 대부분 못 푼다.
 
@@ -123,6 +131,8 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 
 (a) AgentRunbook-R은 넣을 때 궤적을 raw state, event, note 풀로 나눠 담고, 질의할 때 LLM 컨트롤러가 풀마다 질의를 만든다. (b) AgentRunbook-C는 궤적을 파일로 저장하고, 질의마다 지시문과 manifest를 넣은 샌드박스를 만들어 코딩 에이전트가 증거를 모으게 한다.
 
+### 검색으로 필요한 기록을 찾는 방식
+
 <span id="41-agentrunbook-r"></span>R은 RAG를 뜻한다. 넣을 때 구조화된 메모리 항목을 뽑아두고 질의할 때 검색한다. 단위가 다른 지식 풀 세 개를 둔다.
 
 - raw state slice : 궤적 상태 주변을 자른 창. 세밀한 UI 관측과 주변 행동을 그대로 남김
@@ -130,6 +140,8 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 - procedure and hint note : 궤적 단위 노트. 재사용할 워크플로, 탐색 패턴, 환경별 함정
 
 질의할 때는 LLM 컨트롤러가 질의와 지금 메모리 스냅샷을 보고 풀마다 검색 질의를 만든다. 원본 조각과 추상 노트를 같이 두는 구조는 뒤에서 볼 [Rate-Distortion 리뷰](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 다시 나온다.
+
+### 코딩 에이전트가 실행 기록을 직접 읽는 방식
 
 <span id="42-agentrunbook-c"></span>C는 코딩 에이전트를 뜻한다. 이쪽은 방식이 다르다. 검색을 고정된 벡터 검색 파이프라인으로 하지 않고, 궤적을 파일로 그대로 저장한 다음 코딩 에이전트가 질의할 때 직접 찾아보고 골라내게 한다.
 
@@ -145,6 +157,8 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 
 <span id="5-정확도와-대기-시간의-교환-관계"></span>리더는 항상 Qwen3.5-9B다. 메모리가 돌려준 맥락은 200K 토큰에서 자른다.
 
+### 긴 이력과 짧은 이력에서의 정확도 비교
+
 <span id="51-main-results"></span>아래는 논문 Table 2다. 각 방법의 Overall 열(Small, Medium)과 Small의 Latency 열을 보면 된다. "–"로 시작하는 행은 ablation이다. RAG 쪽 컨트롤러는 Qwen3.5-9B, 코딩 에이전트 쪽은 GPT-5.4-mini다.
 
 ![Table 2 · 방법별 정확도와 질의 지연](https://momozzing.github.io/assets/images/longmemeval-v2/table2-main-results.png)
@@ -158,11 +172,15 @@ oracle은 질문당 평균 궤적 1.39개, 약 310.8K 토큰이다. haystack 전
 3. AgentRunbook-R이 RAG 중 제일 좋은 slice+notes보다 높다. Small과 Medium 평균으로 57.8%다. abstract에 나온 48.5%는 R이 아니라 slice+notes의 평균이다.
 4. 코딩 에이전트가 제일 높다. AgentRunbook-C가 평균 72.5%로 vanilla Codex(69.3%)보다 높고, 붙인 장치들이 +3점 정도 기여한다.
 
+### 원본 기록과 요약 노트를 나눠 본 실험
+
 ablation을 보면 풀마다 역할이 다르다.
 
 - raw slice 풀은 static 질문에 중요
 - event 풀을 빼면 static, dynamic, gotchas가 전부 나빠짐
 - Workflow 질문은 이벤트와 노트로 묶어둔 경험이 있을 때 좋아짐
+
+### 답을 찾는 데 걸린 시간까지 비교하면
 
 <span id="52-accuracy-and-latency-trade-off"></span>메모리 컨트롤러의 reasoning effort가 전체 질의 지연에 크게 영향을 준다고 한다. AgentRunbook-R의 지연은 약 26초다. C는 100초를 넘지만 Table 2에서 Codex와 비교한 지연은 Small에서 약 39%, Medium에서 약 25% 줄었다. 정확도 개선에 유의성 표시가 붙은 것은 Small뿐이다. Medium의 70.1과 68.7 차이는 유의하지 않다. 함정 질문에서는 오히려 C가 두 규모에서 각각 0.483 대 0.586, 0.449 대 0.517로 낮다.
 

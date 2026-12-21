@@ -43,6 +43,8 @@ header:
 
 ## **4. Results**
 
+### 여섯 과제 평균이 가리는 차이
+
 <span id="main-results"></span><span id="evaluation"></span><span id="experimental-details"></span><span id="results"></span><span id="평균-7420의-안쪽"></span><span id="training-details"></span><span id="instruction-tuning"></span><span id="alignment-tuning"></span><span id="training-datasets"></span>Table 2에서 SOLAR 10.7B-Instruct의 여섯 평가 평균은 74.20, 사전 학습 Qwen 72B는 73.60이다. 개별 열에서는 Qwen의 MMLU가 77.37로 SOLAR의 66.21보다 높다. 두 모델이 거친 튜닝 과정도 다르다.
 
 ![Table 2 · 모델 규모와 학습 단계를 함께 표기한 여섯 벤치마크 결과](https://momozzing.github.io/assets/images/paper-2024-01-07/t2-p4.png)

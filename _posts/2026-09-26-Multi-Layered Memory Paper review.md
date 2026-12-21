@@ -49,6 +49,8 @@ Multi-Layered Memory는 Fulloop에서 만든 에이전트 메모리 구조다. 2
 
 ## **3. Proposed Methodology**
 
+### 기억을 여러 층으로 나누는 기준
+
 <span id="3-작업일화의미-기억의-연결"></span>논문은 이 구조를 MLMF라고 부른다. 대화 이력을 세 계층으로 나눈다.
 
 - Working memory : 제한된 창 안에서 최근 상호작용을 보존
@@ -56,6 +58,8 @@ Multi-Layered Memory는 Fulloop에서 만든 에이전트 메모리 구조다. 2
 - Semantic memory : 구조화된 엔티티 단위 추상을 유지
 
 여기에 장치 두 개를 더한다. Adaptive retrieval gating은 계층마다 검색 가중치를 주는 장치다. 입력과 각 계층 메모리의 유사도를 softmax로 정규화해서 가중치를 만들고, 그 가중치로 세 계층을 섞는다. 날카로운 정도는 β로 조절한다. 따로 학습하는 게이트 네트워크는 없고 유사도로 계산한다.
+
+### 무엇을 오래 남기고 어떻게 갱신할까
 
 Retention regularization은 손실항이다. semantic 메모리를 엔티티 임베딩으로 옮긴 뒤, 세션이 바뀔 때 그 임베딩이 크게 바뀌면 벌점을 준다. 전체 목적함수는 생성 손실에 이걸 더한 `L = L_gen + λ·L_ret`이고, 파라미터를 이 손실로 경사하강해서 업데이트한다.
 
@@ -81,6 +85,8 @@ Algorithm 1을 보면 θ는 상태를 합치는 f_θ와 답을 만드는 P_θ에
 
 <span id="5-한-계층씩-제거한-결과"></span>결과를 보기 전에, 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서 평가가 타당한지 따져보라고 했으니 그 기준을 여기에도 대본다. 확인이 안 되는 게 네 가지 있다.
 
+### 같은 이름의 점수를 직접 비교하기 어려운 이유
+
 같은 벤치마크를 두 번 센 것 같다. abstract에 *"Experiments on LOCOMO, LOCCO, and LoCoMo"* 라고 쓰고, 표에서도 `LOCOMO`와 `LoCoMo`를 다른 행으로 둔다. 실험 설정을 보면 `LOCOMO`에는 [15] Maharana et al.(평균 588.2턴, 27.2세션짜리 대화 메모리 벤치마크)을 붙이고, `LoCoMo`에는 [18] EvolveMem을 붙인다. EvolveMem은 데이터셋이 아니라 메모리 시스템 논문이다.
 
 아래 논문 Table II에서 Dataset 열의 LOCOMO 두 행과 LoCoMo 두 행이 따로 있는 걸 볼 수 있다.
@@ -105,6 +111,8 @@ full-context와 비교가 없다. Anatomy에서 본 Context Saturation Gap(∆, 
 
 그래서 절대 수치는 인용하기 어렵다. 대신 같은 시스템 안에서 계층을 하나씩 떼는 ablation은 조건이 같으니까 상대 비교로는 볼 만하다. 아래는 그 부분 위주로 본다.
 
+### 세 벤치마크의 기준선은 어디에서 왔을까
+
 <span id="a-training-and-evaluation-across-benchmarks"></span>세 벤치마크에서 MLMF가 SR, F1, BLEU-1, 보존율, 컨텍스트 사용률 모두 각 참조 논문이 보고한 수치보다 낫다고 한다. 다섯 번 돌린 평균이고, F1과 보존율 차이는 paired t-test로 유의하다고 적는다. F1은 논문이 따로 그림으로 비교한다.
 
 ![Figure 3 · 참조 논문들과의 F1 비교](https://momozzing.github.io/assets/images/mlmf/fig3-f1-comparison.png)
@@ -113,6 +121,8 @@ full-context와 비교가 없다. Anatomy에서 본 Context Saturation Gap(∆, 
 
 점선으로 표시한 Phadke 등의 0.654는 Schema-Guided Dialogue의 F1이다. Kang 등의 0.301은 LoCoMo 다중 홉 질문에서 얻은 F1이다. MLMF의 0.618과 같은 그림에 있지만 데이터와 채점 대상이 다르다. 세 값을 한 순위로 놓고 어느 시스템이 더 좋은지 판단할 수 없다.
 
+### 세션이 늘어나도 기억이 남는지 측정하기
+
 <span id="b-long-term-retention-and-stability-analysis"></span>LOCCO에서 6기간 뒤 보존율과 거짓 기억률을 따로 보고, 보존율은 오르고 거짓 기억률과 컨텍스트 사용률은 내려갔다고 한다. 아래 논문 Table IV다. 비교 대상이 지표마다 다른 논문([14], [13], [10])이라 한 행에 한 칸씩만 채워져 있다.
 
 ![Table IV · LOCCO 장기 보존·거짓 기억률·컨텍스트 사용률 비교](https://momozzing.github.io/assets/images/mlmf/table4-retention-locco.png)
@@ -120,6 +130,8 @@ full-context와 비교가 없다. Anatomy에서 본 Context Saturation Gap(∆, 
 *[원문 Table IV · PDF 7쪽](https://arxiv.org/pdf/2603.29194v1#page=7) — LOCCO 장기 보존·거짓 기억률·컨텍스트 사용률 비교.*
 
 논문은 이걸 세션 간 드리프트를 막는 retention regularization 덕분으로 본다.
+
+### 모듈을 하나씩 뺄 때 함께 봐야 할 지표
 
 <span id="c-ablation-study"></span>모듈을 하나씩 떼면서 세 가지를 잰다.
 
@@ -143,7 +155,9 @@ F1을 어떻게 계산했는지는 논문에 안 나온다. LoCoMo에서는 보�
 
 변형마다 F1, 보존율, FMR 막대를 나란히 놓은 그림이다. 전체 모델이 모든 지표에서 축소 변형보다 낫다고 한다. F1은 0~1 값이라 같은 눈금에서는 막대가 거의 안 보인다. F1 차이는 위 표로 보는 게 낫다.
 
-표를 보면,
+### 어떤 모듈을 빼면 보존율이 가장 크게 떨어질까
+
+Table V에서 모듈을 뺀 결과를 전체 모델과 대조하면 지표마다 영향을 크게 받는 부분이 다르다.
 
 1. semantic 계층을 빼면 보존율이 제일 많이 떨어진다. 56.90% → 50.84%로 6.06%p이고, F1도 0.618 → 0.591로 제일 많이 준다. episodic을 빼면 4.77%p 떨어져서 semantic보다는 작다.
 2. 보존 손실을 빼면 거짓 기억이 제일 많이 는다. 5.1% → 6.9%다. F1은 0.010만 떨어져서 제일 작은데 FMR만 튄다.

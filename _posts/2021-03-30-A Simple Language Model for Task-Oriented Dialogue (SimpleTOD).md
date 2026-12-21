@@ -48,11 +48,15 @@ header:
 
 ## **4. Experimental Results and Discussion**
 
+### 한 턴의 대화 상태를 모두 맞힌 비율
+
 <span id="data"></span><span id="상태를-맞히는-것과-예약을-끝내는-것"></span><span id="experiment"></span><span id="result"></span>MultiWOZ에는 대화 10,438개가 있다. 이 연구는 다섯 도메인의 도메인·슬롯 30쌍을 평가한다. 한 턴의 모든 상태 값이 맞아야 정답으로 세는 Joint Accuracy는 MultiWOZ 2.1에서 레이블 정제 전 55.72%, 표준 정제 후 55.76%다. 저자가 일부 오류를 추가로 바로잡은 57.47%는 별도 조건이다.
 
 ![Table 1 · MultiWOZ 2.1의 상태 추적 성능과 레이블 정제 조건](https://momozzing.github.io/assets/images/paper-2021-03-30/t1-p7.png)
 
 *[원문 Table 1 · PDF 7쪽](https://arxiv.org/pdf/2005.00796v4#page=7) — MultiWOZ 2.1의 상태 추적 성능과 레이블 정제 조건.*
+
+### DB 조회가 응답 성공률을 바꿀까
 
 응답까지 생성하는 MultiWOZ 2.0에서는 필요한 대상을 찾았는지(Inform), 요청 정보를 모두 제공했는지(Success), 표현이 정답과 얼마나 겹치는지(BLEU)를 함께 본다. 동적으로 DB를 조회한 행은 Success 69.7, DB 결과 입력을 생략한 행은 70.1이다.
 

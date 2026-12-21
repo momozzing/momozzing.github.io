@@ -34,6 +34,8 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 
 ## **2. Knowledge Graph Construction**
 
+### 대화 원본에서 개체와 집단을 만드는 세 층
+
 <span id="2-사실이-유효한-시간을-그래프에-남기기"></span>메모리를 시간 인식 지식그래프 `G = (N, E, φ)`로 두고, 서브그래프 세 층으로 쌓는다.
 
 첫 번째 층은 Episode Subgraph `G_e`다. 에피소드 노드에 메시지, 텍스트, JSON 같은 원본 입력을 그대로 담는다.
@@ -48,6 +50,8 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 
 에피소드 → 엔티티 → 커뮤니티로 올라가면서 점점 요약된 층이 쌓인다. 뒤에서 볼 [서베이(Memory in the Age of AI Agents)](https://momozzing.github.io/paper%20review/Memory-in-the-Age-of-AI-Agents-Paper-review/)에서도 이런 계층형 구조의 예로 Zep을 든다.
 
+### 같은 개체와 사실을 식별하는 방법
+
 <span id="21-episodes"></span>에피소드는 message, text, JSON 세 종류인데, 이 논문은 대화 실험이라 message만 다룬다. 메시지마다 보낸 시각 `t_ref`가 붙어 있어서 "next Thursday" 같은 상대 날짜를 풀 수 있다고 한다.
 
 <span id="22-semantic-entities-and-facts"></span>엔티티와 사실을 뽑은 다음 시간 정보를 붙인다.
@@ -55,6 +59,8 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 <span id="221-entities"></span>현재 메시지와 직전 메시지 4개를 같이 보고 엔티티를 뽑는다. 이름 임베딩과 전문 검색으로 기존 엔티티 후보를 찾고, LLM이 같은 엔티티인지 판단한다.
 
 <span id="222-facts"></span>엔티티 사이의 사실을 엣지로 뽑는다. 중복 제거는 같은 엔티티 쌍 사이의 엣지 안에서만 찾아서 계산량을 줄인다.
+
+### 사실이 유효한 시간과 기록된 시간이 다른 이유
 
 <span id="223-temporal-extraction-and-edge-invalidation"></span>논문은 이 부분이 Graphiti가 다른 지식그래프 엔진이랑 다른 점이라고 한다. 에피소드에서 사실의 시간 정보를 뽑는다. 절대 시각("Alan Turing was born on June 23, 1912")이랑 상대 시각("I started my new job two weeks ago") 둘 다 다룬다.
 
@@ -81,6 +87,8 @@ Zep은 Zep AI에서 만든 에이전트 메모리 시스템이다. 2025년 1월 
 
 ## **3. Memory Retrieval**
 
+### 검색한 사실을 모델에 보여 주는 형식
+
 <span id="3-질문에-맞는-사건-찾기"></span>검색을 세 단계 합성 `f(α) = χ(ρ(φ(α)))`으로 둔다.
 
 1. Search `φ` : 후보를 찾는다
@@ -98,6 +106,8 @@ ENTITY_NAME: entity summary
 
 의미 엣지마다 사실이랑 `t_valid`·`t_invalid`를 같이 준다. LLM이 "이 사실은 이 기간에 참이었다"를 보고 답하게 된다.
 
+### 의미와 키워드, 그래프 경로로 후보 모으기
+
 <span id="31-search"></span>Search에서는 함수 세 개를 쓴다.
 
 - 코사인 유사도 (`φ_cos`)
@@ -108,6 +118,8 @@ ENTITY_NAME: entity summary
 
 세 개를 같이 쓰는 건 리랭킹 전에 후보를 넓게 모으려는 것이다. 나중에 볼 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)는 반대로 BM25 하나만 쓴다.
 
+### 여러 검색 결과의 순위를 다시 정하는 기준
+
 <span id="32-reranker"></span>Search가 recall을 넓히는 단계라면, Reranker는 정밀도를 올리는 단계다.
 
 RRF(Reciprocal Rank Fusion, 여러 검색 결과의 순위를 합치는 방법)나 MMR(Maximal Marginal Relevance, 관련성과 다양성을 같이 보는 방법) 같은 기존 방법을 지원한다. 여기에 그래프 전용 리랭커가 둘 더 있다. 대화에서 자주 언급된 엔티티·사실을 앞으로 올리는 episode-mentions 리랭커, 기준 노드에서 그래프 거리가 가까운 순으로 정렬하는 node distance 리랭커다.
@@ -117,6 +129,8 @@ RRF(Reciprocal Rank Fusion, 여러 검색 결과의 순위를 합치는 방법)�
 ## **4. Experiments**
 
 <span id="4-여러-세션의-기억을-평가한-결과"></span><span id="41-choice-of-models"></span>임베딩과 리랭킹은 BGE-m3, 그래프 구성은 gpt-4o-mini를 쓴다. 답 생성은 gpt-4o-mini와 gpt-4o이고, MemGPT의 DMR 결과와 맞추려고 DMR은 gpt-4-turbo로도 돌렸다.
+
+### 짧은 이력에서 지난 대화를 찾는 실험
 
 <span id="42-deep-memory-retrieval-dmr"></span>Deep Memory Retrieval은 앞에서 본 [MemGPT](https://momozzing.github.io/paper%20review/MemGPT-Paper-review/) 팀이 자기들 주 평가 지표로 쓴 벤치마크다. 500개 다중 세션 대화, 대화당 5세션, 세션당 최대 12메시지다.
 
@@ -132,6 +146,8 @@ Zep이 MemGPT보다 높긴 한데, 대화를 통째로 넣은 full-conversation�
 
 논문도 바로 더 어려운 평가로 넘어간다. gpt-4o-mini에서는 MemGPT 결과를 재현하지 못했는데, 공개된 방법 설명이 부족해서라고 한다.
 
+### 긴 대화에서 정확도와 지연 시간 비교하기
+
 <span id="43-longmemeval-lme"></span>앞에서 본 [LongMemEval](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)에서 문항당 약 115k 토큰인 LongMemEval-S로 잰 결과다(논문 Table 2). 지연은 응답까지 걸린 전체 시간이고, IQR은 지연 분포의 가운데 50% 폭이다.
 
 ![Table 2 · LongMemEval 결과](https://momozzing.github.io/assets/images/zep/table2-longmemeval.png)
@@ -143,6 +159,8 @@ Zep이 MemGPT보다 높긴 한데, 대화를 통째로 넣은 full-conversation�
 LongMemEval이 긴 이력에서 관련된 부분만 찾는 과제라서 full-context가 오히려 불리한 것 같다.
 
 MemGPT도 LongMemEval로 돌려 보려 했는데, 기존 대화 이력을 바로 넣는 기능이 없어서 archival에 넣는 식으로 우회했고 답을 제대로 받지 못했다고 한다.
+
+### 어떤 질문에서 전체 대화를 읽는 편이 나을까
 
 질문 유형별로 보면 이렇다(논문 Table 3). 위 여섯 줄이 gpt-4o-mini, 아래 여섯 줄이 gpt-4o이고, 여기서는 gpt-4o 줄을 본다. Delta는 full-context 대비 상대 변화율이다.
 
@@ -164,11 +182,15 @@ conclusion 부분을 보면 논문도 이건 그래프 기반 메모리의 초�
 
 ## **6. 지금 관점: 적용해볼 만한 부분**
 
+### 원문과 시점을 함께 보관하는 이유
+
 <span id="6-변경-이력을-서비스에-적용하는-법"></span>이 논문에서 제일 가져다 쓰고 싶은 건 무효화다. 모순이 생기면 지우지 않고 `t_invalid`만 찍는다. 그래프를 안 쓰더라도 사실마다 `t_valid`/`t_invalid` 두 필드만 붙이면 비슷하게 흉내 낼 수 있을 것 같다. 지우는 방식이 어떻게 되는지는 뒤에서 볼 Mem0에서 나온다.
 
 검색 결과에 `FACT (Date range: from - to)`처럼 유효 구간을 같이 주는 것도 쉽게 따라 할 수 있다. LongMemEval의 CP 3은 시간을 인덱스와 질의 쪽에서 풀었는데, Zep은 LLM에 넘기는 출력 형식에서도 푼다.
 
 원본을 에피소드로 남겨두는 것도 그대로 가져다 쓸 만하다. 성능 근거로는 DMR보다 LongMemEval 쪽을 믿는 게 맞을 것 같다.
+
+### 질의 시간에 포함되지 않는 쓰기 비용
 
 걸리는 것도 있다. 어시스턴트가 한 말을 기억하는 게 약하다. 안내나 추천을 많이 하는 챗봇이면 "아까 뭐라고 알려줬지"를 자주 묻는데, 그래프 추출만으로는 부족할 수 있다.
 

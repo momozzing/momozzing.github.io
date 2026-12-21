@@ -53,6 +53,8 @@ Experience-Following은 Harvard, University of Georgia, Michigan State, Universi
 
 ## **3. Addition of Memory**
 
+### 어떤 실행 기록을 기억에 넣을까
+
 <span id="3-어떤-경험을-추가해야-할까"></span><span id="31-setup"></span>에이전트 네 개를 쓴다. 하나는 통제용으로 만든 합성 에이전트고, 셋은 실제 에이전트다.
 
 - RegAgent (합성) : 데모를 보고 선형 함수의 출력을 회귀로 근사
@@ -71,6 +73,8 @@ RegAgent는 입력 벡터 `x`랑 근처 입력에 대한 과거 추측들을 받
 
 자동 평가기 C1~C3는 에이전트마다 다르다. RegAgent에서는 예측 오차 허용치를 1.6, 1.4, 1.2로 점점 좁힌 것이고, 나머지 셋에서는 C1이 GPT-4o-mini, C2가 GPT-4.1-mini, C3가 판정 데이터 300개로 파인튜닝한 GPT-4.1-mini 판정기다. Strict는 사람이 매번 보는 대신 출력을 정답과 비교해서 흉내 낸다.
 
+### 모든 시도를 저장하는 방식과 성공만 고르는 방식
+
 <span id="32-execution-quality-and-memory-size-jointly-determine-long-term-agent-performance"></span>전부 넣으면 나빠진다. 아래는 논문 Table 1이다. 네 에이전트에서 추가 전략별 성능과 최종 메모리 크기(레코드 수)를 쟀다. SR은 성공률(RegAgent는 오차 1 이내면 성공), ACC는 정확도다.
 
 ![Table 1 · 추가 전략별 성능과 메모리 크기](https://momozzing.github.io/assets/images/experience-following/table1-addition-strategies.png)
@@ -85,6 +89,8 @@ RegAgent는 입력 벡터 `x`랑 근처 입력에 대한 과거 추측들을 받
 
 노이즈가 있거나 품질이 낮은 걸 추가하면 오히려 메모리가 손해가 된다고 한다. 그래서 장기 성능은 실행 품질이랑 메모리 크기가 같이 정한다. C3처럼 판정기를 300개만으로 파인튜닝해도 다른 coarse 평가기나 Add all보다 낫다.
 
+### 검색한 경험을 얼마나 따라 할까
+
 <span id="33-experience-following-property"></span>질의마다 검색된 메모리 레코드와의 입력 유사도, 출력 유사도를 둘 다 재고, 질의 스트림 전체에 대해 누적 평균을 낸다.
 
 ![Figure 3 · 평가기별 입력 유사도와 출력 유사도](https://momozzing.github.io/assets/images/experience-following/fig3-input-output-similarity.png)
@@ -96,6 +102,8 @@ RegAgent는 입력 벡터 `x`랑 근처 입력에 대한 과거 추측들을 받
 이 상관관계를 experience-following이라고 부른다. GPT-4o나 DeepSeek-V3로 백본을 바꿔도 같은 패턴이 나온다. 지금 질의가 과거 예시랑 비슷할수록 에이전트는 검색된 경험을 더 그대로 따라 한다. 메모리가 커져서 경험이 다양해질수록, 새 질의랑 아주 비슷한 레코드가 검색될 확률도 커진다.
 
 RegAgent에서는 메모리가 커지면 입력·출력 유사도 상관이 거의 1(Pearson r ≈ 1)까지 간다. 반대로 고정 메모리에서는 데모를 베끼기보다 규칙을 추론하기 때문에, 노이즈 섞인 coarse 평가기보다 성능이 오히려 높게 나온다고 한다. Table 1의 RegAgent에서 고정 메모리 67.53은 C3의 67.35도 근소하게 앞선다. 좋은 경험을 넣으면 그대로 따라 하고, 나쁜 경험을 넣어도 그대로 따라 한다.
+
+### 잘못된 경험이 다음 실행으로 번지는 과정
 
 <span id="34-error-propagation-in-agent-memory"></span>잘못됐거나 노이즈가 섞인 레코드가 데모로 검색되면 지금 실행에 영향을 준다. 그 실행이 다시 메모리에 저장되면 오류가 다음 태스크로 넘어간다. 이걸 보려고, 추가 전략마다 검색 예시는 똑같이 쓰고 LLM 실행만 정답 출력으로 바꾼 "오류 없는 버전"이랑 비교한다.
 
@@ -110,6 +118,8 @@ RegAgent에서는 메모리가 커지면 입력·출력 유사도 상관이 거�
 메모리를 다시 쓰는 루프에서는 손실이 계속 쌓이는 것 같다. 뒤에서 볼 [Rate-Distortion 리뷰](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 비슷한 이야기가 다시 나온다.
 
 ## **4. Deletion of Memory**
+
+### 언제 어떤 기록을 지울까
 
 <span id="4-무엇을-지워야-할까"></span><span id="41-setup-for-memory-deletion-experiments"></span>삭제 전략은 세 가지다.
 
@@ -131,6 +141,8 @@ No del은 Table 1의 Strict와 같은 설정일 텐데 EHRAgent만 Table 1은 38
 2. History-based 삭제는 합성이 아닌 에이전트에서 성능이 오른다. EHRAgent 38.67 → 42.06, CIC-IoT 85.40 → 89.60. 지웠는데 좋아졌다. 합성 에이전트인 RegAgent는 70.95 → 69.80으로 조금 떨어진다.
 3. Combined가 메모리를 제일 많이 줄인다. EHRAgent에서 1,012 → 248(75% 감소)인데 성능은 42.34로 제일 높다.
 
+### 저장할 때 쓴 평가기로 삭제까지 맡기면
+
 C1 평가기로 추가한 경우에는 History-based가 AgentDriver(36.92 → 34.00)처럼 오히려 떨어지기도 한다. 평가기를 얼마나 믿을 수 있느냐에 따라 결과가 갈린다. 평가기별로 추가만 했을 때와 History-based 삭제를 했을 때를 나란히 놓으면 이렇다.
 
 ![Figure 5 · 평가기별 추가만 한 경우와 History-based 삭제 비교](https://momozzing.github.io/assets/images/experience-following/fig5-history-deletion-evaluators.png)
@@ -138,6 +150,8 @@ C1 평가기로 추가한 경우에는 History-based가 AgentDriver(36.92 → 34
 *[원문 Figure 5 · PDF 7쪽](https://arxiv.org/pdf/2505.16067v2#page=7) — 평가기별 추가만 한 경우와 History-based 삭제 비교.*
 
 빗금 없는 막대가 추가만 한 경우(Add Only), 빗금 막대가 History-based 삭제(Hist Del)다. 4o-mini(C1) 평가기는 EHRAgent에서는 삭제 뒤 올라가고 AgentDriver에서는 내려간다. 파인튜닝한 4.1-mini-FT는 두 에이전트 모두 삭제 전후가 비슷하다.
+
+### 좋은 경험도 다음 질문과 어긋나는 이유
 
 <span id="43-misaligned-experience-replay"></span>왜 지우면 좋아지는지를 본다. 어떤 레코드는 도움이 별로 안 되거나 해로운 안내를 준다는 가설이다. 처음에 평가기 필터를 통과했더라도, 지금 태스크 분포랑 맞지 않을 수 있다.
 
@@ -160,6 +174,8 @@ RegAgent에서는 이걸 직접 볼 수 있다. 예측값이랑 정답값 차이
 
 <span id="5-추가와-삭제를-함께-결정하기"></span>어려운 상황 두 가지를 본다.
 
+### 과제의 분포가 바뀐 뒤에도 옛 경험이 유용할까
+
 <span id="51-memory-management-with-task-distribution-shift"></span>EHRAgent랑 AgentDriver의 테스트셋 순서를 바꿔서 중간에 분포가 바뀌게 만든다.
 
 ![Figure 7 · 분포 변화 아래 성능 추이](https://momozzing.github.io/assets/images/experience-following/fig7-distribution-shift.png)
@@ -171,6 +187,8 @@ RegAgent에서는 이걸 직접 볼 수 있다. 예측값이랑 정답값 차이
 AgentDriver에서는 엄격한 평가로 추가만 한 버전(strict addition)이 분포 변화가 없는 버전보다도 좋았고, EHRAgent에서는 history-based가 combined보다 못했다. 그래서 분포가 바뀌는 실제 상황에서는 단순한 주기적 삭제가 성능을 안정시키는 데 도움이 될 수 있다고 한다.
 
 분포가 바뀌면 "예전에 결과가 좋았던 레코드"라는 기준이 흔들리니까 그런 것 같다.
+
+### 저장 공간에 상한을 둔 실험
 
 <span id="52-memory-management-with-resource-constraints"></span>메모리 용량을 초기 크기(EHRAgent 100, AgentDriver 180)로 고정한다. 주기적 삭제를 먼저 하고, 그래도 넘치면 평균 효용이 제일 낮은 레코드 하나만 지우도록 combined 정책을 바꾼다. 이렇게 하면 고정 메모리 버전보다 성능이 높다. 저장 공간이 작아도 관련 있고 품질 좋은 레코드만 남기면 된다.
 

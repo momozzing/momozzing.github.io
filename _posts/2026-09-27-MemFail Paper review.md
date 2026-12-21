@@ -42,6 +42,8 @@ MemFail은 UC Berkeley에서 만든 메모리 시스템 진단 벤치마크이�
 
 <span id="3-대화가-답변으로-이어지는-경로"></span><span id="31-three-operations-of-a-memory-system"></span>메모리 시스템을 요약(summarization), 저장(storage), 검색(retrieval) 세 연산을 이어 붙인 것으로 본다.
 
+### 기억이 잘못되는 네 가지 경로
+
 <span id="32-failure-modes"></span>연산마다 나오는 실패가 있다.
 
 1. Summary failure : 요약하다가 중요한 정보를 지우거나 망가뜨림
@@ -59,6 +61,8 @@ MemFail은 UC Berkeley에서 만든 메모리 시스템 진단 벤치마크이�
 앞에서 본 [Mem0 리뷰](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)의 DELETE 위험은 뒤의 Task 2에서 말하는 경우에 더 가깝다. 같이 있어도 되는 두 사실을 모순으로 보고 옛 사실을 덮어쓰는 것("overwrite the older fact")이다. 모순이라고 판단한 게 틀렸을 때 생긴다.
 
 4번은 메모리 시스템 바깥의 실패라서 참고용으로 재기만 한다. 기존 연구는 긴 대화 이력을 넣고 사용자 성격이나 선호를 추론하게 하면서, 이 네 가지를 섞어서 평가하고 구분하지 않았다고 한다.
+
+### 저장과 검색 중 어디에서 틀렸는지 확인하는 법
 
 <span id="33-compatibility-with-existing-memory-systems"></span>세 함수만 노출하면 평가할 수 있게 만들었다.
 
@@ -148,6 +152,8 @@ Easy와 Hard가 같은 엔티티와 조건을 쓴다. 그래서 성능 차이는
 
 그런데 이 그림에서 Coexisting-Facts 최하위는 SimpleMem(초록)이고 StructMem(보라)은 Mem0, A-MEM 다음이다. 본문 설명과 그림이 딱 맞지는 않는다.
 
+### 질문 유형마다 실패하는 단계가 다른 이유
+
 과제별로 실패가 갈린다.
 
 - Coexisting-Facts : 검색 실패. 대부분 시스템이 관련 사실을 전부 질문과 연결하지 못함
@@ -180,6 +186,8 @@ SimpleMem(위)과 StructMem(아래)의 내부 모델을 바꿔가며 잰 그림�
 다른 LLM 에이전트 분야는 모델이 좋아지면 벤치마크 성능도 오르는데, 메모리 시스템은 모델보다 구조에 묶여 있다는 게 논문의 해석이다.
 
 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)의 백본 민감도, [NEMORI 리뷰](https://momozzing.github.io/paper%20review/NEMORI-Paper-review/)의 "휴리스틱이 문제"와 이어진다.
+
+### 더 많은 토큰을 쓰면 정답도 늘어날까
 
 <span id="q3-what-does-memfail-reveal-about-the-tradeoff-between-performance-and-token-consumption"></span>토큰을 더 쓰면 어떻게 되는지 본다. 요약 실패가 병목인 과제(Persona-Retrieval, Conditional-Facts Hard)에서는 메모리에 토큰을 더 쓰면 대체로 성능이 오른다. 반대로 검색 과제는 토큰을 더 쓰면 떨어질 수도 있다. Coexisting-Facts에서 특히 그런데, 메모리를 크게 저장하면 의미 임베딩이 "오염"돼서 검색이 나빠진다고 한다.
 

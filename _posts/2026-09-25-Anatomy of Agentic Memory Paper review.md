@@ -66,6 +66,8 @@ A-MEM은 노트끼리 링크를 거는 구조라 그래프 쪽일 줄 알았는�
 
 <span id="4-포화와-채점-기반-모델과-비용의-영향"></span><span id="41-experimental-setup"></span>분류 네 갈래에 걸쳐 AMem, MemoryOS, Nemori, MAGMA, SimpleMEM, MemSkill 여섯 시스템을 고른다. 각 시스템은 기본 설정을 따르고, 에이전트 컨트롤러로 gpt-4o-mini와 Qwen-2.5-3B를 쓴다.
 
+### 벤치마크가 메모리 없이도 풀리는지 살피는 법
+
 <span id="42-benchmark-scalability-the-context-saturation-risk"></span>벤치마크 포화 문제다. 에이전트 메모리를 쓰는 이유는 유한한 컨텍스트 창을 넘어서 추론하려는 것이다. 그런데 컨텍스트 창이 128k에서 1M으로 늘어나면서 많은 벤치마크가 포화될 위험이 생겼다. 필요한 정보가 전부 프롬프트 하나에 들어가면 외부 메모리가 필요 없어 보인다.
 
 <span id="421-dimensions-of-limitation"></span>포화 위험을 세 가지 기준으로 본다.
@@ -83,6 +85,8 @@ A-MEM은 노트끼리 링크를 거는 구조라 그래프 쪽일 줄 알았는�
 모델 성능 대신 벤치마크 자체 통계로 매긴 추정치다. 포화 위험은 long-context LLM이 프롬프트에 다 넣고 풀 수 있을지를 가늠한 값이다. 외부 메모리가 꼭 필요하다고 나온 건 1M 토큰이 넘는 LongMemEval-M 하나다. LongMemEval-S는 "보통(경계)"이다.
 
 포화 위험은 겉보기 난이도보다 이런 구조적 특성이 long-context LLM이 감당할 수 있는 범위를 넘느냐로 정해진다는 게 논문 설명이다.
+
+### 대화 전체를 읽힌 점수와 비교하는 조건
 
 <span id="422-context-saturation-gap-as-an-empirical-diagnostic"></span>그래서 진단 지표를 하나 제안한다.
 
@@ -102,6 +106,8 @@ Zep은 ∆가 +11이다. LongMemEval-S는 대화가 10만 토큰이 넘는다(�
 
 논문은 양이 작고 구조가 얕은 데이터셋이면 full-context 베이스라인과 같이 평가해야 메모리 덕분에 좋아졌다고 말할 수 있다고 한다.
 
+### 단어가 겹친 답과 의미가 맞는 답의 순위
+
 <span id="43-llm-as-a-judge-evaluation"></span>F1과 의미가 어긋난다는 부분이다. F1, BLEU 같은 어휘 지표는 토큰이 얼마나 겹치는지를 본다. 에이전트 메모리처럼 정확히 찾아서 일관되게 종합해야 하는 과제에는 부족하다(insufficient).
 
 LoCoMo에서 여섯 아키텍처를 F1 순위와 LLM 판정(gpt-4o-mini) 순위로 각각 매겨 비교한다. 판정 프롬프트는 MAGMA, Nemori, SimpleMem 논문에서 하나씩 가져온 세 가지다. 아래 논문 Table 3에서 왼쪽 Lexical Metric의 Rank 열과 오른쪽 세 프롬프트 열의 괄호 속 순위를 비교하면 된다.
@@ -118,6 +124,8 @@ A-Mem은 F1은 0.116으로 5위인데 판정 순위는 세 프롬프트 모두 4
 
 LLM-as-a-judge가 프롬프트에 과적합되는 게 아니냐는 걱정도 있는데, 위 Table 3처럼 프롬프트 세 개에서 상대 순서가 거의 유지됐다. 그래도 프롬프트 설계는 조심해야 한다고 덧붙인다.
 
+### 모델을 바꾸면 메모리 형식은 얼마나 흔들릴까
+
 <span id="44-backbone-sensitivity-and-format-stability"></span>에이전트 메모리에서는 백본 모델이 질문에 답하는 것과 메모리 연산(갱신·통합)을 둘 다 해야 한다. 그래서 오래 쓰려면 출력 형식을 정확히 지켜야 한다. API 모델(gpt-4o-mini)과 오픈웨이트(Qwen-2.5-3B)에서 답변 점수와 메모리 연산 중 형식 오류율(JSON 깨짐, 없는 키 생성 등)을 잰 것이 논문 Table 4다. Format Error 열을 보면 된다.
 
 ![Table 4 · 백본별 답변 점수와 형식 오류율](https://momozzing.github.io/assets/images/anatomy/table4-format-error.png)
@@ -132,6 +140,8 @@ LLM-as-a-judge가 프롬프트에 과적합되는 게 아니냐는 걱정도 있
 - 그래프 기반·일화 기반 : 엔티티 추출, 관계 구성, 중복 제거 때문에 형식 오류가 크게 는다
 
 Table 4가 형식 오류를 센 시스템은 SimpleMem과 Nemori 두 가지다. Qwen-2.5-3B를 사용한 Nemori에서 30.38%는 구조화된 출력이 형식에서 벗어났지만 보조 파서가 복구한 비율이다. 같은 기준으로 gpt-4o-mini에서는 17.91%였다. 저장된 내용이 실제로 손상된 비율은 이 수치만으로 추정할 수 없다.
+
+### 기억을 쓰고 읽을 때의 시간과 토큰 비용
 
 <span id="45-system-performance-evaluation"></span>논문이 agency tax라고 부르는 부분이다. 정확도 말고 지연과 비용도 봐야 한다. 읽기만 하는 RAG랑 다르게 에이전트 메모리는 추출·갱신·통합 같은 유지보수 연산이 더 붙는다.
 

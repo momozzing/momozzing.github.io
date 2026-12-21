@@ -33,6 +33,8 @@ CoALA는 Princeton에서 만든 언어 에이전트 프레임워크 논문이다
 
 <span id="1-도구-목록만으로-에이전트를-설명하기-어려운-이유"></span>에이전트 연구는 빠르게 쌓였는데 용어가 제각각이다. 어떤 논문은 메모리를 말하고, 어떤 논문은 스킬을 말하고, 어떤 논문은 반성을 말한다. 서로 뭐가 같고 뭐가 다른지 비교할 공통 언어가 없다.
 
+### 계획·기억·도구 사용을 다시 분류하면
+
 에이전트를 Planning, Memory, Tool Use 세 가지로 나누는 정리가 많이 쓰이긴 한다. 출처는 Lilian Weng의 2023년 블로그 글 "LLM Powered Autonomous Agents"다. 논문이 아니라 블로그 글이다.
 
 논문도 이 글을 인용하는데, empirical survey(나와 있는 연구를 모아 정리한 글)로 분류하면서 자기랑 구분한다. CoALA는 부품 사이의 관계를 설명한다. 앞의 세 분류와 어떻게 대응하는지 내가 읽은 방식으로 정리해 봤다.
@@ -47,6 +49,8 @@ CoALA는 Princeton에서 만든 언어 에이전트 프레임워크 논문이다
 2. LLM 가중치랑 에이전트 코드 자체를 기억으로 본다.
 
 이걸 새로 발명하지는 않는다. 인지과학이랑 심볼릭 AI가 수십 년 동안 같은 문제(기억, 행동, 의사결정을 가진 시스템을 어떻게 조직할까)를 다뤄왔으니, 거기서 틀을 가져온다.
+
+### 언어 모델이 에이전트가 되는 지점
 
 다루는 대상부터 그림으로 나눈다.
 
@@ -79,6 +83,8 @@ AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식�
 
 ## **3. Connections between Language Models and Production Systems**
 
+### 문장을 바꾸는 규칙으로 본 프롬프트
+
 <span id="3-언어-모델과-생성-규칙의-접점"></span><span id="31-language-models-as-probabilistic-production-systems"></span>논문은 LLM을 확률적 production system으로 본다. production이 문자열을 조건에 따라 다른 문자열로 바꾸는 규칙이라면, LLM은 입력 문자열 뒤에 이어질 내용을 확률적으로 생성하는 production이다.
 
 <span id="32-prompt-engineering-as-control-flow"></span>이렇게 보면 프롬프팅 기법들은 production을 나열한 것이 된다. Table 1은 대표적인 프롬프팅 기법을 production 순서로 옮겨 적은 표다.
@@ -93,6 +99,8 @@ AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식�
 
 프롬프트 엔지니어링을 그때그때 쓰는 요령 대신 제어 흐름 설계로 보는 관점이다.
 
+### 한 번의 호출에서 행동의 반복으로
+
 <div class="paper-anchor"><span id="33-towards-cognitive-language-agents"></span></div>
 
 1. LLM 호출 하나(A)는 프롬프트 구성 → 호출 → 출력 파싱 → 실행이다.
@@ -106,6 +114,8 @@ AI 쪽에서는 Allen Newell이 사람의 문제 풀이를 표현하는 형식�
 ReAct가 딱 3번이었다.
 
 ## **4. Cognitive Architectures for Language Agents (CoALA): A Conceptual Framework**
+
+### 에이전트의 기억과 행동을 한눈에 보기
 
 <span id="4-coala가-기억과-행동을-연결하는-방법"></span>CoALA는 언어 에이전트를 기억, 행동 공간, 의사결정 세 가지로 정의한다. LLM은 이 아키텍처의 중심 부품이지 전부는 아니다.
 
@@ -128,6 +138,8 @@ A는 장기 기억 3종(procedural, semantic, episodic)과 working memory, 그�
 
 ReAct가 thought를 action space에 넣었던 걸 프레임워크 전체로 넓힌 것 같다.
 
+### 경험과 지식, 절차를 어디에 저장할까
+
 <span id="41-memory"></span>LLM은 stateless다. 호출 사이에 아무것도 기억하지 않는다. 에이전트가 여러 스텝을 이어가려면 기억 모듈이 필요하고, CoALA는 이걸 4종으로 나눈다.
 
 Working memory는 지금 의사결정 사이클에서 쓰는 정보를 담는다. 지각 입력, 목표, 중간 추론 결과가 여기 있고, 매 LLM 호출의 프롬프트가 여기서 만들어진다. 나머지 셋은 장기 기억이다.
@@ -139,6 +151,8 @@ Working memory는 지금 의사결정 사이클에서 쓰는 정보를 담는다
 Reflexion의 반성문은 경험 기록처럼 보이는데, 논문은 실패한 에피소드(일화)를 보고 뽑아낸 지식이라서 의미 기억에 넣는다.
 
 절차 기억에는 LLM의 가중치와 에이전트의 소스 코드도 들어간다. 그래서 에이전트가 자기 코드를 고치는 건 절차 기억에 쓰는 행동이 된다.
+
+### 외부 행동과 기억을 읽고 쓰는 내부 행동
 
 <span id="42-grounding-actions"></span>grounding은 외부 행동을 실행하고 환경의 피드백을 텍스트로 바꿔 working memory에 넣는다. 바깥 세계와의 상호작용을 관찰도 행동도 텍스트인 "텍스트 게임"처럼 단순하게 만든다고 한다.
 
@@ -154,6 +168,8 @@ Reflexion의 반성문은 경험 기록처럼 보이는데, 논문은 실패한 
 4. 절차 기억에 에이전트 코드 수정
 
 4번이 제일 위험하다. 논문도 절차 기억에 쓰는 건 일화·의미 기억에 쓰는 것보다 훨씬 위험하다고 적어둔다. 기억을 지우거나 고치는 학습(unlearning)은 아직 거의 연구가 안 됐다고 한다.
+
+### 관찰한 뒤 다음 행동을 선택하는 순서
 
 <span id="46-decision-making"></span>에이전트의 동작은 사이클의 반복이다.
 
@@ -187,6 +203,8 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 
 <span id="6-설계에서-달라지는-선택"></span>6장은 프레임워크에서 뽑은 실천 방향이다. 전부 "~를 넘어 생각하라(thinking beyond)" 형식이다.
 
+### 코드와 모델이 나누어 맡는 절차
+
 <span id="modular-agents-thinking-beyond-monoliths"></span>RL(강화학습)에는 MDP(마르코프 결정 과정)라는 이론과 OpenAI Gym이라는 표준 인터페이스가 있다. 에이전트에도 Memory, Action, Agent 같은 표준 클래스가 필요하다는 주장이다. 산업 쪽에는 팀마다 따로 에이전트를 만드는 대신 회사 공용 에이전트 라이브러리 하나를 유지하라고 권한다.
 
 절차 기억의 두 형태도 구분한다.
@@ -195,6 +213,8 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 - LLM : 유연하지만 속을 알 수 없음
 
 코드는 LLM의 한계를 보완하는 일반 알고리즘에 아껴 쓰는 게 좋다. 예로 자기회귀 생성이 앞만 보는 걸 보완하는 트리 탐색을 든다.
+
+### 쇼핑 도우미에 필요한 기억부터 정하기
 
 <span id="agent-design-thinking-beyond-simple-reasoning"></span>설계 순서를 준다.
 
@@ -212,6 +232,8 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 
 <span id="structured-reasoning-thinking-beyond-prompt-engineering"></span>저수준 문자열 조작 대신 구조화된 출력으로 working memory 변수를 갱신하는 쪽을 권한다. 반대 방향도 있다. 에이전트에서 검증된 추론 형식(self-evaluation, reflection)이 LLM 학습 데이터에 들어가 모델 자체를 바꿀 거라는 예상이다.
 
+### 검색과 학습이 장기 기억을 다루는 차이
+
 <span id="long-term-memory-thinking-beyond-retrieval-augmentation"></span>RAG는 사람이 쓴 문서를 읽기만 한다. 에이전트의 기억은 스스로 만든 내용을 읽고 쓴다. 평생 학습 경로는 이렇게 그린다.
 
 1. 교과서(의미 기억)로 시작한다.
@@ -220,6 +242,8 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 4. 코드 라이브러리(절차 기억)로 모은다.
 
 <span id="learning-thinking-beyond-in-context-learning-or-finetuning"></span>학습을 "장기 기억에 쓰기" 전체로 넓히면, 자기 코드를 고치는 메타 학습까지 들어온다.
+
+### 어떤 행동까지 허용할 것인가
 
 <span id="action-space-thinking-beyond-external-tools-or-actions"></span>행동 공간은 명시적으로 정의해야 한다. 행동 공간이 클수록 할 수 있는 건 많지만 의사결정이 어려워진다. 그래서 과제를 푸는 최소 행동 공간이 낫다.
 
@@ -238,11 +262,15 @@ Reflexion은 이 표에 없는데, 4.5절 설명대로라면 의미 기억 + lea
 
 <span id="7-분류의-경계와-남는-문제"></span>7장은 프레임워크를 놓고 보면 드러나는 풀리지 않은 질문들이다. 2023년의 질문인데 대부분 아직도 질문이다.
 
+### 에이전트와 환경의 경계를 어디에 그을까
+
 <span id="llms-vs-vlms"></span>추론은 언어로만 해야 하나? 관찰을 캡셔닝 모델로 텍스트로 바꾸는 모듈형과, 이미지를 VLM(이미지와 텍스트를 같이 받는 모델)의 표현 공간에 바로 투영하는 통합형이 있다. 논문은 둘 다 "비언어 모달리티를 추론 모델의 언어 영역으로 토크나이징하는 방식의 차이"로 본다.
 
 <span id="internal-vs-external"></span>에이전트와 환경의 경계는 어디인가? Wikipedia는 의미 기억인가 외부 환경인가? 논문은 통제할 수 있는지와 얼마나 묶여 있는지로 답한다. 위키는 다른 사용자가 언제든 바꿀 수 있으니 외부 환경이다.
 
 <span id="physical-vs-digital"></span>동물은 한 번 살지만 디지털 에이전트는 리셋과 병렬 복제가 된다. 웹페이지 백만 개를 열어보는 탐색도 가능하니, 사람 인지에서 가져온 지금의 의사결정과는 다른 형태가 나올 수 있다.
+
+### 모델이 강해지면 구조의 역할은 줄어들까
 
 <span id="learning-vs-acting"></span>대부분의 에이전트는 학습하는 시점이 정해져 있다(실패하면 반성, 세션 끝에 저장). 생물은 언제 무엇을 배울지도 고른다. 학습을 의사결정 사이클의 선택지로 두고, 적절한 때로 미루기도 하는 에이전트를 다음 단계로 본다.
 

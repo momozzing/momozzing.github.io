@@ -52,6 +52,8 @@ MemMachine은 MemVerge, Inc.에서 만든 오픈소스 메모리 시스템이다
 
 에이전트, Python SDK, MCP 서버가 REST API·SDK로 붙는다. 일화 메모리는 working memory(단기)와 persistent memory(장기)로 나뉘고, 프로필 메모리는 semantic memory 쪽에 있다. 저장소는 PostgreSQL(pgvector), SQLite, Neo4j를 쓴다.
 
+### 들어온 메시지를 단기와 장기 기억에 반영하기
+
 <span id="42-data-ingestion"></span>메시지 하나(대화 턴 하나)를 Episode라는 단위로 저장한다. 보낸 쪽, 타임스탬프, 세션 ID, 사용자 정의 메타데이터가 붙는다. 원본 저장소에 넣으면서 동시에 일화 메모리와 프로필 메모리로 보내 색인한다.
 
 <span id="43-short-term-memory"></span>논문은 단기 쪽을 STM(Short-Term Memory)이라고 부른다. STM은 최근 에피소드를 정해진 개수만큼 들고 있으면서 LLM으로 세션 요약을 만든다. 검색 없이 바로 최근 문맥을 쓸 수 있다.
@@ -59,6 +61,8 @@ MemMachine은 MemVerge, Inc.에서 만든 오픈소스 메모리 시스템이다
 <span id="44-long-term-memory"></span>장기 쪽은 LTM(Long-Term Memory)이다. STM 창을 벗어난 에피소드는 LTM으로 넘어가 문장 단위로 쪼개고, 원래 에피소드의 메타데이터와 연결해 문장마다 임베딩해서 저장한다.
 
 <span id="45-memory-search-and-recall"></span>검색은 STM을 먼저 보고, LTM에서 문장 임베딩으로 찾은 뒤 원래 에피소드로 거슬러 올라가는 순서다. STM과 겹치는 에피소드는 빼고 시간순으로 정렬해서 돌려준다.
+
+### 검색한 발화에 앞뒤 대화를 붙이는 이유
 
 <span id="46-contextualization"></span>대화 메모리 검색이 어려운 이유를 이렇게 설명한다. 맥락상 중요한 에피소드가 질의와 임베딩이 꽤 다를 수 있다. 일반 RAG 문서는 청크 하나하나가 어느 정도 혼자 말이 되는데, 대화 턴은 서로 강하게 의존한다. 예를 들어 "그 식당 추천" 관련 질문에 답하려면, 추천이 들어 있는 턴 말고도 무엇을 왜 물었고 어떤 제약이 있었는지 나온 주변 턴이 필요하다.
 
@@ -77,6 +81,8 @@ MemMachine은 MemVerge, Inc.에서 만든 오픈소스 메모리 시스템이다
 
 앞 1개, 뒤 2개로 비대칭인 건 대화에서 답이 질문 뒤에 오니까 뒤쪽을 더 보는 것 같다. 이웃 턴을 같이 꺼내는 장치는 뒤에서 볼 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)에서도 다시 나온다.
 
+### 대화에서 사용자 프로필을 따로 만드는 법
+
 <span id="47-profile-memory-semantic-memory"></span>일화 메모리가 원시 상호작용을 그대로 두는 거라면, 프로필 메모리는 사용자 속성을 요약해서 모아둔다.
 
 - 사용자가 스스로 밝힌 인구통계 정보
@@ -91,6 +97,8 @@ LLM 추출은 여기서만 쓴다. 원문은 일화 메모리에 남아 있으�
 
 <span id="5-검색-전략을-정하는-에이전트"></span>다중홉 질의를 위해서 에이전트를 따로 둔다.
 
+### 첫 검색만으로 다음 검색어를 알 수 없는 이유
+
 <span id="51-the-late-binding-problem"></span>논문 예시는 이렇다. Acme의 CEO(Person X)를 찾고, 그 배우자 Person Y를 찾고, Person Y의 고용주 Company Z를 찾아야 한다. 질의 시점에는 원래 질의 문자열밖에 없다. 그 임베딩은 "Acme", "CEO", "company" 같은 표면 단어 근처에 모여 있어서, 중간 엔티티를 모르면 Company Z까지 갈 방법이 없다.
 
 논문은 이게 임베딩 모델 탓이 아니고 다중홉 사슬 자체의 구조 문제라서, 한 번의 벡터 검색으로는 풀 수 없다고 한다.
@@ -101,6 +109,8 @@ LLM 추출은 여기서만 쓴다. 원문은 일화 메모리에 남아 있으�
 - 지식그래프 순회 : 정확히 풀긴 하는데 그래프를 미리 만드는 게 비싸고 정보 손실이 있음
 
 반복 검색으로 이 문제를 푸는 방식은 뒤에서 볼 ReFind에서도 나온다.
+
+### 도구와 검색 전략을 고르는 과정
 
 <span id="52-architecture"></span>해법은 도구 트리다. `ToolSelectAgent`가 질의를 보고 셋 중 하나로 보낸다.
 
@@ -122,6 +132,8 @@ LLM 추출은 여기서만 쓴다. 원문은 일화 메모리에 남아 있으�
 
 <span id="55-multi-query-reranking"></span>마지막 재랭킹에 원래 질의만 쓰지 않고, 중간에 다시 쓴 질의와 하위 질의까지 이어 붙여서 넣는다. 중간 단계에서만 필요한 사실도 순위에서 밀리지 않게 하려는 장치다.
 
+### 여러 단서를 잇는 질문에서 얻은 성능
+
 <span id="56-benchmark-results"></span>다중홉 에이전트 결과다. 정확도는 LLM 판정 점수이고, 세 가지 방식을 비교한다. 메모리 없이 전체 텍스트를 LLM에 넣는 베이스라인, 기본 MemMachine 검색, Retrieval Agent다. 논문 Table 3이다. 벤치마크별로 Acc.가 정확도, Recall이 정답 근거 재현율이고, 맨 오른쪽 Baseline 열이 전체 텍스트 베이스라인이다.
 
 ![Table 3 · 벤치마크별 Retrieval Agent 결과](https://momozzing.github.io/assets/images/memmachine/table3-retrieval-agent-results.png)
@@ -131,6 +143,8 @@ LLM 추출은 여기서만 쓴다. 원문은 일화 메모리에 남아 있으�
 HotpotQA hard 500문항(답변 모델 gpt-5-mini)에서 Retrieval Agent는 93.2%다. 기본 MemMachine 검색은 91.2%, 전체 텍스트 베이스라인은 93.0%였다.
 
 WikiMultiHop에서 질문들의 문맥을 한 저장소에 무작위로 섞어 넣은 조건에서는 Retrieval Agent가 92.6%, 기본 MemMachine이 87.4%다. 전체 텍스트 베이스라인은 96.7%로 더 높다. Table 3에서 전체 이력이 유리한 조건도 있지만 MRCR은 전체 입력 32.3%에 메모리 사용 79.6%와 81.4%, EpBench의 GPT-4o-mini는 50.1%에 71.4%와 73.3%다. 문맥이 들어간다는 사실만으로 어느 쪽이 이길지 알기 어렵다.
+
+### 추가 토큰을 들여 에이전트를 쓸 만한 경우
 
 <span id="57-token-cost-analysis"></span>라우팅과 전략 실행에 LLM 호출이 더 들어간다. 바로 기본 검색으로 가는 질의는 라우팅 호출 비용만 들고, ChainOfQuery는 반복 3번 제한이 있어서 비용에 상한이 있다고 한다.
 
@@ -147,6 +161,8 @@ WikiMultiHop에서 질문들의 문맥을 한 저장소에 무작위로 섞어 �
 <span id="7-평가-데이터와-비교-조건"></span>벤치마크(LoCoMo, LongMemEval_S. HotpotQA·WikiMultiHop·EpBench는 5.6의 Retrieval Agent 실험에서 따로 쓴다), 평가 지표, 실험 환경, 비교 시스템을 정리한다. 비교 시스템 중 Mem0는 직접 다시 돌렸고, Zep, Memobase 등은 발표된 수치를 가져왔다.
 
 ## **8. Results and Analysis**
+
+### LoCoMo에서 기존 시스템과 비교한 성적
 
 <span id="8-검색-설정과-답변-품질"></span><span id="81-locomo-benchmark-results"></span>LoCoMo 점수는 judge LLM(gpt-4o-mini)이 답을 정답과 비교해 0/1로 매긴 점수의 평균이다. 논문 Table 10이다. 왼쪽 두 열이 답변 모델(Eval-LLM)과 모드이고, Overall 열이 전체 점수다.
 
@@ -166,6 +182,8 @@ abstract에 나온 0.9169는 제일 좋은 조합(gpt-4.1-mini, agent 모드) �
 
 Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domain은 Memobase가 0.7717로 더 높다(MemMachine 0.7083). 논문은 타임스탬프를 고려한 검색으로 개선할 수 있다고 본다. 그리고 gpt-4.1-mini agent 모드에서는 Temporal이 0.9159까지 올라가서, 시간 추론은 답변 모델 능력에 많이 좌우된다고 한다.
 
+### 입력 토큰과 응답 시간은 얼마나 줄었을까
+
 <span id="83-efficiency-analysis"></span>효율도 같이 보고한다.
 
 - 입력 토큰 : Mem0 대비 약 80% 절감 (LoCoMo, memory 모드, 4.20M vs 19.21M)
@@ -182,6 +200,8 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 
 표대로 계산하면 4.20M / 19.21M로 약 78% 절감이다.
 
+### LongMemEval에서 검색 설정을 하나씩 바꾼 결과
+
 <span id="84-longmemevals-ablation-study"></span>LongMemEval_S는 앞에서 본 [LongMemEval](https://momozzing.github.io/paper%20review/LongMemEval-Paper-review/)에서 질문마다 약 115k 토큰짜리 대화 이력을 붙인 버전이다. 500문항 전체에서 설정을 하나씩 바꿔가며 쟀고, 최고 점수는 93.0%다.
 
 설정 조합별 점수는 논문 Table 12다. C5~C17이 설정 ID이고, 맨 오른쪽 LLM Score 열이 500문항 점수다.
@@ -195,6 +215,8 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 ![Table 13 · LongMemEval_S 최적화별 기여](https://momozzing.github.io/assets/images/memmachine/table13-longmemeval-ablation.png)
 
 *[원문 Table 13 · PDF 13쪽](https://arxiv.org/pdf/2604.04853v1#page=13) — LongMemEval&#95;S 최적화별 기여.*
+
+### 모델과 프롬프트를 함께 비교해야 하는 이유
 
 검색 쪽 항목 하나하나가 저장 쪽(문장 청킹 +0.8%p)보다 크다.
 
@@ -212,6 +234,8 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 
 8.4의 ablation을 다시 정리한다. 검색 쪽 개선을 다 합한 효과가 저장 쪽(문장 청킹)보다 훨씬 크다고 한다.
 
+### 모델과 사용자에 맞춰 조정할 부분
+
 <span id="92-modelprompt-co-optimization"></span>모델을 바꿀 때 프롬프트를 그대로 가져다 쓰지 말고, 답변 모델이 바뀌면 프롬프트를 다시 평가해야 한다고 한다.
 
 <span id="93-the-role-of-personalization"></span>일화 메모리는 무슨 일이 있었는지, 프로필 메모리는 사용자가 어떤 사람인지를 맡아서 세션이 바뀌어도 개인화를 이어간다고 한다.
@@ -221,6 +245,8 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 <span id="95-single-agent-vs-multi-agent-memory"></span>여러 에이전트가 메모리를 공유하면 같은 정보를 다시 모으지 않아도 되고, 에이전트 사이에 넘길 때 문맥을 잃지 않는다고 한다.
 
 <span id="96-privacy-and-data-sovereignty"></span>임베딩 모델과 LLM을 로컬에서 돌리면 데이터가 밖으로 나가지 않는다. 자체 호스팅이라 로컬 모델과 외부 API를 코드 수정 없이 바꿔 쓸 수 있다고 한다.
+
+### 비교 실험에서 확인하기 어려운 부분
 
 <span id="97-limitations-and-threats-to-validity"></span>논문이 밝힌 한계다. 점수는 답변 모델, 프롬프트 템플릿, 제공자 쪽 모델 업데이트에 따라 달라진다. 시스템 간 비교는 직접 다시 돌린 결과와 발표된 수치를 섞은 거다. ablation은 차원을 하나씩 따로 바꾼 거라 차원끼리 상호작용은 안 봤고, 일부 설정은 일부 문항으로 먼저 돌린 다음 500문항으로 늘렸다. 그래서 일반적인 성능 보장보다는 평가한 설정 안에서의 근거로 봐달라고 한다.
 
@@ -233,6 +259,8 @@ Temporal과 Open-domain에서 진다. Temporal은 Memobase가 0.8505, Open-domai
 Ground truth preserved 행에서 Mem0이 Partial인 건 논문 Table 16의 평가다. 위에서 Mem0이 원문을 버린다고 한 것과는 기준이 다르다. 메시지당 LLM 호출이 Low라는 게 다른 검색형 시스템과 다른 점이다.
 
 앞에서 본 [Anatomy 리뷰](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서는 A-Mem 구축에 15시간, Nemori 형식 오류 30%가 나왔는데, 둘 다 쓰기 단계 LLM 호출에서 생긴 문제였다. 호출이 적으면 이런 위험도 줄어든다.
+
+### 기억을 붙여도 이득이 적은 과제
 
 <span id="99-when-memory-helps-and-when-it-doesnt"></span>논문이 이걸 절을 따로 두고 적었다.
 

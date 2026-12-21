@@ -44,6 +44,8 @@ ReAct의 Thought → Action → Observation 루프에 실패에서 배우는 단
 
 ## **3. Reflexion: reinforcement via verbal reflection**
 
+### 시도가 끝날 때 세 역할이 남기는 기록
+
 <span id="3-행동하는-모델과-평가하는-모델"></span>프레임워크는 모듈 3개와 메모리로 구성된다.
 
 1. Actor : 텍스트와 행동을 생성하는 LLM. CoT나 ReAct를 그대로 Actor로 쓴다
@@ -63,6 +65,8 @@ Evaluator는 꼭 LLM이 아니다. 추론은 정답 문자열 비교, ALFWorld�
 
 *[원문 Figure 2 · PDF 4쪽](https://arxiv.org/pdf/2303.11366v4#page=4) — Reflexion 구조와 알고리즘.*
 
+### 점수를 다음 행동에 쓸 피드백으로 바꾸기
+
 알고리즘은 단순하다. 시도하고, 평가하고, 실패면 반성문을 메모리에 추가하고, 통과하거나 max trial에 걸릴 때까지 반복한다.
 
 논문은 반성문이 스칼라 reward보다 정보가 많다고 본다. RL의 reward는 "0점이었다"만 알려주지만, 반성문은 "어디서 무엇을 잘못했고 대신 뭘 해야 하는지"를 알려준다. 이게 논문 제목의 verbal reinforcement다.
@@ -76,6 +80,8 @@ Evaluator는 꼭 LLM이 아니다. 추론은 정답 문자열 비교, ALFWorld�
 ## **4. Experiments**
 
 <span id="4-게임과-질의응답-코딩에서의-차이"></span>의사결정, 추론, 코딩 세 도메인에서 실험한다.
+
+### ALFWorld에서 열두 번의 시도 동안 줄어든 실패
 
 <span id="41-sequential-decision-making-alfworld"></span>ReAct 리뷰에서 봤던 그 텍스트 집안일 시뮬레이터다. Actor로 ReAct를 쓰고 Reflexion을 얹었다. 같은 행동을 3번 넘게 반복하거나 행동이 30번을 넘으면 실패로 보고 반성하게 하는 간단한 휴리스틱을 Evaluator로 쓴다.
 
@@ -91,6 +97,8 @@ Evaluator는 꼭 LLM이 아니다. 추론은 정답 문자열 비교, ALFWorld�
 
 1. 긴 trajectory 초반의 실수를 반성으로 찾아내는 것
 2. "어디를 이미 뒤져봤는지"를 여러 trial에 걸쳐 기억해서 방을 차례대로 수색하는 것
+
+### HotpotQA에서 다시 풀기와 반성문 쓰기의 차이
 
 <span id="42-reasoning-hotpotqa"></span>HotpotQA(위키피디아 문서 여러 개를 거쳐 답하는 multi-hop QA)에서 100문제를 뽑아 추론이 좋아지는지 본다. 피드백은 exact match(정답 문자열과 일치하는지)의 binary 신호뿐이고, 반성문이 이 빈약한 신호를 키워준다.
 
@@ -114,6 +122,8 @@ ablation도 있다. 반성문 없이 직전 trajectory만 컨텍스트에 넣어
 
 기억을 주는 것과 교훈을 주는 것은 다르다.
 
+### 직접 만든 테스트로 코드를 고친 결과
+
 <span id="43-programming"></span>HumanEval, MBPP(둘 다 함수 하나를 짜는 Python 코딩 벤치마크)와 이를 Rust로 옮긴 버전, 그리고 LeetcodeHardGym으로 본다. LeetcodeHardGym은 이 논문이 새로 만든 벤치마크로, GPT-4 사전학습 컷오프(2022-10-08) 이후 나온 Leetcode hard 문제 40개다.
 
 코딩은 Reflexion에게 유리한 도메인이다. 스스로 unit test를 만들어 실행하면 근거 있는 내부 피드백을 얻을 수 있기 때문이다.
@@ -134,6 +144,8 @@ HumanEval Python에서 pass@1 91.0으로 당시 SOTA였던 GPT-4(80.1)를 크게
 
 MBPP Python은 77.1로 GPT-4(80.1)보다 낮다. 원인은 자기가 만든 테스트의 신뢰도라고 한다. 테스트를 다 통과했는데 실제로는 틀린 코드일 확률(false positive)이 HumanEval은 1.4%인데 MBPP는 16.3%나 된다.
 
+### 어떤 테스트가 틀린 코드를 통과시켰을까
+
 Table 2는 HumanEval·MBPP에서 base와 Reflexion의 정확도, 그리고 자체 생성 테스트의 오판 비율을 같이 보여준다.
 
 ![Table 2 · 정확도와 자체 생성 테스트 성능](https://momozzing.github.io/assets/images/reflexion/table2-test-generation.png)
@@ -143,6 +155,8 @@ Table 2는 HumanEval·MBPP에서 base와 Reflexion의 정확도, 그리고 자�
 FP 열이 "테스트는 통과했는데 코드는 틀린" 비율이다. Python 두 벤치마크 중 FP가 큰 MBPP Python에서만 Reflexion이 Base보다 낮다.
 
 테스트가 틀린 코드를 통과시키면 반성할 기회 자체가 없다.
+
+### 어려운 Rust 문제 50개에서 테스트와 반성을 하나씩 빼면
 
 Table 3은 HumanEval Rust에서 가장 어려운 50문제로 테스트 생성과 반성을 하나씩 뺀 ablation이다. 모델은 GPT-4.
 
@@ -183,6 +197,8 @@ ReAct는 LangChain `create_agent` 한 줄로 만들 수 있었는데, Reflexion�
 
 LangChain 공식 블로그 [Reflection Agents](https://www.langchain.com/blog/reflection-agents)는 이 계열을 Basic Reflection(생성과 비평 반복), Reflexion(비평을 구조화하고 검색 근거를 붙임), LATS(트리 탐색까지 붙인 방법) 순서로 정리해뒀다.
 
+### 답변과 자기 평가를 한 번에 받기
+
 아래는 블로그가 링크한 [공식 노트북](https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/reflexion/reflexion.ipynb)에서 출력 스키마와 그래프 조립만 일부 발췌한 것이다.
 
 원본은 지금은 사라진 `MessageGraph` 기반이라 그래프 부분은 현재 API(`StateGraph` + `add_messages`)로 바꿔 적었다.
@@ -206,6 +222,8 @@ class ReviseAnswer(AnswerQuestion):
 ```
 
 한 번의 호출에서 답변, 부족한 점(missing), 과한 점(superfluous), 검색 쿼리가 구조체로 같이 나온다. 수정 단계에서는 인용(references)까지 필드로 강제한다.
+
+### 초안과 수정을 반복하는 그래프
 
 ```python
 from typing import Annotated
@@ -233,6 +251,8 @@ def event_loop(state: State):
 builder.add_conditional_edges("revise", event_loop, ["execute_tools", END])
 graph = builder.compile()
 ```
+
+### 별도 평가자 없이 수정을 끝내는 기준
 
 논문과 맞춰 보면 `draft`·`revise` 노드가 Actor, 스키마의 reflection 필드가 Self-Reflection, `execute_tools`의 웹 검색이 반성의 근거(논문 코딩 실험에서는 unit test), `MAX_ITERATIONS`가 max trials다.
 

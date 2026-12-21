@@ -45,6 +45,8 @@ HippoRAG는 Ohio State University와 Stanford에서 만든 RAG 방법이다. 202
 
 ## **2. HippoRAG**
 
+### 해마의 기억 원리를 검색에 적용하는 법
+
 <span id="2-해마-색인에서-가져온-아이디어"></span><span id="21-the-hippocampal-memory-indexing-theory"></span>Teyler와 Discenna(1986)의 해마 색인 이론에서 설계를 가져왔다. 사람의 장기기억은 두 가지를 해낸다고 본다.
 
 - Pattern separation : 서로 다른 경험이 서로 다른 표현으로 저장되게 함
@@ -63,12 +65,16 @@ HippoRAG는 Ohio State University와 Stanford에서 만든 RAG 방법이다. 202
 - 해마주위 영역 → 검색 인코더
 - pattern completion → Personalized PageRank
 
+### 문서에서 개체와 관계를 뽑아 색인하기
+
 <span id="23-detailed-methodology"></span>먼저 오프라인 색인이다. 명령어 튜닝 LLM `L`과 검색 인코더 `M`으로 구절들을 처리한다.
 
 1. 구절에서 개체명을 먼저 뽑고, 그 개체명을 OpenIE(정해진 스키마 없이 문장에서 주어-관계-목적어 트리플을 뽑는 작업) 프롬프트에 넣어서 트리플을 뽑는다. 1-shot 프롬프팅이고, 트리플에는 개체명 말고 개념(명사구)도 들어간다
 2. 인코더로 동의어 엣지를 추가한다. 두 엔티티의 코사인 유사도가 임계값 `τ`를 넘으면 잇는다
 
 두 단계로 나눈 건 일반성과 개체명 편향 사이에서 균형을 맞추려고 그랬다고 한다. 동의어 엣지는 색인에 엣지를 더 넣어서 pattern completion이 더 잘 되게 한다고 본다.
+
+### 질문과 연결된 근거를 그래프에서 찾기
 
 다음은 온라인 검색이다.
 
@@ -89,6 +95,8 @@ PPR이 그래프 경로를 탐색하고 관련 부분그래프를 찾아주니�
 
 ## **4. Results**
 
+### 한 번의 검색으로 근거를 얼마나 찾을까
+
 <span id="4-검색-순위와-답변-정확도-비교"></span>단일 단계 검색부터 보자. 세 데이터셋 dev 1,000문항에서 잰 recall@5(상위 5개 안에 근거 구절이 든 비율)다. 논문 Table 2에서 R@5 열을 보면 된다. 위쪽 여덟 줄이 베이스라인, 아래 두 줄이 HippoRAG다.
 
 ![Table 2 · 단일 단계 검색 성능](https://momozzing.github.io/assets/images/hipporag/table2-single-step-retrieval.png)
@@ -97,6 +105,8 @@ PPR이 그래프 경로를 탐색하고 관련 부분그래프를 찾아주니�
 
 2Wiki에서 68.2 → 89.1로 20.9점 올랐다. abstract의 "최대 20%"가 여기서 나온 거다. HotpotQA에서는 진다(77.7 vs 79.3). 논문은 HotpotQA가 지식 통합이 별로 필요 없는 데이터셋이고, 개념과 맥락 사이의 절충 문제도 있다고 한다.
 
+### 같은 질문을 여러 번 검색하면 달라지는 점
+
 반복 검색과 결합하면 더 오른다. 아래는 IRCoT(추론 한 단계마다 검색을 다시 하는 반복 검색 방법)의 검색기를 바꿔 가며 잰 결과다(논문 Table 3). 맨 오른쪽 Average R@5 열을 보면 IRCoT + BM25가 66.4, IRCoT + ColBERTv2가 70.0, IRCoT + HippoRAG (ColBERTv2)가 78.2다.
 
 ![Table 3 · 다단계 검색 성능](https://momozzing.github.io/assets/images/hipporag/table3-multi-step-retrieval.png)
@@ -104,6 +114,8 @@ PPR이 그래프 경로를 탐색하고 관련 부분그래프를 찾아주니�
 *[원문 Table 3 · PDF 6쪽](https://arxiv.org/pdf/2405.14831v3#page=6) — 다단계 검색 성능.*
 
 반복 검색과 같이 쓸 수 있다. 논문 본문에 따르면 IRCoT 안에서 검색기로 HippoRAG를 쓰면 R@5가 MuSiQue에서 4%, 2Wiki에서 18% 정도 더 오른다.
+
+### 검색의 이득이 최종 답변에도 남을까
 
 QA 성능은 이렇다. 검색 결과를 읽기 모델에 넣고 답한 EM과 F1이다(논문 Table 4). 맨 오른쪽 Average 열이 세 데이터셋 평균이다.
 
@@ -123,11 +135,15 @@ QA 성능은 이렇다. 검색 결과를 읽기 모델에 넣고 답한 EM과 F1
 
 *[원문 Table 5 · PDF 7쪽](https://arxiv.org/pdf/2405.14831v3#page=7) — HippoRAG 구성요소 분석.*
 
+### 관계를 추출하는 모델을 바꾼 실험
+
 먼저 OpenIE 모델을 바꿔 봤다. OpenIE Alternatives 세 줄의 맨 오른쪽 평균 R@5를 기본 설정(72.9)과 비교하면 된다.
 
 전용 OpenIE 모델(REBEL)을 쓰면 크게 떨어진다. GPT-3.5는 REBEL보다 트리플을 두 배 많이 만든다. REBEL은 일반 개념이 들어간 트리플을 잘 안 만들어서 쓸모 있는 연결을 많이 놓친다.
 
 Llama-3.1-70B는 GPT-3.5랑 거의 비슷하고, 8B도 2Wiki만 빼면 괜찮다. 큰 코퍼스를 색인할 때 더 싼 대안이 될 수 있다고 한다.
+
+### 그래프에서 이웃만 고르면 놓치는 근거
 
 PPR이 실제로 기여하는지도 봤다. 위 Table 5의 PPR Alternatives 두 줄이 PPR 자리를 단순한 방식으로 바꾼 결과다. 맨 오른쪽 Average의 R@2·R@5를 맨 위 HippoRAG 줄(57.4, 72.9)과 비교하면 된다.
 
@@ -139,6 +155,8 @@ Table 5에서 PPR을 질의 노드만 쓰는 방식으로 대체하면 R@5가 72
 
 둘 다 2점 정도다. PPR에 비하면 작다.
 
+### 질문에 필요한 근거를 모두 찾은 비율
+
 <span id="52-hipporags-advantage-single-step-multi-hop-retrieval"></span>All-Recall로 본다. 근거 구절을 전부 찾은 질문의 비율이다(논문 Table 6). AR@5 열을 보면 된다.
 
 ![Table 6 · All-Recall](https://momozzing.github.io/assets/images/hipporag/table6-all-recall.png)
@@ -148,6 +166,8 @@ Table 5에서 PPR을 질의 노드만 쓰는 방식으로 대체하면 R@5가 72
 2Wiki에서 37.1 → 75.7로 두 배다. HotpotQA는 여기서도 조금 진다. 논문은 이 개선이 부분 검색을 한 질문이 늘어서가 아니라, 근거 문서를 전부 찾은 질문이 늘어서 생긴 거라고 한다.
 
 다중홉은 근거 하나만 빠져도 못 푸니까, R@5보다 AR@5가 실제 능력에 더 가까워 보인다.
+
+### 두 단서 사이의 경로를 찾아야 하는 질문
 
 <span id="53-hipporags-potential-path-finding-multi-hop-retrieval"></span>앞에서 본 두 질문에 대한 방법별 상위 3개 결과다(논문 Table 7). 아래쪽 Path-Finding 줄이 "알츠하이머 연구하는 스탠퍼드 교수?" 질문이다.
 
@@ -184,6 +204,8 @@ ColBERTv2랑 IRCoT가 같은 답을 낸다. 반복 검색을 해도 못 찾았�
 
 <span id="8-메모리-색인을-설계할-때"></span>이 논문을 읽고 지금도 써먹을 만해 보인 게 몇 가지 있다.
 
+### 원문을 남겨 두면 색인을 바꾸기 쉽다
+
 먼저 원본 구절을 안 버린다. 그래프를 만들긴 하지만 검색 결과는 원래 구절이다. PPR 노드 확률을 구절로 모아서 순위를 매긴다.
 
 그래프는 색인이고 저장소가 아니다. 해마도 기억을 직접 저장하지 않고 신피질의 기억을 가리키는 색인만 갖고 있다고 하니까, 이론을 그대로 옮겼다. 원본을 남기느냐는 나중에 볼 [Rate-Distortion](https://momozzing.github.io/paper%20review/Rate-Distortion-Memory-Compaction-Paper-review/)에서 다시 나온다.
@@ -193,6 +215,8 @@ ColBERTv2랑 IRCoT가 같은 답을 낸다. 반복 검색을 해도 못 찾았�
 색인 모델을 바꾸면 그래프를 다시 만들어야 하는 거 아닌가?
 
 모델을 바꿀 때 메모리가 어떻게 되는지는 나중에 볼 [Memory Portability](https://momozzing.github.io/paper%20review/Memory-Portability-Paper-review/)에서 다룬다.
+
+### 반복 검색과 그래프 탐색의 비용
 
 검색 비용도 낮다. 색인은 오프라인이고 질의할 때는 PPR만 돈다. IRCoT보다 6~13배 빠르다. 검색이 느린 메모리 시스템이 뒤에서 볼 [Anatomy](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)에서 나오는데, 그거랑은 차이가 크다.
 

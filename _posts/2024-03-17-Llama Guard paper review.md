@@ -47,6 +47,8 @@ header:
 
 ## **4. Experiments**
 
+### 사용자 요청과 모델 응답의 분류 성능 비교
+
 <span id="in-domain-performance"></span><span id="experiments"></span><span id="분류기가-정책이-바뀌어도-작동할까"></span>양성과 음성의 비율이 다른 데이터에서 저자들은 정밀도와 재현율 곡선 아래의 면적(AUPRC)을 사용했다. 자체 테스트의 요청과 응답 점수는 각각 0.945, 0.953이고 외부 OpenAI Mod에서는 0.847이다. 이 점수를 곧바로 정답률로 해석하면 실제 운영에서 잘못 차단하는 건수를 알 수 없다.
 
 ![Table 2 · 요청 분류와 응답 분류를 나눠 측정한 AUPRC](https://momozzing.github.io/assets/images/paper-2024-03-17/t2-p8.png)

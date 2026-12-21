@@ -38,11 +38,15 @@ header:
 
 ## **Experiments and Results**
 
+### 다른 관계를 함께 학습하면 어떤 예측이 나아질까
+
 공동 학습에서 14개 관계 중 8개에서 ROC AUC가 올랐다. 종교는 0.72에서 0.79로 올랐지만 나이는 0.93으로 같았고, 다른 이름은 0.91에서 0.75로 내려갔다. 관계 사이에 연결이 있어도 그 연결이 항상 유용한 정보가 되지는 않는다.
 
 ![Table 6 · 관계별 독립 학습과 공동 학습 비교](https://momozzing.github.io/assets/images/paper-2021-05-07/t6-p5.png)
 
 *[원문 Table 6 · PDF 5쪽](https://arxiv.org/pdf/1607.00424v1#page=5) — 관계별 독립 학습과 공동 학습 비교.*
+
+### 사람이 알려 준 규칙과 재현율의 변화
 
 <span id="사람이-준-규칙의-효과"></span><span id="experiments---weak-supervision"></span><span id="experiments---joint-learning"></span><span id="experiments---word2vec"></span><span id="experiments---human-advice"></span><span id="experiments"></span>약한 감독 실험은 예시 150개를 사용한 조건이다. 사람이 조언을 추가한 실험에서는 AUC 차이가 ±0.02 안에 머물렀고, 재현율이 내려간 관계도 14개 중 7개였다. 드문 관계를 놓치는 비용이 크다면 전체 평균과 함께 그 관계의 재현율부터 살펴야 한다.
 

@@ -55,6 +55,8 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 
 <span id="2-기억을-읽고-쓰는-에이전트의-정의"></span>2장은 두 가지를 한다. 에이전트와 메모리를 수식으로 정의하고, 비슷한 개념들과 경계를 나눈다.
 
+### 에이전트와 기억 저장소가 주고받는 정보
+
 <span id="21-llm-based-agent-systems"></span>에이전트는 관측을 받아서 행동을 한다. 행동 종류가 자연어 생성, 도구 호출, 계획 출력, 환경 조작, 에이전트 간 통신으로 다양하고, 행동을 정할 때 메모리에서 꺼낸 정보도 같이 쓴다.
 
 <span id="22-agent-memory-systems"></span>메모리 쪽 정의에서 볼 만한 게 두 가지 있다. 첫째, 메모리 내부 구조를 정해두지 않는다. 텍스트든 key-value든 벡터 DB든 그래프든 상관없다고 한다. 둘째, 장기랑 단기를 구조로 나누지 않는다.
@@ -65,6 +67,8 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 
 메모리가 움직이는 과정은 세 단계로 본다. 새 정보를 기억으로 만드는 형성, 기존 저장소에 합치는 진화, 필요할 때 꺼내는 검색. 이게 5장 Dynamics의 뼈대가 된다. 이 세 단계를 매번 다 할 필요는 없다. 태스크 시작할 때 한 번만 검색하는 시스템도 있고 계속 꺼내는 시스템도 있다.
 
+### 모델의 기억과 에이전트의 기억을 가르는 기준
+
 <span id="23-comparing-agent-memory-with-other-key-concepts"></span>agent memory를 기준으로 헷갈리기 쉬운 개념 세 개랑 비교한다.
 
 ![Figure 2 · Agent Memory와 인접 개념 비교](https://momozzing.github.io/assets/images/agent-memory-survey/fig2-concept-comparison.png)
@@ -74,6 +78,8 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 <span id="231-agent-memory-vs-llm-memory"></span>거의 다 agent memory에 포함된다고 본다. MemoryBank나 MemGPT는 스스로를 "LLM memory"라고 불렀는데, 실제로 푼 문제가 사용자 선호 추적, 대화 상태 유지 같은 에이전트 문제였다. 논문 설명으로는 2023~2024년에는 에이전트 정의가 제대로 없어서, LLM이 계산기만 불러도 에이전트라고 부르던 경우가 있었다. 그래서 그때는 LLM memory라고 불렀다.
 
 다만 KV 캐시 관리, long-context 처리, 아키텍처 변경(RWKV, Mamba, diffusion LM)은 LLM memory로 남긴다. 모델 내부를 직접 건드리느냐가 기준이다. 겹치는 부분(Overlap)도 적어둔다. KV 압축이나 컨텍스트 창 관리도 한 과제 안에서 중요한 정보를 유지하려고 쓰면 에이전트 관점에서 단기 메모리로 기능한다고 본다.
+
+### RAG와 문맥 설계가 겹치는 지점
 
 <span id="232-agent-memory-vs-rag"></span>여기는 경계가 흐려지는 중이다. 원래는 RAG가 정적인 문서에서 한 번 찾아오는 거고, agent memory는 환경이랑 계속 상호작용하면서 쌓아가는 거였다. 그런데 HippoRAG 같은 건 RAG 쪽이랑 메모리 쪽 양쪽에서 다 인용된다.
 
@@ -93,6 +99,8 @@ KV 캐시 압축이랑 사용자 선호 기억을 둘 다 "단기/장기"로만 
 - Token-level : 텍스트처럼 눈에 보이는 단위. 하나씩 꺼내고 고칠 수 있음
 - Parametric : 모델 파라미터 안에 저장
 - Latent : 모델 내부 표현(KV 캐시, hidden state). 사람이 읽을 수 없음
+
+### 텍스트로 남긴 기억을 목록과 그래프로 정리하기
 
 <span id="31-token-level-memory"></span>토큰 단위 기억은 항목 사이의 구조에 따라 1D, 2D, 3D로 나눈다.
 
@@ -115,6 +123,8 @@ Pyramid와 Multi-layer 두 가지로 나눈다. Pyramid는 위로 갈수록 더 
 
 두 방식 모두 층마다 다른 단위의 정보를 두고, 층 사이 연결로 오간다. 실제 서비스는 아직 대부분 1D에 있고, 2D·3D는 Zep이나 A-MEM 같은 최근 연구들이다. 올라갈수록 만들고 유지하는 비용이 든다.
 
+### 가중치 안팎에 지식을 저장하는 방법
+
 <span id="32-parametric-memory"></span>모델 파라미터에 기억을 넣는 쪽이다. 원본 모델을 직접 바꾸느냐, 옆에 모듈을 붙이느냐로 나뉜다.
 
 <span id="321-internal-parametric-memory"></span>원본 가중치에 직접 넣는다. 언제 넣느냐로 또 나눈다.
@@ -126,6 +136,8 @@ Pyramid와 Multi-layer 두 가지로 나눈다. Pyramid는 위로 갈수록 더 
 추론할 때 비용이 안 드는 대신, 새로 넣으려면 재학습을 해야 하고 옛날 걸 잊기 쉽다. 그래서 도메인 지식처럼 큰 덩어리용이지, 사용자 개인 정보처럼 자주 바뀌는 데는 안 맞는다고 한다.
 
 <span id="322-external-parametric-memory"></span>원본은 그대로 두고 adapter 같은 추가 파라미터에 넣는다. K-Adapter, WISE, MLP-Memory, T-Patcher, MemLoRA 등. 모듈이라 붙였다 뗐다 할 수 있고 롤백도 된다. 대신 모델 내부 계산을 거쳐서 영향을 주는 거라 효과가 간접적이다.
+
+### 계산해 둔 내부 상태를 재사용하거나 압축하기
 
 <span id="33-latent-memory"></span>KV 캐시나 hidden state처럼 모델 내부 표현으로 기억한다. 잠재 상태를 어디서 가져오느냐로 나눈다.
 
@@ -146,6 +158,8 @@ Pyramid와 Multi-layer 두 가지로 나눈다. Pyramid는 위로 갈수록 더 
 - H2O : 최근 토큰이랑 중요 토큰만 남김
 
 압축할수록 가벼워지지만 정보가 빠지고 확인하기 어려워진다.
+
+### 어떤 형태의 기억을 선택할까
 
 <span id="34-adaptation"></span>그래서 어떤 형태를 언제 쓰냐를 정리한 부분이다.
 
@@ -177,6 +191,8 @@ Token-level은 모델을 안 건드리고 붙이는 방식이라 최신 모델�
 
 기존 episodic/semantic 구분은 정보의 종류로 나눈 거고, 이 분류는 그 기억으로 뭘 하려는지로 나눈 것이다. 사용자 선호 기억이랑 실패에서 배운 교훈은 둘 다 "장기기억"이지만 쓰임새가 다르다. 전자는 사용자가 말을 바꾸면 고쳐야 하고, 후자는 잘 안 먹히면 고쳐야 한다.
 
+### 사용자와 환경에 관한 사실을 추적하는 법
+
 <span id="41-factual-memory"></span>사실 기억은 사용자에 대한 것과 환경에 대한 것으로 나뉜다.
 
 <span id="411-user-factual-memory"></span>사용자 이름, 선호, 약속 같은 사실을 세션이 바뀌어도 유지한다. 기억이 없으면 생기는 문제를 세 가지로 이름 붙였다.
@@ -188,6 +204,8 @@ Token-level은 모델을 안 건드리고 붙이는 방식이라 최신 모델�
 챗봇 만들면서 셋 다 겪어본 문제다. 이걸 "메모리 문제"로 묶어서 보니까 정리가 된다.
 
 <span id="412-environment-factual-memory"></span>사용자 말고 바깥 정보. 긴 문서, 코드베이스, 도구 같은 것. HippoRAG, MemTree, LMLM 등이 여기 들어간다.
+
+### 경험이 사례에서 전략과 실행 기술로 바뀌는 과정
 
 <span id="42-experiential-memory"></span>경험을 얼마나 가공해서 남기느냐로 네 가지로 나눈다.
 
@@ -205,6 +223,8 @@ Token-level은 모델을 안 건드리고 붙이는 방식이라 최신 모델�
 
 로그만 쌓고 있으면 case, 회고해서 규칙을 뽑으면 strategy, 그걸 도구로 만들면 skill로 보면 될 것 같다. 위로 갈수록 재사용은 잘 되는데 만드는 비용이 든다.
 
+### 지금 하는 일에 필요한 정보를 유지하기
+
 <span id="43-working-memory"></span>지금 작업 중인 내용을 잠깐 들고 있는 공간이다. 논문은 LLM의 컨텍스트 창이 그냥 읽기만 하는 버퍼라서 진짜 working memory라고 보기 어렵다고 본다. 뭘 남기고 뭘 버릴지 스스로 정하는 기능이 없어서다.
 
 <span id="431-single-turn-working-memory"></span>한 번에 들어오는 긴 입력을 처리한다. 토큰 수를 줄이거나(LLMLingua 같은 프롬프트 압축), 구조화된 표현으로 바꾼다.
@@ -221,6 +241,8 @@ Figure 1에서 KV 캐시 압축이 Working memory 칸에 있던 근거는 2.3.1�
 
 *[원문 Figure 8 · PDF 47쪽](https://arxiv.org/pdf/2512.13564v2#page=47) — 메모리 생애주기.*
 
+### 원본에서 무엇을 기억으로 남길까
+
 <span id="51-memory-formation"></span>원본 데이터에서 기억을 만드는 단계. 다섯 가지 방식이 있다.
 
 1. Semantic Summarization : 전체 요약
@@ -230,6 +252,8 @@ Figure 1에서 KV 캐시 압축이 Working memory 칸에 있던 근거는 2.3.1�
 5. Parametric Internalization : 모델 파라미터에 넣기
 
 1번이랑 2번이 헷갈리는데, 요약은 "대충 무슨 대화였나"이고 증류는 "여기서 건질 사실이 뭔가"라고 보면 될 것 같다.
+
+### 새 정보가 오면 합치거나 고치거나 잊기
 
 <span id="52-memory-evolution"></span>새 기억을 기존 저장소에 합치는 단계. 그냥 뒤에 계속 붙이면 서로 모순되는 게 생기고, 오래된 정보가 계속 남는다.
 
@@ -251,6 +275,8 @@ Figure 1에서 KV 캐시 압축이 Working memory 칸에 있던 근거는 2.3.1�
 
 CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 거의 연구가 안 됐다"고 했는데, 2년 남짓 사이에 망각이 따로 한 항목이 됐다.
 
+### 언제 검색하고 무엇을 답변에 넣을까
+
 <span id="53-memory-retrieval"></span>꺼내 쓰는 단계. 네 단계로 나눈다.
 
 ![Figure 10 · 메모리 검색 분류](https://momozzing.github.io/assets/images/agent-memory-survey/fig10-retrieval.png)
@@ -271,6 +297,8 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 
 <span id="6-사용할-수-있는-도구와-평가-자료"></span>실제로 쓸 수 있는 벤치마크와 프레임워크를 정리한 장이다.
 
+### 벤치마크마다 측정하는 능력이 다른 이유
+
 <span id="61-benchmarks-and-datasets"></span>메모리용 벤치마크를 세 가지로 나눈다.
 
 1. Memory : 얼마나 잘 기억하고 꺼내는가 (예: LoCoMo)
@@ -278,6 +306,8 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 3. Self-evolving : 에이전트가 자기 기억이나 전략을 스스로 고치는가 (예: MemoryAgentBench)
 
 셋 다 여러 턴이나 여러 태스크에 걸쳐 앞에서 얻은 정보를 뒤에서 쓰게 만든 벤치마크고, 뒤로 갈수록 기억을 고치고 바꾸는 쪽을 더 본다. 그 외에 메모리 전용은 아니지만 메모리가 필요한 벤치마크로 ALFWorld, WebArena, ToolBench, SWE-bench Verified, GAIA 같은 것도 정리해뒀다.
+
+### 공개 프레임워크가 지원하는 기능 비교하기
 
 <span id="62-open-source-frameworks"></span>Table 9는 프레임워크가 지원하는 기억 유형을 정리한다. Fac.는 사실, Exp.는 경험, MM.은 멀티모달을 가리킨다. 25행에 ReMe가 두 번 들어 있어 이름 기준으로는 24종이다.
 
@@ -299,6 +329,8 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 
 앞의 세 개(7.1~7.3)는 같은 얘기 같다. 사람이 정하던 걸 에이전트가 스스로 하게 만들자는 것.
 
+### 저장된 항목을 찾는 일에서 필요한 기억을 만드는 일로
+
 <span id="71-memory-retrieval-vs-memory-generation"></span>검색에서 생성으로 가는 흐름이다.
 
 <span id="711-look-back-from-memory-retrieval-to-memory-generation"></span>지금까지는 저장해둔 걸 잘 찾아오는 게 목표였다. 인덱싱, 유사도, 리랭킹을 개선하는 연구가 대부분이다. 여기엔 저장소가 이미 잘 만들어져 있다는 전제가 깔려 있다. 그래서 최근엔 필요할 때 기억을 새로 만들어내는 쪽(memory generation)으로 간다고 한다. 두 가지 방식이 있다.
@@ -312,6 +344,8 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 2. 텍스트, 코드, 도구 결과 같은 여러 정보를 하나로 합쳐야 한다. 논문은 여기에 Latent 메모리(3.3)가 맞을 것 같다고 한다
 3. 언제 어떻게 만들지를 사람이 정하지 말고 학습해야 한다
 
+### 기억을 고치는 결정을 모델에 맡길 수 있을까
+
 <span id="72-automated-memory-management"></span>수작업으로 짜던 메모리를 자동으로 구축하는 쪽이다.
 
 <span id="721-look-back-from-hand-crafted-to-automatically-constructed-memory-systems"></span>지금 메모리 시스템은 대부분 사람이 규칙을 정한다. 뭘 저장할지, 언제 쓸지, 어떻게 고칠지. Mem0는 상세한 프롬프트로, MemoryOS는 임계값으로 정한다. 빠르게 만들 수 있고 동작을 예측할 수 있지만, 상황이 바뀌면 잘 안 맞는다. 최근엔 CAM이나 Memory-R1처럼 에이전트가 스스로 관리하게 하는 시도가 있다.
@@ -319,6 +353,8 @@ CoALA(2023년 9월)에서는 "기억을 지우거나 고치는 학습은 아직 
 <span id="722-future-perspective"></span>메모리 조작(add/update/delete/retrieval)을 에이전트의 도구 호출로 만들어서, 에이전트가 자기가 뭘 저장하고 뭘 지우는지 알게 하자고 한다.
 
 CoALA에서 retrieval이랑 learning을 행동으로 넣자고 했던 게 2년 남짓 뒤에 이렇게 돌아왔다.
+
+### 강화학습으로 기억 관리 방식을 익히는 단계
 
 <span id="73-reinforcement-learning-meets-agent-memory"></span>휴리스틱에서 RL로 넘어가는 얘기다.
 
@@ -338,6 +374,8 @@ CoALA에서 retrieval이랑 learning을 행동으로 넣자고 했던 게 2년 �
 2. 형성·진화·검색을 전부 에이전트가 관리할 것
 
 1번은 좀 과감한 주장 같다. 사람이 이해할 수 없는 구조가 나오면 디버깅은 어떻게 하지?
+
+### 여러 에이전트와 서로 다른 매체로 넓어진 기억
 
 <span id="74-multimodal-memory"></span>이미지·영상 쪽이 제일 앞서 있다.
 
@@ -359,6 +397,8 @@ CoALA에서 retrieval이랑 learning을 행동으로 넣자고 했던 게 2년 �
 
 ## **9. 지금 관점: CoALA 분류와 비교**
 
+### CoALA와 기억을 분류하는 기준이 다른 지점
+
 <span id="9-coala와-나란히-놓고-보기"></span>CoALA 리뷰를 읽고 나서 제일 궁금했던 게, CoALA의 네 가지 기억이랑 이 논문의 세 가지가 어떻게 대응되냐였다. working은 거의 그대로 Working으로 간다. 여기서는 KV 캐시 압축까지 들어간다.
 
 semantic 중 세계 지식은 Factual로 가는데, 사용자/환경으로 한 번 더 나뉜다. 같은 semantic이라도 Reflexion의 반성문처럼 경험에서 뽑은 교훈은 Experiential의 strategy-based로 간다.
@@ -366,6 +406,8 @@ semantic 중 세계 지식은 Factual로 가는데, 사용자/환경으로 한 �
 episodic은 Experiential과 반만 맞는다. CoALA의 episodic은 있었던 일의 기록이고, Experiential은 거기서 뽑은 교훈과 스킬까지 포함한다. procedural은 대응되는 게 없다.
 
 나누는 방식이 달라서 그렇다. CoALA는 담긴 내용의 종류로 나눴고, 이 논문은 왜 기억하느냐(Functions)와 어디에 담느냐(Forms)를 따로 나눴다. 그래서 절차 기억은 Functions로는 Experiential의 skill-based로 가고, Forms로는 스킬 코드면 Token-level, 모델 가중치면 Parametric으로 흩어진다.
+
+### 저장소를 고르기 전에 정할 질문
 
 실제로 쓴다면 순서는 이렇게 하면 될 것 같다.
 

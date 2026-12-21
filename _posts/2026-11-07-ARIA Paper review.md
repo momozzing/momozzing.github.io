@@ -52,9 +52,13 @@ ARIA는 조언 자체를 새로 제안하는 게 아니라, 모델은 고정한 
 
 <span id="3-작업-진행-신호로-질문-시점-배우기"></span>executor, advisor, 환경, 워크플로는 전부 고정이다. 배우는 건 "지금 조언을 넣을까"를 정하는 이진 정책 하나다.
 
+### 작업 도중 조언을 구하는 절차
+
 <span id="31-consultation-during-the-trajectory"></span>Magentic-One의 오케스트레이션 이벤트 세 개를 접점(contact point)으로 삼는다. PRE-STEP은 다음 executor 지시 직전, STALL은 진행이 막혀 replanning이 일어날 때, PRE-DELIVERY는 최종 제출 직전이다. 접점마다 ARIA는 SILENT 또는 CONSULT를 고른다. CONSULT 면 advisor가 작업 명세와 현재까지의 궤적을 받아 자연어 평가와 다음 단계 권고를 돌려준다. 오케스트레이터가 이걸 executor의 다음 지시에 섞어 넣는다.
 
 advisor는 도구를 실행하지도, 제출하지도 않는다. PRE-DELIVERY에서 advisor가 "틀렸다"고 하면 수정 사이클 한 번을 더 허용한다(Appendix A.1). 학습 신호는 즉각적인 피드백이 아니라 에피소드 끝의 결과다.
+
+### 실행 상황을 스물네 가지 상태로 나누는 기준
 
 <span id="32-state-abstraction"></span>상태는 세 축의 곱이다.
 
@@ -68,6 +72,8 @@ advisor는 도구를 실행하지도, 제출하지도 않는다. PRE-DELIVERY에
 
 24칸이면 정책 전체를 한 화면에 놓고 읽을 수 있다. 대신 "무슨 에러인지", "어느 파일을 건드렸는지" 같은 정보는 다 버린다. 저자들도 Appendix A.2에서 결정에 유용한 정보를 버리는 대가로 재사용성과 해석 가능성을 산다고 쓴다.
 
+### 상담 비용을 반영해 호출 시점 학습하기
+
 <span id="33-cost-aware-policy-learning"></span>중간 보상이 없으니 종료 시점 결과로 배운다. 궤적 τ 의 성공 $Y(\tau) \in \{0,1\}$ 와 상담 횟수 $N_c(\tau)$ 로 비용 반영 수익을 정의한다.
 
 $$G(\tau) = Y(\tau) - \lambda \frac{\bar{c}}{\Delta} N_c(\tau)$$
@@ -80,6 +86,8 @@ $\bar{c}$ 는 상담 한 번의 평균 비용, $\Delta$ 는 매 접점마다 상
 
 ## **4. Experiments**
 
+### 실행 모델과 상담 횟수를 맞춘 비교 조건
+
 <span id="4-과제와-비용을-맞추는-조건"></span>executor는 gemini-3-flash-preview(낮은 추론 노력), advisor는 gemini-3.1-pro-preview(높은 추론 노력)다. 같은 계열을 쓴 이유는 배포 행동 차이를 줄이기 위해서다. 벤치마크는 셋이다. SWE-bench Verified는 학습 50, 테스트 50(Verified-Mini). Terminal-Bench 2.1은 학습 27, 테스트 50. τ2-bench telecom은 학습 20, 테스트 40. 학습·테스트는 과제 ID로 겹침 없음을 확인했다.
 
 상담 조건은 에피소드당 최대 B=4 회다.
@@ -88,11 +96,15 @@ $\bar{c}$ 는 상담 한 번의 평균 비용, $\Delta$ 는 매 접점마다 상
 
 Random은 ARIA의 상담 횟수에 맞춘 확률로 동전을 던진다. 타이밍 효과와 "그냥 advisor를 썼다"는 효과를 떼어내는 통제군이다.
 
+### 상담 가격과 실패 판정 기준
+
 λ 는 기본 0.10 이고 0.35, 0.50은 같은 학습 궤적에서 수익만 다시 계산한 오프라인 재추정이다. 지표는 RouteLLM을 따라 PGR(performance gap recovered, executor-advisor 성공률 격차 중 회수한 비율)과 CostShare(비용을 같은 양 끝으로 정규화한 값)를 쓴다. 둘의 차 ER(excess recovery)이 양수면 두 모델을 단순히 섞는 것보다 나은 trade-off라는 뜻이다.
 
 실패 분석에는 MAST(Multi-Agent System Failure Taxonomy, 14개 실패 모드를 시스템 설계·에이전트 간 불일치·검증 실패 세 범주로 묶은 분류)를 LLM 판정으로 붙이고 사람이 일부 검증한다.
 
 ## **5. Results**
+
+### 세 벤치마크에서 성공률과 비용 비교하기
 
 <span id="5-비용을-포함해-읽는-성공률"></span>세 벤치마크에서 열한 조건의 성공률·비용·ER을 세 seed 평균으로 잰 표다.
 
@@ -114,6 +126,8 @@ Terminal-Bench에서는 Always가 0.6 포인트 높고 비용은 12% 더 든다.
 
 Terminal-Bench는 세 벤치마크 중 ARIA의 우위가 가장 약하다. Heuristic과 성공률이 같고(34.7%), Always보다 조금 낮다. seed 표준편차가 5.0 포인트라(Appendix C.1)이 차이들은 저자도 통계적 분리라고 보지 않는다.
 
+### 상담 횟수가 같아도 시점이 중요할까
+
 <span id="51-placement-matters-beyond-advisor-access-and-volume"></span>상담 횟수가 비슷해도 결과가 다르다. SWE-bench에서 Random, Heuristic, ARIA는 에피소드당 2.53, 2.75, 2.78 번 상담하는데 성공률은 28.0%, 41.3%, 48.0% 다. 같은 양의 조언을 어디에 넣느냐로 20 포인트가 갈린다. Terminal-Bench에서는 Heuristic과 ARIA가 둘 다 34.7% 이고 ARIA가 9.2% 싸다.
 
 τ2-bench에서는 ARIA 93.3% 대 Random 85.8%인데, Random의 상담량이 ARIA의 87.8% 라 정확히 맞춘 비교는 아니다.
@@ -121,6 +135,8 @@ Terminal-Bench는 세 벤치마크 중 ARIA의 우위가 가장 약하다. Heuri
 조언이 많다고 꼭 좋은 것도 아니다. Always의 예산을 B=10으로 올리면 SWE-bench는 20.7 포인트 오르고 ER도 ARIA 근처(0.36)까지 가지만, 상담량이 ARIA의 두 배 가까이 되고 비용도 $6.42 더 든다. Terminal-Bench는 4.0 포인트 오르는데 ER은 그대로이고, τ2-bench는 오히려 2.5 포인트 떨어진다.
 
 오케스트레이터 LLM에 맡기면(LLM-Router) 거의 안 묻고 늦게 묻는다. 에피소드당 0.41, 0.61, 0.48 번이다. 묻는 시점은 ARIA와 비슷한 단계지만 훨씬 뒤로 몰린다. 마지막 1/3 구간에 77%, 64%, 76%가 몰리는데 ARIA는 47%, 25%, 7% 다.
+
+### 상담 가격을 올리면 선택이 어떻게 달라질까
 
 <span id="52-consultation-price-controls-the-operating-point"></span>SWE-bench에서 λ 를 0.10, 0.35, 0.50으로 올리면 상담이 2.78, 2.03, 1.55 회로 줄고 비용은 $22.09, $18.78, $16.63으로 내려간다. 성공률은 48.0%, 34.0%, 29.3% 다.
 
@@ -130,6 +146,8 @@ Terminal-Bench는 세 벤치마크 중 ARIA의 우위가 가장 약하다. Heuri
 
 싼 정책이 더 효율적인 건 아니다. ER이 0.37에서 0.15, 0.11로 떨어진다. 추가 상담이 비용 증가분보다 성능을 더 회수하므로 λ=0.10이 시험한 값 중 ER이 가장 높은 지점이다. 세 정책은 같은 학습 궤적에서 재추정한 것이라, 각 λ 에서 독립적으로 다시 학습한 결과가 아니라는 점을 저자들이 반복해서 적는다.
 
+### 학습된 정책은 어떤 순간에 조언을 구했을까
+
 <span id="53-learned-allocation-differs-across-workflow-domains"></span>얼린 정책표를 보면 상담은 소수 상태에 몰린다. 24개 상태 중 CONSULT를 고르는 상태는 정책마다 4~9개다. 나머지 상태도 대부분 방문 경험이 있고, 값을 비교한 결과로 조용히 있는다. τ2-bench에서 학습 중 한 번도 못 본 상태는 전부 ERROR 증거 상태다. 대화와 도구 호출 위주라 실수가 의미·절차 수준에 머물고 명시적 에러가 안 나기 때문이다.
 
 어디에 몰리는지는 벤치마크마다 다르다. SWE-bench에서는 실제 advisor 호출의 53.5%가 DELIVER 단계다. τ2-bench에서는 82.2%가 REASON 단계다. Heuristic은 시작 전·끝 선언 전·막힘 때 묻는 범용 규칙인데 이 분포와 안 맞는다. 그래서 SWE-bench에서 6.7 포인트, τ2-bench에서 10.0 포인트 뒤지고 Terminal-Bench 에서만 동률이다. 범용 규칙은 좋은 출발점이고 벤치마크별 학습이 그 위에 더 얹는다는 게 저자들의 해석이다.
@@ -137,6 +155,8 @@ Terminal-Bench는 세 벤치마크 중 ARIA의 우위가 가장 약하다. Heuri
 부록 C.4를 보면 아홉 개 정책(벤치마크 3 × seed 3) 중 여덟 개가 공통으로 CONSULT를 고르는 상태가 하나 있다. DELIVER, 증거 CLEAN, 이미 한 번 상담한 상태다.
 
 seed 간 합의가 낮다는 건 24칸짜리 표도 150 에피소드로는 안정적으로 못 채운다는 뜻이다. 그 와중에 "제출 직전에 한 번 더 검토받기"만 세 벤치마크에서 다 살아남았다.
+
+### 조언을 받은 뒤에도 남은 실패 유형
 
 <span id="54-failure-analysis-reveals-mechanism-and-scope"></span>실패한 궤적에 MAST 주 실패 모드를 붙인 결과다.
 
@@ -168,9 +188,13 @@ MAST 판정 모델이 advisor와 같은 계열이라 40개를 사람이 검증�
 
 ## **8. 지금 관점: 휴리스틱으로 시작해 어디까지 갈까**
 
+### 무엇을 기억할지와 언제 조언을 구할지 정하는 기준
+
 <span id="8-규칙부터-시작해도-될까"></span>앞에서 본 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)에서는 스킬을 잘 만드는 능력과 스킬로 득을 보는 능력이 달랐다. 이 논문은 같은 구도를 조언에서 본다. 조언을 넣을 자리를 고르는 능력과 조언을 받아 고치는 능력이 다르고, 앞을 잘하면 뒤가 병목으로 올라온다.
 
 [RBC](https://momozzing.github.io/paper%20review/RBC-Paper-review/)가 플레이북에 무엇을 남길지를 에이전트 판단 대신 무작위 실험으로 정했듯, 여기서도 "언제 물을까"를 LLM의 자기 평가에서 떼어내 결과 데이터로 정한다. LLM-Router 조건이 그 근거다. 전체 ledger를 다 보는 오케스트레이터도 에피소드당 0.5번 남짓만 묻고, 그마저 막판에 몰린다.
+
+### 직접 수집한 실행 기록으로 상담 규칙 점검하기
 
 지금 바로 가져다 쓸 수 있는 건 학습된 표 자체보다 그 표가 보여준 모양이다. 아홉 정책 중 여덟이 "제출 직전, 에러 없음, 이미 한 번 물어봤음" 상태에서 CONSULT를 골랐다. 즉 Anthropic 식 시작·끝·막힘 휴리스틱 중 "끝" 트리거는 세 도메인에서 다 살아남았고, 시작 트리거는 SWE-bench에서 0/3 이다. PRE-DELIVERY에서 강한 모델에게 한 번 검토받고 수정 사이클 하나를 허용하는 구성은 학습 없이도 넣을 수 있다.
 

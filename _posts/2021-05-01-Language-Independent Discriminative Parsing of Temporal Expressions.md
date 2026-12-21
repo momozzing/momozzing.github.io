@@ -50,11 +50,15 @@ header:
 
 ## **5. Evaluation**
 
+### 시간의 유형과 실제 날짜를 얼마나 맞혔을까
+
 <span id="dataset"></span><span id="형식을-맞혀도-날짜는-틀릴-수-있다"></span><span id="result"></span><span id="conclusion"></span>영어 TempEval-2에서 이 시스템의 유형 정확도는 0.91, 값 정확도는 0.76이다. SUTime은 각각 0.94와 0.71이다. 어느 지표를 선택하느냐에 따라 두 시스템의 순서가 달라진다.
 
 ![Table 3 · 영어 시간 표현의 유형과 정규화한 값을 따로 채점한 결과](https://momozzing.github.io/assets/images/paper-2021-05-01/t3-p7.png)
 
 *[원문 Table 3 · PDF 7쪽](https://aclanthology.org/P13-1009.pdf#page=7) — 영어 시간 표현의 유형과 정규화한 값을 따로 채점한 결과.*
+
+### 언어와 기준 시각이 바뀌면 생기는 오류
 
 언어가 바뀌면 성능도 달라진다. Table 5의 값 정확도는 이탈리아어 0.38, 프랑스어 0.35, 한국어 0.42다. 또 기사에서는 발행 시각과 기자가 인용한 말의 시점이 다를 수 있다. 일정 서비스에서도 전달받은 메시지의 ‘내일’을 해석할 때 원문 작성 시각부터 확인해야 하는 이유다.
 

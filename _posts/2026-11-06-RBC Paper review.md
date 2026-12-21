@@ -55,6 +55,8 @@ Context valuation 계열(ContextCite, Data Shapley, SkillSV, DG-Mem)은 항목�
 
 ## **3. Background and Setup**
 
+### 경험을 쌓고 꺼내 쓰는 두 시스템
+
 <span id="3-두-시스템과-평가-방법"></span><span id="31-memory-systems"></span>메모리 루프는 세 단계다. Grow: 학습 과제 배치마다 모델이 자기 궤적을 읽고 짧은 교훈을 써서 플레이북 $P$를 만든다. Judge: 모델이 어떤 교훈이 도움이 되는지 판단한다. Serve: 부분집합 $S \subseteq P$가 다음 과제의 프롬프트에 들어간다. 부분집합 $S$를 서빙했을 때의 가치는 평균 성공률 $V(S)$이고, 플레이북은 $V(S) > V(\emptyset)$일 때만 도움이 된다. 기준점 둘은 No playbook($S=\emptyset$)과 Whole($S=P$)이다.
 
 한 번의 growth run은 학습 과제로 플레이북 하나를 처음부터 키우는 것이고, 과제 순서와 샘플링이 바뀌면 같은 절차가 다른 플레이북을 쓴다.
@@ -62,6 +64,8 @@ Context valuation 계열(ContextCite, Data Shapley, SkillSV, DG-Mem)은 항목�
 목표는 judge와 serve를 측정으로 바꾸는 것이다. 토큰 예산 $B$ 안에서 $V(S)$를 최대로 하는 $S^\star$를 찾고, 여러 growth run이 있으면 그들의 큐레이션 집합·통째·없음 중 최선을 찾는다. $V$는 잡음 섞인 에피소드로만 보이므로 연습 과제에서 추정한다.
 
 두 시스템을 쓴다. ACE는 Reflector가 궤적과 피드백을 읽어 새 교훈을 쓰고, 에피소드에서 쓰인 교훈에 helpful/harmful 태그를 단다. 교훈은 절대 지워지지 않고, 플레이북은 통째로 서빙된다. Dynamic Cheatsheet는 배치마다 모델 호출 한 번으로 치트시트 전체를 새로 쓴다. 보상 없이 스스로 어느 시도가 성공했는지 판단해 항목별 성공 사용 횟수를 세고, 역시 통째로 서빙한다.
+
+### 어떤 과제와 모델로 비교했을까
 
 <span id="32-benchmarks-and-models"></span>AppWorld(앱 9개의 API를 상대로 코드를 쓰는 과제), WebShop(설명에 맞는 상품을 찾아 사는 과제), ALFWorld(텍스트 가정 환경에서 목표를 달성하는 과제)를 쓴다. 각 벤치마크는 학습·연습·평가 과제 세 묶음이 겹치지 않고, 평가 과제는 AppWorld 168개, WebShop 500개, ALFWorld 134개다. 모델은 Qwen3.8-27B, Qwen3.5-9B, Gemma-4-31B 셋이다. setting은 시스템·모델·벤치마크 한 조합이다.
 
@@ -71,9 +75,13 @@ ACE는 AppWorld에서 Reflector가 통과 여부만 보는 pass/fail과 단위 �
 
 <span id="4-좋은-평가를-받은-규칙이-실패를-부르는-경우"></span>고치기 전에 고칠 필요가 있는지부터 본다. ACE 11개 setting에서 growth run 셋씩 돌리고, 루프의 각 단계를 성공률과 대조했다. 플레이북 없음보다 5점 넘게 낮으면 harmful로 부르는데, 같은 플레이북을 다시 평가해도 최대 5.0점만 움직였으므로 그 차이는 잡음이 아니라고 한다.
 
+### 과제 순서에 따라 달라지는 교훈의 효과
+
 Finding 1: 통째로 서빙하면 해로울 수 있다. 27B ALFWorld에서는 첫 플레이북이 74.9를 97.5로 올렸고, 27B AppWorld pass/fail에서는 세 run 모두 해로웠으며 하나는 69.6점을 깎았다. 11개 setting의 첫 run 중 5개는 돕고, 2개는 비슷하고, 4개는 해롭다. Finding 2: 어느 growth run이냐가 해를 결정한다. 27B AppWorld per-test에서 세 run은 82.5, 58.9, 30.0이고 플레이북 없음은 78.4다.
 
 같은 과제를 순서만 바꿔 다시 키웠는데 하나는 돕고 둘은 해친다. 이런 흔들림은 해로운 run이 있는 6개 setting 중 3개에서 나왔고, Dynamic Cheatsheet도 9B WebShop에서 한 run은 13.2점 이득, 다른 run은 14.0점 손해였다. Finding 3: 에이전트의 자체 판단은 해를 놓친다. helpful 태그가 많은 교훈만 남기고 잘라 보면(토큰의 40%), 첫 플레이북이 해로운 4개 setting 중 3개에서 잘라낸 플레이북도 여전히 해롭다.
+
+### 해로운 교훈을 성공 여부만으로 찾기 어려운 이유
 
 가장 해로운 블록에 든 규칙이 하나 인용돼 있다. *"When calling complete_task, always pass a concrete, non-empty string literal as the answer argument."* 조심스러워 보이는 규칙인데, AppWorld 과제 다수는 답을 기대하지 않는다. 이 규칙이 프롬프트에 있으면 27B는 그런 과제의 69.0%에 답을 넣고, 없으면 37.5%다.
 
@@ -91,6 +99,8 @@ pass/fail만 보는 Reflector가 "상상 속 검증기"에 맞춰 규칙을 쓰�
 
 *[원문 Figure 4 · PDF 5쪽](https://arxiv.org/pdf/2610.18427v1#page=5) — 성장은 그대로 두고, 블록 효과 측정·예산 내 큐레이션·새 연습 에피소드 검증 세 단계로 서빙할 플레이북을 정한다.*
 
+### 교훈 묶음을 무작위로 넣고 빼며 효과 재기
+
 <span id="51-measuring-the-effect-of-each-block"></span>교훈 하나는 효과가 너무 작아 몇백 에피소드로는 잡음을 못 넘는다. 그래서 교훈을 all-mpnet-base-v2로 임베딩하고 Ward 방법으로 $m=8$개 블록에 묶는다. 한 블록은 한 주제의 교훈을 담고, 같이 돕거나 같이 해치는 경향이 있다. 블록 수는 별로 중요하지 않았다고 한다.
 
 연습 에피소드 $i$마다 과제 $x_i$를 뽑고 블록 $j$를 확률 $p=\tfrac12$로 독립적으로 포함한다($z_{ij} \sim \text{Bernoulli}(p)$). 에피소드 하나가 에이전트의 보통 실행이면서 동시에 $m$개 블록에 대한 2수준 요인 설계의 시행 하나가 된다. 블록의 효과는 다른 블록 조합 위에서 평균한 이득으로 정의한다.
@@ -102,6 +112,8 @@ $$\theta_j = \mathbb{E}_T\big[V(T \cup \{j\}) - V(T)\big]$$
 $$\sum_i \big(y_i - \alpha_{x_i} - z_i^\top \theta\big)^2 + \lambda\|\theta\|^2$$
 
 $\lambda$는 과제 하나씩 빼는 교차검증으로 고르고, 균형 설계에서는 penalty가 모든 추정치를 거의 같은 비율로 줄여 부호와 순서가 유지된다고 한다.
+
+### 제한된 예산에서 남길 기억을 고르는 법
 
 <span id="52-curating-under-a-budget"></span>큐레이션은 $\hat\theta$의 부호와 순서만 쓴다. $\hat\theta_j > 0$인 블록을 큰 것부터 취하고, 그 교훈들을 순서대로 넣되 예산 $B$를 넘기는 교훈은 건너뛴다. 양수인 추정치가 하나도 없으면 플레이북 없음이 된다. 예산은 상한이지 목표가 아니어서, 도움이 되는 블록이 하나면 그 블록만 남는다. 블록 효과가 더해지는 경우 이 규칙이 최적이고, 예산 안에서는 크기 같은 블록에 대해 greedy knapsack 해와 같다. 토큰당 효과로 줄 세우면 작은 블록의 잡음이 커져서 효과 자체로 줄 세운다.
 
@@ -115,6 +127,8 @@ $\lambda$는 과제 하나씩 빼는 교차검증으로 고르고, 균형 설계
 
 베이스라인은 같은 플레이북·같은 과제·같은 시드에서 서빙 결정만 다르다. Own(ACE의 태그 또는 Dynamic Cheatsheet의 사용 횟수), Top-k(ReasoningBank처럼 과제와의 유사도), Random이 같은 40% 예산으로 자른다. Best-Full은 통째 중 최선 또는 없음을 고른다. RBC-cut은 growth run 하나를 큐레이션한 것이고, RBC는 거기에 run 사이 선택을 더한 것이다.
 
+### 모든 교훈을 쓸 때와 먼저 검증할 때의 차이
+
 <span id="61-measuring-before-serving-lifts-both-memory-systems-on-every-model"></span>Table 1에서 두 시스템의 19개 설정을 비교한다. RBC의 전체 평균 66.9에는 실행 선택의 효과가 섞인다. 같은 선택 기회를 준 ACE 조건에서는 RBC 67.2와 Best-Full 66.1을 비교하는 편이 낫다.
 
 ![Table 1 · 두 시스템의 19가지 설정에서 플레이북을 구성하는 방법별 성공률](https://momozzing.github.io/assets/images/reliable-memory-from-unstable-growth/table1-main-p7.png)
@@ -125,6 +139,8 @@ $\lambda$는 과제 하나씩 빼는 교차검증으로 고르고, 균형 설계
 
 Dynamic Cheatsheet에서는 Best-Full과 같은 AppWorld 두 setting에서 없음 아래로 떨어진다.
 
+### 모델의 판단과 실행 결과 중 무엇을 믿을까
+
 <span id="62-measuring-beats-judging"></span>같은 예산에서 자체 판단·유사도·무작위는 통째보다 나을 게 없다. ACE에서 셋 모두 최대 50.9이고 통째가 51.2, Dynamic Cheatsheet에서는 58.9 대 61.3이다. growth run 하나만 측정한 RBC-cut은 ACE에서 61.9다. 각 judge는 어느 ACE setting에서는 없음보다 60.3점 이상 떨어지고, 자체 태그가 가장 멀리(72.6) 떨어진다.
 
 판단이 실패하는 이유는 태그가 블록이 실제로 하는 일을 추적하지 않기 때문이다.
@@ -134,6 +150,8 @@ Dynamic Cheatsheet에서는 Best-Full과 같은 AppWorld 두 setting에서 없�
 *[원문 Figure 5 · PDF 7쪽](https://arxiv.org/pdf/2610.18427v1#page=7) — 블록의 측정된 효과를 네 구간으로 나누고 교훈당 helpful 태그 중앙값을 그린 것. 5점 넘게 해치는 블록이 5점 이하로 돕는 블록보다 helpful 태그가 많다.*
 
 81개 블록에서 ACE 태그와 측정 효과의 순위 상관은 0.21이다. 가장 해로운 블록들이 가장 도움 되는 블록들 다음으로 helpful 태그를 많이 받았다. judge에게 유리하게 해 줘도(유사도를 평가 과제에서 튜닝, LLM 큐레이터에게 결과를 알려줌) RBC-cut보다 낮았고, 같은 에피소드에서 DG-Mem의 subset-Shapley 추정으로 큐레이션하면 RBC의 회귀보다 나빴다(Appendix E.2).
+
+### 가장 잘된 실행을 통째로 고르는 것과 비교하면
 
 <span id="63-curating-adds-to-choosing-the-best-whole-playbook-with-fewer-tokens"></span>Best-Full처럼 run 사이에서 고르기만 해도 해의 대부분을 피한다. 큐레이션은 해로운 플레이북 안의 도움 되는 블록을 건지는 몫을 더한다. ACE에서 RBC 67.2 대 Best-Full 66.1이고, 서빙 토큰은 통째의 60% 대 78%다. 둘의 선택이 다른 6개 setting 중 5개에서 RBC가 앞서고, 상수 조정에 쓰지 않은 7개 setting에서 +1.9다.
 
@@ -151,9 +169,13 @@ Best-Full이 66.8로 따라오려면 run이 둘 더 필요하고 토큰은 27% �
 
 큐레이션이 안 먹히는 시스템에서는 선택으로 후퇴한다는 건 설계상 안전장치인데, 뒤집어 보면 "전체 재작성" 메모리에서는 RBC가 토큰을 못 줄인다는 뜻이기도 하다.
 
+### 교훈을 선별할수록 이득이 큰 조건
+
 <span id="64-curating-pays-most-when-playbooks-grow-long"></span>ACE는 교훈을 지우지 않으니 플레이북이 계속 자란다. 9개 setting에서 최대 10 pass까지 키운 새 run 셋을 돌렸고, 통째는 표준 크기의 1.0~2.3배가 됐다. AppWorld per-test에서 통째는 더 이상 돕지 않는다(27B 46.6 대 없음 78.4, 9B 17.7 대 19.8). 선택은 없음이나 약한 run으로 후퇴할 수밖에 없지만, RBC는 도움 되는 블록을 찾는다(27B 84.9 대 Best-Full 78.4, 9B 32.3 대 21.2).
 
 통째가 최선인 setting에서는 Best-Full과 같은 것을 서빙하고, 나머지 6개 setting에서는 토큰 44% 이하의 큐레이션 집합을 서빙해 평균 4.7점 높다. Best-Full 대비 3.1점 차이는 전부 큐레이션에서 온다.
+
+### 어떤 연습 과제로 교훈을 검증할까
 
 <span id="65-practice-tasks-should-come-from-the-tasks-the-agent-will-face"></span>교훈은 "과제를 어떻게 끝내는가" 같은 일반 규칙이라 연습 과제와 평가 과제가 비슷하면 선택이 옮겨 간다. 연습 성공률이 setting의 후보 7개를 평가 성공률과 거의 같은 순서로 세우고(Spearman 중앙값 0.89), ACE 11개 setting 중 6개에서 평가 기준 최선을 골랐으며 7개에서 반 점 이내다. 빗나간 곳은 과제가 다른 곳이다.
 
@@ -171,11 +193,15 @@ Appendix E.4를 보면 $K=3$에서 RBC-cut 대비 에피소드 3.3~4.1배, Best-
 
 ## **8. 지금 관점: 메모리에 A/B 테스트 붙이기**
 
+### 교훈을 남길지 결정하는 세 가지 접근
+
 <span id="8-메모리를-비교-실험한다면"></span>이 논문은 [Reflexion](https://momozzing.github.io/paper%20review/Reflexion-Paper-review/)에서 시작한 "말로 남기는 교훈" 계열에 측정을 붙인 것이다.
 
 [The Past Is Prologue](https://momozzing.github.io/paper%20review/Janus-Selective-Memory-Update-Paper-review/)가 메모리 갱신을 옛것과 새것 중 나은 쪽을 남기는 배포 결정으로 봤다면, 여기서는 그 단위가 메모리 전체에서 블록으로 내려갔고 후보에 "없음"이 항상 들어간다.
 
 [Harness Benefit](https://momozzing.github.io/paper%20review/Harness-Benefit-Paper-review/)에서 본 "갱신을 잘 만드는 능력과 갱신으로 득을 보는 능력은 다르다"는 결과와도 맞물린다. helpful 123번, harmful 0번으로 태그된 규칙이 가장 해로운 블록에 있었다는 건 그 차이를 교훈 한 줄 단위로 보여준 사례다.
+
+### 저장한 교훈을 묶음 단위로 검증할 때 드는 비용
 
 지금 가져다 쓸 수 있는 건 방법 전체보다 그 뼈대다. 큐레이션에 LLM 호출이 없고, 필요한 건 교훈 목록·임베딩 클러스터링·동전 던지기·ridge 회귀뿐이다. 결과를 관측할 수 있는 연습 과제 묶음이 있다면 지금 쓰는 메모리 시스템이 무엇이든 서빙 직전에 끼워 넣을 수 있다. 무엇보다 "플레이북 없음"을 후보에 넣는 것만으로 최악을 막는다는 결과는 바로 적용할 수 있다. Best-Full, 즉 통째 중 최선 또는 없음을 고르기만 해도 평균 66.4로 RBC의 66.9에 거의 붙는다.
 

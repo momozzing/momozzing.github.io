@@ -31,6 +31,8 @@ What Does a Harness Buy는 Shandong University에서 쓴 측정 논문이다. �
 
 ## **1. Introduction**
 
+### 같은 모델을 쓰고도 점수가 달라지는 이유
+
 <span id="1-같은-모델을-다른-도구-환경에서-실행하면"></span>코딩 에이전트는 모델 더하기 하네스다. 하네스는 시스템 프롬프트, 호출 가능한 도구, 도구 출력을 되돌려 주는 방식, 대화가 길어졌을 때 자르는 방식까지를 말한다. 논문에 따르면 인기 하네스는 하루에 두 번 넘게 릴리스를 내고, 그 대부분은 프롬프트·도구·컨텍스트 관리의 변경이고 모델 변경은 드물다.
 
 ![Figure 1 · 같은 모델, 다른 하네스. (a) hard45에서 과제당 입력 토큰 대 통과율, (b) 하네스 쌍별 통과율 차이와 95% 구간](https://momozzing.github.io/assets/images/what-does-a-harness-buy-tokens-mostly/fig1-same-model-different.png)
@@ -40,6 +42,8 @@ What Does a Harness Buy는 Shandong University에서 쓴 측정 논문이다. �
 이 엔지니어링이 점수를 움직인다는 믿음에는 근거가 있어 보인다. 같은 모델이 한 하네스에서 52.1%, 다른 하네스에서 57.8%로 올라와 있고, 하네스 여섯 개가 23.8점, 다섯 개가 27.4점 범위로 퍼진 보고가 있다. 벤더는 자사 모델 기준으로 Claude Code보다 2.4점 높다고 하네스를 광고한다. 리더보드는 하네스를 섞어서 올리므로 모델 순위가 사실은 하네스 순위이기도 하다.
 
 저자들은 이 숫자들이 읽기 어렵다고 본다. 거의 전부 셀당 한 번만 돌린 결과인데, 같은 설정을 열 번 돌린 선행 연구에서 이미 2.2~6.0점이 퍼진다. 또 비교 대상 하네스들이 벤치마크에 같은 수준으로 연결되어 있지 않아서, 한 하네스가 최소 어댑터로는 19.1%, 전체 어댑터로는 73.4%를 내는 식이다. 그래서 "하네스를 바꾸는 것이 같은 하네스를 다시 돌리는 것보다 점수를 더 움직이는가"는 같은 과제·같은 모델에서 측정된 적이 없다는 것이 논문의 출발점이다.
+
+### 하네스 간 차이를 재실행 때의 변동과 비교하기
 
 측정 설계는 이렇다. Claude Code, mini-SWE-agent, OpenCode 세 제품 하네스를 버전 고정해 그대로 쓴다. 모델은 Qwen3.6-35B-A3B, Qwen3.8-27B, DeepSeek-V4-Flash, GLM-5.3-Flash, HY4-Preview 다섯 개이고, Claude Opus 5는 Claude Code 안에서만 상단 기준으로 돈다.
 
@@ -59,11 +63,15 @@ SWE-bench Verified(사람이 검수한 500개 GitHub 이슈 해결 과제) 중 �
 
 ## **3. Setup**
 
+### 같은 모델을 서로 다른 하네스에서 실행하는 조건
+
 <span id="3-같은-설정의-재실행을-기준으로-삼기"></span>하네스는 Claude Code 2.1, mini-SWE-agent 2.4.6, OpenCode 1.18 이다. mini-SWE-agent는 bash 도구 하나만 주고 긴 관찰값만 잘라내며 컨텍스트 관리가 없어서 모델 창에 닿으면 멈춘다. Claude Code와 OpenCode는 타입이 있는 파일·검색·편집 도구와 긴 시스템 프롬프트를 주고, 대화가 커지면 자동으로 압축한다. 세 하네스 모두 샘플링 파라미터를 보내지 않으므로 디코딩은 제공자 기본값이다.
 
 스텝(모델 호출 1회) 예산은 300으로 통일했고, 벽시계 제한은 안전망으로만 둔다. 다만 로컬 Qwen에서는 Claude Code가 36,000초까지 돌 수 있었던 반면 OpenCode는 자체 소프트 타임아웃 5,760초에서 멈춰서, 이 비대칭은 appendix에 통제 안 된 요인으로 적혀 있다.
 
 모델은 Qwen 두 개를 vLLM으로 직접 서빙하고, DeepSeek-V4-Flash, GLM-5.3-Flash, HY4-Preview는 벤더 API로 부른다. 세 API 모델은 OpenRouter 토큰 처리량 기준 2~4위에 올라 있는 모델이다. 실행은 Harbor 0.22.0이 과제당 컨테이너 하나로 돌리고 벤치마크 자체 테스트로 채점한다.
+
+### 과제 난이도와 채점 방식
 
 과제는 SWE-bench Verified 500개 중 검증에 외부 웹 서비스가 필요한 8개를 뺀 492개다. hard45는 "1~4시간"과 "4시간 초과" 난이도 밴드 전체(42+3개)라서 샘플링 여지가 없다. pool447은 나머지 447개이고, 여기서는 직접 서빙하는 Qwen 두 모델만 돌린다. 에이전트 단계는 모델 엔드포인트 외 네트워크를 막는다. 초기 웹 허용 실행을 감사했더니 DeepSeek과 Qwen 시도의 71%가 GitHub에서 업스트림 수정을 가져왔고, 그 실행은 모두 버렸다.
 
@@ -74,6 +82,8 @@ SWE-bench Verified(사람이 검수한 500개 GitHub 이슈 해결 과제) 중 �
 비용은 각 시도의 토큰 수를 캐시 히트·미스·출력으로 나눠 벤더 정가로 계산하며, 벤더 API 모델 두 개만 실제 청구액이 있다.
 
 ## **4. Results**
+
+### 전체 과제와 고난도 과제에서 엇갈린 통과율
 
 <span id="4-과제별-통과-여부와-실행-비용"></span><span id="41-the-harness-barely-moves-pass-rate"></span>pool447에서 Qwen 두 모델로 세 하네스를 짝지어 비교한 표다.
 
@@ -89,6 +99,8 @@ hard45는 하네스가 가장 중요해야 할 자리인데, 여기서 하네스
 
 Claude Code가 mini-SWE-agent에 -6.7점, mini-SWE-agent가 OpenCode에 +11.1점 차이지만 둘 다 45개 과제가 해소할 수 있는 크기 아래다(p=.45, .12). Claude Opus 5는 Claude Code에서 36/45, 80%로 사다리 꼭대기에 있다.
 
+### 같은 설정으로 다시 풀어도 정답이 바뀌는 빈도
+
 <span id="42-the-noise-floor-and-what-it-can-resolve"></span>재런, 하네스 교체, 모델 교체가 과제 결과를 각각 얼마나 뒤집는지를 한 눈금에 놓은 그림이다.
 
 ![Figure 2 · 같은 설정을 다시 실행하거나 하네스 또는 모델을 바꿀 때 통과 여부가 달라진 과제의 비율](https://momozzing.github.io/assets/images/what-does-a-harness-buy-tokens-mostly/fig2-swapping-harness-flips.png)
@@ -102,6 +114,8 @@ Claude Code가 mini-SWE-agent에 -6.7점, mini-SWE-agent가 OpenCode에 +11.1점
 이 플립률이 비교의 해상도를 정한다. 두 arm 사이 불일치율 14%에서, 45개 과제는 12.9점 차이를 절반 확률로 잡고 80% 검정력으로는 어떤 차이도 잡지 못한다. 447개 과제는 그 검정력으로 5.2점을 잡는다. 그러니 Table 2의 2~5개 과제 차이는 0과 구분할 수 없고, 몇 점짜리 하네스 이득 주장은 이 논문보다 큰 짝지은 풀이 필요하며, 수십 개 과제 한 번 실행에서 읽은 값은 잡음 안이다.
 
 appendix F를 보면 45개에서는 불일치 과제가 전부 한 방향이어도 검정력 상한이 62%라고 한다. 하네스 리더보드에 올라가는 수십 개 과제짜리 비교는 설계상 아무것도 보일 수 없는 셈이다.
+
+### 출력이 잘린 뒤 복구하는 방식이 승패를 가른 사례
 
 <span id="43-a-harness-can-lose-tasks"></span>잡음을 넘는 유일한 하네스 효과는 OpenCode가 과제를 잃는 것이고, 궤적이 그 방식을 말해 준다.
 
@@ -119,6 +133,8 @@ appendix F를 보면 45개에서는 불일치 과제가 전부 한 방향이어�
 
 제품형 하네스 둘은 자기 한계에서 실패하는데, Claude Code와 OpenCode는 압축을 하므로 창에 잃는 시도는 많아야 1개이고 Claude Code는 스텝 상한에 arm 당 최대 2개를 잃는다. OpenCode는 Qwen3.8 hard45에서 벽시계 제한에 6개를 잃지만 그 과제를 빼도 격차는 줄지 않는다. 어느 것도 과제를 이기는 길은 아니다.
 
+### 같은 과제를 푸는 비용이 달라지는 이유
+
 <span id="44-the-harness-sets-the-bill"></span>초판 실험에서 같은 모델의 토큰 비용은 하네스에 따라 최대 3배까지 달랐다. 청구액은 대략 스텝당 입력 곱하기 스텝 수이고, 하네스는 두 항을 다 움직인다. GLM-5.3-Flash에서 Claude Code와 mini-SWE-agent는 스텝 수가 비슷해서 차이는 스텝당 무게다. 시도당 Claude Code 1.81 CNY, mini-SWE-agent 0.97 CNY 이고, OpenCode는 스텝당 무게도 가볍고 가장 빨리 멈춰서 0.56 CNY로 둘 다에서 가장 싸다.
 
 DeepSeek-V4-Flash에서는 스텝 수가 갈려서 mini-SWE-agent가 141 스텝, Claude Code가 104 스텝이고, 가장 가벼운 하네스가 가장 많은 토큰을 옮기게 된다. 스텝당 무게와 스텝 수는 서로 맞바꾸는 관계이고 어느 쪽이 이기는지는 모델에 달렸다.
@@ -128,6 +144,8 @@ DeepSeek-V4-Flash에서는 스텝 수가 갈려서 mini-SWE-agent가 141 스텝,
 Claude Code는 모델의 추론도 transcript에 남기므로 mini-SWE-agent 실행의 몇 배에 달하는 모델 텍스트가 쌓이고, 스텝도 가장 많이 쓴다. 이 항들을 도구 반환값·호출 인자에 더하면 세 arm 모두에서 측정된 스텝당 입력이 대략 재구성된다.
 
 추론이 매 턴 다시 보내진다는 항은 appendix G에서 "fit이 닫히려면 그래야 한다"로 추정한 것이지 관측한 것이 아니다. 제공자 usage가 추론과 텍스트를 나눠 주지 않아서 생긴 한계로 읽힌다.
+
+### 매 단계에서 다시 읽는 입력과 캐시 비용
 
 스텝마다 모델이 읽는 입력 토큰을 그린 그림이다.
 
@@ -142,6 +160,8 @@ DeepSeek-V4-Flash에서는 세 선이 거의 평행해서 Claude Code의 스텝�
 캐시 히트 가격은 청구액의 크기를 바꾸지 순서를 바꾸지 않는다. 매 스텝이 직전 transcript를 다시 보내므로 모든 arm에서 입력 토큰의 96~99%가 캐시 히트다. Zhipu는 히트에 미스의 0.287배를 받아서 캐시 입력이 GLM 청구액의 대부분이고 Claude Code가 mini-SWE-agent의 거의 두 배로 나온다.
 
 DeepSeek은 0.033배라 캐시된 transcript가 청구액의 절반 미만이고 출력이 같은 크기의 항이 되어, 더 많이 읽는 mini-SWE-agent와 더 많이 쓰는 Claude Code가 같은 값으로 나온다. 각 모델의 토큰을 상대 벤더 가격표로 다시 매겨도 세 하네스의 순서는 유지된다.
+
+### 모델과 하네스의 조합에서 발견한 예외
 
 <span id="45-what-we-looked-for-and-did-not-find"></span>벤더 자체 하네스는 자기 모델에서 점수 이득이 없다. DeepSeek의 커맨드라인 하네스는 DeepSeek-V4-Flash에서 45개 중 21개를 통과해 Claude Code와 같고 mini-SWE-agent보다 하나 적으며, 시도당 1.04 CNY로 Claude Code의 0.98보다 비싸다.
 
@@ -167,13 +187,19 @@ thinking 상호작용은 저자들이 쫓고 싶은 한 가지 단서다. Qwen3.
 
 ## **6. 지금 관점: 하네스 비교에 재런 한 번을 끼워 넣기**
 
+### 하네스를 바꾼 효과를 판별하는 기준
+
 <span id="6-재실행을-비교군에-넣는-이유"></span>[Dynamic Concurrency](https://momozzing.github.io/paper%20review/Dynamic-Concurrency-Paper-review/)는 Claude Code 같은 제품 하네스의 기능 하나를 켜고 끄며 토큰이 1.41~3.31배 늘지만 통과율은 거의 안 움직인다고 했고, [GenericAgent](https://momozzing.github.io/paper%20review/GenericAgent-Paper-review/)는 컨텍스트 밀도를 올려 토큰을 덜 쓰면서 더 푼다고 했다.
 
 이 논문은 그 둘 사이에 자를 하나 놓는다. 어떤 하네스 변경이 점수를 올렸다고 하려면 재런 분산보다 커야 하고, SWE-bench Verified에서 그 분산은 45개 과제 기준 13% 플립이다. [Anatomy of Agentic Memory](https://momozzing.github.io/paper%20review/Anatomy-of-Agentic-Memory-Paper-review/)가 메모리 벤치마크 수치를 어떻게 읽을지 물었다면, 이 논문은 하네스 벤치마크 수치에 같은 질문을 던진다.
 
+### 한 단계의 입력 비용과 전체 실행 횟수
+
 지금 가져다 쓸 수 있는 부분은 비용 쪽이다. 하네스 청구액이 첫 호출 크기, 스텝당 증가, 스텝 수 세 숫자로 거의 설명된다는 것은 내가 만드는 에이전트에도 그대로 적용된다. 시스템 프롬프트와 도구 스키마를 합친 프리앰블이 몇 토큰인지, 그것이 캐시 히트 가격으로 얼마가 되는지는 지금 당장 잴 수 있다. Claude Code의 16k 프리앰블이 점수를 안 사고 mini-SWE-agent의 829 토큰과 5점 내 동등하다면, 긴 시스템 프롬프트와 도구 열 개를 넣는 쪽이 먼저 근거를 대야 한다.
 
 반대로 벤더의 캐시 가격이 싸면 프리앰블보다 스텝 수가 청구액을 정하므로, 어느 항을 깎을지는 가격표를 보고 정해야 한다.
+
+### 재실행으로 확인할 수 있는 범위
 
 그대로 받아들이기 어려운 부분도 있다. 벤치마크가 SWE-bench Verified 하나이고, 모델 다섯 중 둘은 로컬 서빙이며, 닫힌 프런티어 모델은 Claude Code 에서만 돌았다. Opus 5를 mini-SWE-agent에 넣었을 때도 같은지는 이 논문이 답하지 않는다. thinking을 껐을 때 mini-SWE-agent만 11점을 잃는 결과는 bash 하나짜리 하네스가 모델의 추론에 더 기댄다는 뜻일 수 있어서, 약한 모델에 가벼운 하네스를 붙일 때는 이 상호작용을 따로 봐야 한다.
 

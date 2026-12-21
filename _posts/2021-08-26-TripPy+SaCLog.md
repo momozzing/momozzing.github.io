@@ -46,13 +46,19 @@ header:
 
 ## **4. Experiments**
 
+### 같은 구현에서 학습 순서와 복습 효과 구분하기
+
 <span id="무엇을-기준으로-얼마나-올랐을까"></span><span id="experiment"></span><span id="data"></span><span id="evaluation"></span><span id="result"></span>원래 TripPy의 논문 수치 55.29%와 이 연구가 다시 구현한 TripPy의 58.17% 사이에는 이미 차이가 있다. 같은 구현에서 SaCLog를 추가했을 때 JGA가 60.61%가 됐으므로, 직접 비교할 차이는 **2.44%p**다.
 
 ![Table 2 · 같은 구현에서 커리큘럼과 복습 여부를 바꾼 제거 실험](https://momozzing.github.io/assets/images/paper-2021-08-26/t2-p4.png)
 
 *[원문 Table 2 · PDF 4쪽](https://arxiv.org/pdf/2106.00291v1#page=4) — 같은 구현에서 커리큘럼과 복습 여부를 바꾼 제거 실험.*
 
-복습을 생략한 행은 60.19%다. 한편 다른 증강 기법인 CoCoAug의 보고치는 60.53%로 전체 모델과 0.08%p 차이다. SaCLog의 표준편차가 0.31%p라는 점까지 보면 두 방법의 순위를 확정하기 어렵다.
+복습을 생략한 행은 60.19%다.
+
+### CoCoAug와의 작은 격차를 어떻게 읽을까
+
+다른 증강 기법인 CoCoAug의 보고치는 60.53%로 전체 모델과 0.08%p 차이다. SaCLog의 표준편차가 0.31%p라는 점까지 보면 두 방법의 순위를 확정하기 어렵다.
 
 ![Table 1 · MultiWOZ 2.1과 WOZ 2.0의 공동 정확도](https://momozzing.github.io/assets/images/paper-2021-08-26/t1-p4.png)
 

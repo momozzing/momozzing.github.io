@@ -43,6 +43,8 @@ GenericAgent(GA)는 Advantage AI Agent Lab(A3 Lab, Shenzhen Aquaintelling Techno
 
 ## **2. GenericAgent**
 
+### 완전성과 간결성을 함께 만족시키는 문맥
+
 <span id="2-아홉-도구와-메모리-색인"></span><span id="21-design-principles"></span>이 절의 첫 문장이 논문의 슬로건이다. *"Context information density is all a self-evolving LLM agent needs."* 근거로 드는 선행 연구는 셋이다. 긴 입력에서 중간에 놓인 정보를 잘 못 찾는 위치 편향(lost in the middle), 관련 없는 내용이 주의를 분산시키는 현상, 그리고 모델의 실효 컨텍스트 길이가 명목 창보다 훨씬 짧다는 관측이다.
 
 ![Figure 2 · GA의 전체 구조. 메모리를 늘 로드하는 층과 필요할 때 읽는 층으로 나누고, 도구 9개로 환경을 다루며, 경험을 SOP·코드·스킬로 압축한다](https://momozzing.github.io/assets/images/genericagent/fig2-overall-framework-ga.png)
@@ -53,6 +55,8 @@ GenericAgent(GA)는 Advantage AI Agent Lab(A3 Lab, Shenzhen Aquaintelling Techno
 
 그래서 셋을 동등한 트릴레마로 두지 않고, 자연스러움을 제약으로 둔 완전성·간결성 사이의 제약 최적화 문제로 본다.
 
+### 도구와 기억이 문맥을 차지하는 방식
+
 <span id="211-tool-minimality"></span>도구가 늘면 비용이 두 군데서 생긴다. 프롬프트 수준에서는 도구 스키마와 설명이 턴마다 컨텍스트를 차지하고, 정책 수준에서는 행동 공간이 커져 도구 선택이 모호해지고 재시도가 는다. GA는 각 도구를 더 쪼갤 수 없는 기본 능력(atomicity)으로 제한하고, 복잡한 행동은 그 조합(compositional generalization)으로 만든다. 그러면 쌓이는 운영 지식도 새 도구 대신 기본 도구를 어떤 순서로 엮는가의 형태가 되어 경험 압축이 가벼워진다.
 
 <span id="212-hierarchical-memory"></span>메모리 문제는 저장보다 활성 컨텍스트에 얼마나 남기느냐에 있다고 본다. 늘 보이는 층은 지식 범주의 존재만 적은 작은 안내 정보로 두고, 사실·절차·이력은 깊은 층에 두었다가 필요할 때 도구 호출로 읽는다. LLM이 압축기이자 복호기다. 새 지식을 정리할 때 단어 수 제한 프롬프트로 존재 요약을 만들고, 꺼낼 때는 그 압축된 포인터를 따라가 깊은 층을 읽는다.
@@ -61,11 +65,15 @@ GenericAgent(GA)는 Advantage AI Agent Lab(A3 Lab, Shenzhen Aquaintelling Techno
 
 <span id="214-context-truncation-and-compression"></span>1M 토큰 창을 믿는 프레임워크가 많지만 비싸고 환각이 는다고 한다. 저자들은 환각 없이 쓸 수 있는 실효 길이가 명목의 10분의 1 정도라고 보고, GA의 목표 예산을 30k 토큰 아래로 잡는다. 도구 출력은 앞뒤만 남기는 절단, 오래된 메시지는 태그 수준 압축, 전체 예산 초과 시 오래된 메시지부터 삭제, 그리고 매 턴 주입되는 working-memory anchor로 과제 상태를 유지한다.
 
+### 아홉 가지 도구로 작업을 구성하는 법
+
 <span id="22-overview-of-genericagent"></span>GA는 로컬 컴퓨팅 환경에서 브라우저, 터미널, 파일 시스템, 키보드·마우스, 화면, 모바일 기기를 어댑터로 다루는 시스템이다. 루프는 하나다. 전역 메모리와 과제를 합쳐 컨텍스트를 만들고, 모델이 출력이나 도구 호출을 내고, 도구 결과가 구조화된 신호로 돌아오며, 과제가 끝나면 실행 흔적을 압축해 공유 메모리에 넣는다. 실행 모드는 사용자가 시작하는 Interact 모드와, 환경 변화를 감시하다가 조건이 맞으면 스스로 과제를 띄우는 Reflect 모드 둘이다.
 
 <span id="23-core-components-of-genericagent"></span><span id="231-minimal-atomic-toolset"></span>도구는 9개, 다섯 부류다. 파일(file_read, file_patch, file_write), 코드 실행(code_run, Python 또는 Bash), 웹(web_scan, web_execute_js), 메모리(update_working_checkpoint, start_long_term_update), 사람 개입(ask_user). file_read는 구간·키워드 앵커·줄번호 읽기를 지원하고, file_patch는 old_content가 정확히 한 곳에만 맞을 때만 적용된다.
 
 web_scan은 DOM을 복제해 가시성을 계산하고 가려지거나 숨은 요소를 빼서 원시 DOM 대비 토큰을 한 자릿수 줄인다. 이론상 code_run 하나로 모든 일을 할 수 있으므로 나머지 8개는 능력 확장이 아니라 결정 비용을 줄이는 지름길이라고 설명한다.
+
+### 기억의 지도를 따라 필요한 정보 찾기
 
 <span id="232-hierarchical-memory-architecture"></span>메모리는 기능으로 셋, 구현으로 넷이다. 기능 분류는 매 턴 주입되는 working memory(목표·제약·진행), 늘 보이지만 최소로 압축한 always-on memory, 기본 컨텍스트 밖에 있다가 사후 정리로만 갱신되는 long-term memory 다. 구현 계층은 L1 인덱스(진입점·키워드 매핑·소수의 하드 제약), L2 사실(실행으로 검증되고 여러 과제에서 재사용된 것만), L3 SOP(절차·전제조건·실패 사례·복구 전략), L4 원시 세션 아카이브(추적용, 거의 주입 안 함)다.
 
@@ -73,9 +81,13 @@ web_scan은 DOM을 복제해 가시성을 계산하고 가려지거나 숨은 �
 
 L1 길이가 "지식 집합의 범주 구조의 Kolmogorov 복잡도에 근접한다"는 표현이 있는데, 측정한 수치는 없다. 선언에 가깝다.
 
+### 실패한 절차에서 무엇을 갱신할까
+
 <span id="233-self-evolution-capability-in-ga"></span>진화하는 건 도구가 아니라 전략이다. 도구 층은 고정이고, 과제별 능력은 SOP 파일과 스크립트에 들어가며 에이전트가 자기 도구로 읽고 고친다. 쌓이는 방식은 L1 인덱스가 새 L2 사실과 L3 절차를 자동으로 추적하는 것이다. 품질은 원시 흔적을 L4 에만 두고, 하위 목표 달성이나 오류 복구 같은 이정표에서만 명시적 정리 단계를 돌리는 것으로 지킨다. 이때 성공한 도구 실행으로 확인된 것만 남기고, 추측·중간 상태·실패한 분기는 *"No Execution, No Memory"* 규칙으로 버린다.
 
 실패 처리는 세 단계로, 오류 메시지를 보고 국소 수정 후 재시도, 그래도 안 되면 접근 자체를 바꾸거나 환경에서 정보를 더 찾기, 그래도 안 되면 사람에게 묻기다.
+
+### 문맥이 길어질 때 남기는 정보
 
 <span id="234-context-truncation-and-compression"></span>토큰 수를 직접 못 세므로 문자 수로 예산을 잡는다. 대화 전체의 JSON 직렬화 문자 길이가 토큰 창에 3을 곱한 문자 예산을 넘으면 압축이나 삭제가 돈다. 4단계다. 도구 출력이 한도를 넘으면 일반 텍스트는 앞뒤를 남긴다. code_run과 web_scan 텍스트는 10,000자, file_read는 줄당 약 1,280자에 전체 20,000자다. web_scan의 HTML은 DOM 하위 트리를 줄여 35,000자 한도에 맞춘다.
 
@@ -91,6 +103,8 @@ L1 길이가 "지식 집합의 범주 구조의 Kolmogorov 복잡도에 근접�
 
 <span id="32-compositional-capabilities"></span>CLI로 노출되면 두 능력이 따라온다고 한다. 서브에이전트는 터미널 명령으로 GA 인스턴스를 백그라운드에 띄우는 것이라, 각자 프로세스와 대화 이력을 가지니 컨텍스트 격리가 저절로 된다. Reflect 모드는 가벼운 스크립트가 조건을 주기적으로 확인하다가 규칙이 맞으면 반환 문자열을 GA CLI에 과제로 넘기는 것이다. 환경 변화를 보는 Watchdog과 시간 규칙으로 도는 Scheduled Task가 그 응용이다.
 
+### 유휴 시간에 다음 탐색 과제를 고르는 법
+
 <span id="33-autonomous-exploration-capability"></span>사용자 지시만으로는 스킬이 느리게 쌓이므로 유휴 시간에 스스로 탐색한다. 스킬 트리는 범주(web_automation, data_processing 등) 아래 이름 있는 스킬이 있고, 각 스킬에 스크립트와 사용 횟수가 붙는 2단 구조다. 과제 후보는 폭(스킬이 평균보다 적은 범주 채우기), 깊이(많이 쓰인 스킬 강화), 효용, 참신성 네 점수의 가중합으로 고르고, 앞의 둘은 트리 통계로, 뒤의 둘은 LLM이 1~10으로 매긴다.
 
 실행은 컨텍스트 로드, 스킬 검색, 샌드박스 임시 디렉터리에서 실험, 메타데이터 태그가 붙은 마크다운 보고서 작성, 트리 갱신 순이며 실패한 실험도 기록한다.
@@ -100,6 +114,8 @@ L1 길이가 "지식 집합의 범주 구조의 Kolmogorov 복잡도에 근접�
 ## **4. Evaluation**
 
 <span id="4-정확도와-토큰-비용의-비교"></span>평가 항목은 과제 완료와 토큰 효율, 도구 사용 효율, 메모리 효과, 자기진화, 웹 브라우징 다섯이다.
+
+### 세 벤치마크의 과제 완료율과 토큰 사용량
 
 <span id="41-task-completion-and-token-efficiency"></span>베이스라인은 Claude Code, OpenClaw(오픈소스 다중 도구 프레임워크), Codex 다. 백본은 Claude Sonnet 4.6, Claude Opus 4.6, MiniMax M2.7, GPT-5.4를 섞어 쓴다. 벤치마크는 SOP-Bench(다단계 SOP 실행), Lifelong AgentBench(과제 간 의존이 있는 순차 과제), RealFin-Benchmark(금융 워크플로) 셋이다. 지표는 정확도, 입력·출력·총 토큰, 그리고 정확도를 백만 토큰으로 나눈 Efficiency 다.
 
@@ -115,6 +131,8 @@ RealFin에서는 GA 65%, Claude Code 60%(Opus)와 55%(Sonnet), Codex 60%, OpenCl
 
 벤치마크별 과제 수가 본문에 없다. RealFin 65% 대 60%가 몇 문제 차이인지 알 수 없어서 "comfortably exceeding" 이라는 표현을 그대로 받기 어렵다.
 
+### 도구 구성과 장기 과제 다섯 개의 토큰 사용량
+
 <span id="42-tool-use-efficiency"></span>세 시스템 모두 Claude Sonnet 4.6을 쓴다. 소스 수준 도구 목록을 나란히 놓은 표다.
 
 ![Table 3 · Claude Code 53개, OpenClaw 18개 도구 팩토리, GA 9개](https://momozzing.github.io/assets/images/genericagent/table3-source-level-tool-inventory.png)
@@ -127,13 +145,25 @@ RealFin에서는 GA 65%, Claude Code 60%(Opus)와 55%(Sonnet), Codex 60%, OpenCl
 
 장기 과제가 5개뿐이고 저자들이 만든 과제라 100% 대 80%는 한 과제 차이다.
 
-<span id="43-memory-system-effectiveness"></span>네 실험이다. 첫째는 반복 사용에 따른 효율 개선으로, GPT-5.4 백본으로 HuggingFace 데이터셋 5개를 내려받는 과제를 매번 새 세션에서 5회 반복한다. Codex, Claude Code, OpenClaw는 5회 내내 비슷한데 GA는 실행 시간이 102초에서 약 66초로, 토큰이 200,439에서 100,000으로 줄었다(Figure 4).
+### 데이터셋 다운로드를 반복할 때 줄어든 시간과 토큰
 
-둘째는 압축 메모리 ablation으로, SOP-Bench의 dangerous_goods 부분집합에서 메모리 없음, SOP 원문 전체, 압축본에 배경 설명을 덧붙인 것, 행동 규칙만 남긴 압축본 넷을 비교한다(Table 5). 메모리 없음은 TSR(Task Success Rate) 13.87%, 전체 SOP 575토큰은 52.44%, 중복 포함 288토큰과 압축본 165토큰은 둘 다 66.48% 다. 원문 전체를 넣는 것보다 규칙만 남긴 쪽이 더 잘 되고, 배경 설명을 더 붙여도 안 오른다.
+<span id="43-memory-system-effectiveness"></span>GPT-5.4 백본으로 HuggingFace 데이터셋 5개를 내려받는 과제를 매번 새 세션에서 5회 반복한다. Codex, Claude Code, OpenClaw는 5회 내내 비슷한데 GA는 실행 시간이 102초에서 약 66초로, 토큰이 200,439에서 100,000으로 줄었다(Figure 4).
 
-셋째는 장기 사실 기억으로, LoCoMo 첫 번째 부분집합(요약 범주 제외)에서 GPT-5.4로 Mem0, A-MEM(둘 다 text-embedding-3-small 사용), OpenClaw, GA를 비교한다(Table 6). GA가 Multi-Hop F1 43.33, Temporal 52.23, Open-Domain 20.41, Single-Hop 45.69로 네 범주 모두 가장 높고, 임베딩 모델이나 벡터 DB 없이 그렇다.
+### 절차서를 행동 규칙만 남기고 줄여도 될까
 
-넷째는 컨텍스트 폭발 방지로, 네 시스템에 같은 스킬 20개를 설치하고 한참 쓴 뒤 "Hello" 한 마디를 넣었을 때 전체 프롬프트 길이를 잰 표다.
+SOP-Bench의 dangerous_goods 부분집합에서 메모리 없음, SOP 원문 전체, 압축본에 배경 설명을 덧붙인 것, 행동 규칙만 남긴 압축본 넷을 비교한다(Table 5). 메모리 없음은 TSR(Task Success Rate) 13.87%, 전체 SOP 575토큰은 52.44%, 중복 포함 288토큰과 압축본 165토큰은 둘 다 66.48% 다. 원문 전체를 넣는 것보다 규칙만 남긴 쪽이 더 잘 되고, 배경 설명을 더 붙여도 안 오른다.
+
+Table 5 결과는 앞에서 본 [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)의 "전부 넣으면 오히려 못하다"와 같은 방향이다. 다만 SOP-Bench 한 부분집합, 백본 하나라 범위는 좁다.
+
+### 이전 대화의 사실을 얼마나 정확히 떠올릴까
+
+LoCoMo 첫 번째 부분집합(요약 범주 제외)에서 GPT-5.4로 Mem0, A-MEM(둘 다 text-embedding-3-small 사용), OpenClaw, GA를 비교한다(Table 6). GA가 Multi-Hop F1 43.33, Temporal 52.23, Open-Domain 20.41, Single-Hop 45.69로 네 범주 모두 가장 높고, 임베딩 모델이나 벡터 DB 없이 그렇다.
+
+LoCoMo의 Mem0 수치(Multi-Hop F1 39.32)가 저자들이 다시 돌린 값인지 논문에서 확인하기 어렵다.
+
+### 스킬 20개를 설치한 뒤 인사 한마디에 드는 토큰
+
+Table 7은 네 시스템에 같은 스킬 20개를 설치하고 한참 쓴 뒤 "Hello" 한 마디를 넣었을 때 전체 프롬프트 길이를 잰 표다.
 
 ![Table 7 · 스킬 20개 설치 후 최소 입력에 대한 전체 프롬프트 길이](https://momozzing.github.io/assets/images/genericagent/table7-full-prompt-length.png)
 
@@ -141,9 +171,7 @@ RealFin에서는 GA 65%, Claude Code 60%(Opus)와 55%(Sonnet), Codex 60%, OpenCl
 
 Claude Code 22,821, Codex 23,932, OpenClaw 43,321 토큰인데 GA는 2,298 토큰이다. 메모리를 기본 주입하지 않고 필요할 때만 읽기 때문이라고 설명한다.
 
-Table 5 결과는 앞에서 본 [Experience-Following](https://momozzing.github.io/paper%20review/Experience-Following-Paper-review/)의 "전부 넣으면 오히려 못하다"와 같은 방향이다. 다만 SOP-Bench 한 부분집합, 백본 하나라 범위는 좁다.
-
-LoCoMo의 Mem0 수치(Multi-Hop F1 39.32)가 저자들이 다시 돌린 값인지 논문에서 확인하기 어렵다.
+### 반복 작업에서 줄어든 호출 수와 토큰 사용량
 
 <span id="44-self-evolution-capability"></span>GA와 OpenClaw 둘 다 Claude Opus 4.6을 쓴다. 같은 유형의 GitHub 조사 과제를 9라운드 반복하는 종단 실험과, 8개 웹 과제를 각 3회 실행하는 교차 과제 실험 두 설정이다. 진화 단계는 자연어 실행, SOP 증류, 코드 실행 셋으로 나누고, 단계 전환은 수동 개입 없이 메모리 메커니즘이 스스로 일으킨다고 한다.
 
@@ -152,6 +180,8 @@ LoCoMo의 Mem0 수치(Multi-Hop F1 39.32)가 저자들이 다시 돌린 값인�
 8개 과제(Figure 5)에서는 두 번째·세 번째 실행이 첫 실행보다 61.0%~92.4% 적은 토큰을 쓰고 평균 79.3% 감소다. OpenClaw는 같은 과제 B2에서 1,370k, 2,330k, 2,130k로 실행마다 다시 탐색한다.
 
 9라운드 실험은 라운드마다 새 과제 인스턴스라고 하는데 같은 LangChain 저장소에서 PR을 조사하는 과제다. 인스턴스가 얼마나 다른지는 본문에 없고, 거의 같은 과제의 반복이라면 코드화 후 23k 수렴은 당연한 결과다.
+
+### 웹 탐색 과제에서 확인한 범위
 
 <span id="45-web-browsing-capability"></span>GA와 OpenClaw, 둘 다 Claude Opus 4.6 이다. 벤치마크는 WebCanvas(기본 브라우저 조작, 12개 무작위 추출), BrowseComp-ZH(중국어 웹 다중홉 검색, 10개 추출), 그리고 저자들이 만든 Custom Tasks 22개다. 채점은 WebCanvas 자동, BrowseComp-ZH는 LLM 심판, Custom은 GPT-5.4 보조 사람 검토다. 세 벤치마크의 점수와 과제당 평균 토큰을 잰 표다.
 
@@ -192,6 +222,8 @@ GA의 차이는 세 계열을 정보 밀도라는 하나의 목표로 함께 설
 [Mem0](https://momozzing.github.io/paper%20review/Mem0-Paper-review/)와 [A-MEM](https://momozzing.github.io/paper%20review/A-MEM-Paper-review/)은 여기서 LoCoMo 비교 대상으로 나오는데, 임베딩 없이 파일 읽기만으로 이겼다는 결과는 [ReFind](https://momozzing.github.io/paper%20review/ReFind-Paper-review/)의 "구조보다 검색"과 묶어서 볼 만하다.
 
 새로운 부품은 거의 없고, 새로운 건 상시 노출은 인덱스뿐이라는 기본값과 30k 토큰 예산을 끝까지 지킨다는 결정이다.
+
+### 도구 출력을 얼마나 남길지 정하기
 
 지금 가져다 쓸 수 있는 건 2.3.4절의 4단계 절단·압축이다. 도구 출력 앞뒤 절반 남기기, 오래된 메시지의 tool_result를 800자로 줄이기, 예산 초과 시 60%까지 비우기, 매 턴 붙는 anchor에 최근 20턴 요약과 key_info 넣기는 어느 프레임워크에서든 하루면 붙일 수 있다. Table 7의 "Hello" 테스트도 그대로 쓸 수 있는 진단이다. 스킬을 다 설치한 에이전트에 한 마디 넣었을 때 프롬프트가 몇 토큰인지 재 보면 메모리가 기본 주입인지 온디맨드인지 바로 드러난다.
 

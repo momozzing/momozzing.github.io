@@ -39,11 +39,15 @@ header:
 
 ## **3. Instruction-Tuning Experiments**
 
+### 기본 모델과 대화 모델의 격차 회복률
+
 <span id="results"></span><span id="논문에서-말하는-88의-분모"></span>저자들은 70B에서 기본 모델과 Llama 2-Chat 사이의 성능 격차를 평균적으로 88%, 13B에서는 91% 메웠다고 보고한다. 예를 들어 기본 모델의 점수가 10이고 목표 모델이 20이라면 격차의 88%를 메운 점수는 18.8이다.
 
 ![Table 2 · 작은 7B 모델 쌍으로 13B와 70B 모델의 출력을 조정한 결과](https://momozzing.github.io/assets/images/paper-2024-02-04/t2-p4.png)
 
 *[원문 Table 2 · PDF 4쪽](https://arxiv.org/pdf/2401.08565v4#page=4) — 작은 7B 모델 쌍으로 13B와 70B 모델의 출력을 조정한 결과.*
+
+### 승률 88%는 무엇을 뜻할까
 
 AlpacaFarm의 70B 승률은 기본 모델 3.7%, Proxy-tuning 88.0%, 직접 튜닝한 Chat 90.4%다. 이 열의 88.0%는 우연히 앞의 격차 회복률과 숫자가 같다. GSM에서는 32.0%와 51.8%로 차이가 더 남는다.
 

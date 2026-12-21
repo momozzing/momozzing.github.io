@@ -35,6 +35,8 @@ Act-only는 계획과 목표 추적 없이 행동만 하니까 복잡한 task를
 
 ## **2. ReAct: Synergizing Reasoning + Acting**
 
+### 행동 목록에 생각을 넣으면 무엇이 달라질까
+
 <span id="2-생각과-행동-관찰을-한-흐름으로-묶기"></span>Thought → Action → Observation 루프를 반복한다.
 
 1. Thought: 현재 context 보고 뭘 해야할지 reasoning (목표 분해, 계획 수정, 예외 처리)
@@ -48,6 +50,8 @@ Act-only는 계획과 목표 추적 없이 행동만 하니까 복잡한 task를
 그런데 정해진 행동은 몇 개 안 되지만 할 수 있는 혼잣말은 무한하다. 이 중에서 지금 도움이 되는 문장을 골라내는 건 처음부터 학습시키기엔 너무 어렵고, 이미 언어를 잘 아는 LLM(강한 언어 prior)을 가져다 쓰니까 가능하다고 한다.
 
 LLM 이전에 RL로 이 구조를 만들려 했으면 탐색할 문장이 너무 많아서 안 됐을 것 같다.
+
+### 추론만 하거나 행동만 할 때 막히는 지점
 
 논문이 예시로 드는 thought의 역할은 이렇다.
 
@@ -64,6 +68,8 @@ LLM 이전에 RL로 이 구조를 만들려 했으면 탐색할 문장이 너무
 CoT(1b)는 그럴듯하게 추론하다가 환각으로 틀린다. Act-only(1c)는 검색만 하다가 답을 못 찾는다. ReAct(1d)는 검색 결과를 보고 생각을 고쳐가며 정답에 도달한다.
 
 (2)의 ALFWorld도 같은 패턴이다. Act-only(2a)는 후추통을 찾으려고 서랍과 싱크대를 뒤지다가 안 되는 행동만 반복한다("Nothing happens"). ReAct(2b)는 Think로 "후추통은 캐비닛이나 조리대에 있을 확률이 높다"고 위치부터 추론해서 조리대에서 찾는다. 찾은 뒤엔 "이제 서랍에 넣어야지"라고 다음 subgoal을 세워서 성공한다.
+
+### 과제에 따라 생각을 끼워 넣는 빈도
 
 few-shot 예시는 사람이 직접 작성한 trajectory 몇 개가 전부다. (HotpotQA 6개, FEVER 3개, ALFWorld 2개, WebShop 1개) trajectory는 Thought/Action/Observation으로 문제를 푸는 전체 풀이 과정 기록이다. 모델은 PaLM-540B 사용. 학습 없이 prompting만으로 동작.
 
@@ -86,6 +92,8 @@ task 성격에 따라 thought 배치를 다르게 한다.
 
 ## **3. Knowledge-Intensive Reasoning Tasks**
 
+### 위키백과 검색과 자체 추론을 조합하는 방법
+
 <span id="3-근거를-찾아-답하는-두-과제"></span>HotpotQA랑 FEVER 두 가지로 실험한다.
 
 <span id="31-setup"></span>HotpotQA는 위키 문서 두 개 이상을 넘나들어야 답이 나오는 multi-hop QA다. FEVER는 주장에 대해 SUPPORTS / REFUTES / NOT ENOUGH INFO를 판정하는 사실 검증 태스크다. 둘 다 질문(주장)만 주어지는 세팅이라, 모델이 근거를 직접 검색해서 찾아야 한다.
@@ -103,7 +111,7 @@ task 성격에 따라 thought 배치를 다르게 한다.
 
 왜 섞는지는 아래 결과를 보면 나온다.
 
-finetuning도 해본다. HotpotQA에서 ReAct trajectory 3,000개로 작은 모델(PaLM-8B, 62B)을 finetuning 했다.
+### 질의응답과 사실 검증에서 엇갈린 성적
 
 <span id="33-results-and-observations"></span>아래는 PaLM-540B를 프롬프팅해서 HotpotQA(EM, 정답과 정확히 일치한 비율)와 FEVER(정확도)를 잰 결과다. HotpotQA EM 기준: Standard(생각 없이 바로 답) 28.7 / CoT 29.4 / Act-only 25.7 / ReAct 27.4
 
@@ -112,6 +120,8 @@ finetuning도 해본다. HotpotQA에서 ReAct trajectory 3,000개로 작은 모�
 *[원문 Table 1 · PDF 5쪽](https://arxiv.org/pdf/2210.03629v3#page=5) — PaLM-540B 프롬프팅 결과.*
 
 ReAct 단독은 HotpotQA에서 CoT보다 오히려 낮다. 논문은 이 결과도 그대로 두고 분석한다. 반대로 FEVER에서는 ReAct(60.9)가 CoT(56.3)를 이긴다. 사실 검증은 최신의 정확한 지식을 가져오는 게 중요해서라고 본다.
+
+### 잘못된 근거와 검색 실패를 구분해 보면
 
 HotpotQA에서 진 이유는 error analysis에 나온다. HotpotQA에서 ReAct와 CoT가 맞히거나 틀린 궤적을 사람이 보고 유형별로 나눈 것이다.
 
@@ -125,6 +135,8 @@ HotpotQA에서 진 이유는 error analysis에 나온다. HotpotQA에서 ReAct�
 
 HotpotQA에서 나온 차이에는 추론 방식과 위키백과 검색 방식의 영향이 함께 들어 있다. 검색 도구만 바꾼 대조군이 있어야 두 효과를 구별할 수 있다.
 
+### 두 풀이를 어떤 순서로 섞고 몇 번 시도할까
+
 그래서 둘을 섞은 방법이 prompting 방법 중 제일 높다. HotpotQA는 ReAct → CoT-SC가 35.1, FEVER는 CoT-SC → ReAct가 64.6이다.
 
 ![Figure 2 · CoT-SC 샘플 수에 따른 조합 방법 성능](https://momozzing.github.io/assets/images/react/fig2-cotsc-combo.png)
@@ -133,7 +145,9 @@ HotpotQA에서 나온 차이에는 추론 방식과 위키백과 검색 방식�
 
 CoT-SC 샘플 3~5개만 써도 순수 CoT-SC가 샘플 21개로 내는 성능에 도달한다. 내부 지식과 외부 지식을 상황에 맞게 섞어 쓰는 게 효과가 있다는 결과다.
 
-finetuning 결과는 이렇다.
+### 작은 모델도 실행 기록을 학습하면 달라질까
+
+HotpotQA에서 ReAct 실행 기록 3,000개로 PaLM-8B와 PaLM-62B를 추가 학습했다. 프롬프트만 썼을 때와 비교하면 모델 크기에 따라 다른 양상이 나타난다.
 
 1. prompting에서는 작은 모델일수록 ReAct가 4가지 방법 중 최하위다. 형식을 따라하기가 어렵다
 2. finetuning 하면 역전된다. finetuned PaLM-8B ReAct가 prompted PaLM-62B를 이기고, finetuned 62B가 prompted 540B를 이긴다
@@ -147,9 +161,13 @@ finetuning 결과는 이렇다.
 
 ## **4. Decision Making Tasks**
 
+### ALFWorld의 최고 성공률과 평균
+
 <span id="4-직접-행동하는-과제에서의-성공률"></span>두 태스크 모두 성공률(%)로 비교한다. ALFWorld는 글로 지시를 받아 집안일을 하는 환경이다. ReAct 71%, Act-only 45%, ReAct-IM 53%는 각각 여섯 설정 중 가장 좋은 결과다. 전문가 시연을 모방한 BUTLER 37%는 여덟 설정 중 최고치다. 여섯 설정을 평균하면 ReAct는 57%, ReAct-IM은 48%다.
 
-WebShop(쇼핑 사이트 시뮬레이터): ReAct 40% vs IL(imitation learning, 사람 시연 1,012개로 학습) 29.1% vs IL+RL(여기에 강화학습을 더함) 28.7% in-context 예시 1~2개 프롬프팅으로 학습 기반 방법을 이겼다.
+### WebShop에서 사람의 시연을 학습한 모델과 비교하면
+
+쇼핑 사이트를 모사한 WebShop에서 ReAct는 예시를 한두 개만 보고 구매 과제의 40%를 해결했다. 사람의 시연 1,012개를 모방 학습한 모델은 29.1%, 여기에 강화학습을 더한 모델은 28.7%였다.
 
 아래는 ALFWorld 태스크 유형별 성공률(Table 3)과 WebShop 점수·성공률(Table 4)이다.
 
@@ -157,7 +175,9 @@ WebShop(쇼핑 사이트 시뮬레이터): ReAct 40% vs IL(imitation learning, �
 
 *[원문 Table 3·4 · PDF 8쪽](https://arxiv.org/pdf/2210.03629v3#page=8) — ALFWorld / WebShop 결과.*
 
-2022년 기준으로는 꽤 큰 결과다. thought가 goal을 subgoal로 분해하고 진행 상황을 추적해준 덕분이다. Act-only는 중간에 자기가 뭘 하고 있었는지 잊어버린다.
+집안일 과제에서 행동만 생성하는 모델은 앞서 하던 일을 잊기도 한다. 저자들은 목표를 작은 일로 나누고 진행 상황을 추적하는 과정에 주목했다.
+
+### 생각의 범위를 제한하면 어떤 차이가 날까
 
 ablation으로 Inner Monologue(환경 피드백을 언어로 받아 다음 행동을 정하는 이전 방법) 스타일(ReAct-IM)과도 비교한다. ReAct-IM은 생각을 환경 관찰과 목표 확인에 한정한다. Table 3에서 최고 점수끼리의 격차는 18%p, 평균끼리의 격차는 9%p다. 목표를 subgoal로 분해하는 것과 물건이 어디 있을지 상식으로 추론하는 게 빠지기 때문이라고 한다.
 
@@ -165,13 +185,15 @@ ablation으로 Inner Monologue(환경 피드백을 언어로 받아 다음 행�
 
 다만 WebShop에서 인간 전문가(점수 82.1 / 성공률 59.6)와는 차이가 크다. 사람은 상품 탐색과 질의 재구성을 훨씬 능동적으로 한다. 2022년의 프롬프팅으로는 아직 못 따라가는 부분이었다.
 
-부록(A.1)에서 GPT-3(text-davinci-002)로도 재현한다. ReAct 프롬프팅 기준으로 GPT-3가 HotpotQA 30.8 vs PaLM-540B 29.4, ALFWorld 78.4 vs 70.9로 더 높다 (논문 Table 5).
+### 부록에서 GPT-3로 다시 푼 두 과제
+
+부록 A.1의 Table 5는 ReAct 프롬프트를 GPT-3(text-davinci-002)에도 적용한 결과다. HotpotQA에서 GPT-3는 30.8점, PaLM-540B는 29.4점이었다. ALFWorld의 성공률은 각각 78.4%와 70.9%였다.
 
 ![Table 5 · PaLM-540B vs GPT-3 ReAct 프롬프팅 결과](https://momozzing.github.io/assets/images/react/table5-gpt3.png)
 
 *[원문 Table 5 · PDF 14쪽](https://arxiv.org/pdf/2210.03629v3#page=14) — PaLM-540B vs GPT-3 ReAct 프롬프팅 결과.*
 
-HotpotQA는 검증셋에서 무작위로 뽑은 500문제로 따로 잰 것이라, PaLM ReAct 점수가 Table 1의 27.4와 다르다. instruction following으로 파인튜닝된 모델이라 그럴 수 있다고 추정하고, ReAct가 특정 모델에만 통하는 방법은 아니라는 근거로 든다.
+이때 HotpotQA는 검증셋에서 무작위로 뽑은 500문항으로 평가했다. PaLM의 점수가 Table 1의 27.4와 다른 이유다. 이 실험에서 확인할 수 있는 범위는 두 모델에 ReAct 프롬프트를 적용했을 때의 성적까지다.
 
 ## **5. Related Work**
 
@@ -216,9 +238,9 @@ result = agent.invoke(
 
 논문의 `finish[answer]`는 tool로 안 만들어도 된다. 이유는 뒤에 나온다.
 
-### 7.1 내부 루프
+### 도구를 다시 호출하는 조건
 
-create_agent는 model 노드와 tools 노드를 가진 graph를 만든다. model 노드가 메시지 리스트로 LLM을 호출한다. 응답 AIMessage에 tool_calls가 있으면 tools 노드가 실행되고, 결과를 ToolMessage로 메시지 리스트에 추가한다. 그리고 다시 model 노드 호출. tool_calls가 없는 응답이 나올 때까지 반복한다.
+<span id="71-내부-루프"></span>create_agent는 model 노드와 tools 노드를 가진 graph를 만든다. model 노드가 메시지 리스트로 LLM을 호출한다. 응답 AIMessage에 tool_calls가 있으면 tools 노드가 실행되고, 결과를 ToolMessage로 메시지 리스트에 추가한다. 그리고 다시 model 노드 호출. tool_calls가 없는 응답이 나올 때까지 반복한다.
 
 의사코드로 쓰면 이게 전부다.
 
@@ -237,15 +259,15 @@ def agent_loop(messages):
                                              # Observation 추가
 ```
 
-### 7.2 논문 ↔ 구현 매핑
+### 생각과 행동이 메시지에 기록되는 방식
 
-Thought는 AIMessage의 `content`에 들어간다. tool_calls와 같이 생성된다. Action은 AIMessage의 `tool_calls`, Observation은 `ToolMessage`다.
+<span id="72-논문--구현-매핑"></span>Thought는 AIMessage의 `content`에 들어간다. tool_calls와 같이 생성된다. Action은 AIMessage의 `tool_calls`, Observation은 `ToolMessage`다.
 
 `finish[answer]`는 따로 없다. tool_calls가 없는 AIMessage가 나오면 루프가 끝난다. trajectory(context 누적)는 `messages` 리스트 그대로다.
 
-### 7.3 논문과 달라진 점
+### 논문의 텍스트 루프와 구현의 차이
 
-원논문(2022)은 function calling이 없던 시절이라 순수 텍스트로 동작했다.
+<span id="73-논문과-달라진-점"></span>원논문(2022)은 function calling이 없던 시절이라 순수 텍스트로 동작했다.
 
 ```
 Thought 1: Apple Remote를 검색해서 호환 기기를 찾아야겠다.
