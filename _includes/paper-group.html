@@ -1,20 +1,5 @@
-<details name="paper-view">
-  <summary>
-    <span>{{ include.title | split: " (" | first }}</span>
-    <small>{{ include.posts.size }}편</small>
-    {% if include.posts.first %}
-      <time datetime="{{ include.posts.first.date | date_to_xmlschema }}">{{ include.posts.first.date | date: "%Y.%m.%d" }}</time>
-    {% endif %}
-  </summary>
-  <ul>
-    {% for paper in include.posts %}
-    <li>
-      <time datetime="{{ paper.date | date_to_xmlschema }}">{{ paper.date | date: "%Y.%m.%d" }}</time>
-      <a href="{{ paper.url | relative_url }}">{{ paper.title | escape }}</a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% if include.key %}
-    <p><a href="{{ '/paper-review/' | append: include.key | append: '/' | relative_url }}">{{ include.title }} 읽기 순서와 해설 →</a></p>
-  {% endif %}
-</details>
+<button type="button" aria-controls="reviews-list" aria-pressed="{% if include.key == 'all' %}true{% else %}false{% endif %}"
+  data-topic="{{ include.key }}" data-date="{{ include.posts.first.date | date: '%Y.%m.%d' }}"
+  {% unless include.key == 'all' or include.key == 'other' %}data-guide="{{ '/paper-review/' | append: include.key | append: '/' | relative_url }}"{% endunless %}>
+  {{ include.title }} <span>{{ include.posts.size }}</span>
+</button>

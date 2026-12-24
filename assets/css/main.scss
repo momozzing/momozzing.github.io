@@ -636,37 +636,3 @@ html[data-theme="dark"] {
   max-height: inherit;
   object-fit: contain;
 }
-
-.paper-fields {
-  margin-top: 1rem;
-  details { border-bottom: 1px solid rgba(127,127,127,.35); }
-  summary, li {
-    display: flex;
-    align-items: baseline;
-    gap: .65em;
-    overflow-wrap: anywhere;
-  }
-  summary {
-    align-items: center;
-    padding: .9em 0;
-    font-weight: bold;
-    cursor: pointer;
-    &::-webkit-details-marker { display: none; }
-    &::after { content: "+"; }
-    &:hover { background: rgba(127,127,127,.09); }
-  }
-  details[open] > summary::after { content: "−"; }
-  summary:focus-visible, a:focus-visible { outline: 2px solid currentColor; }
-  small, time {
-    font-size: .8em;
-    font-weight: normal;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  small { margin-left: auto; }
-  ul { padding: 0; margin: 0; }
-  li, details > p { font-size: .9em; padding: .4em 0; }
-  @media (max-width: 480px) {
-    summary { font-size: .85em; gap: .35em; }
-  }
-}
