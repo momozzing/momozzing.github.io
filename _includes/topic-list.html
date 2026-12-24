@@ -1,0 +1,18 @@
+<div class="topic-list">
+{% assign entries = site.categories[include.category] | sort: 'date' | reverse %}
+{% for entry in entries %}
+  {% unless entry.hidden %}
+  <article class="topic-card">
+    {% assign picture = entry.header.teaser | default: entry.header.image %}
+    {% if picture %}
+    <img loading="lazy" src="{{ picture | relative_url }}" alt="{{ entry.header.image_description | escape }}">
+    {% endif %}
+    <div>
+      <time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%Y.%m.%d" }}</time>
+      <h3><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h3>
+      <p>{{ entry.excerpt | markdownify | strip_html | normalize_whitespace | truncate: 180 | escape }}</p>
+    </div>
+  </article>
+  {% endunless %}
+{% endfor %}
+</div>

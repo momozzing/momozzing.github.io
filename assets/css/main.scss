@@ -637,3 +637,28 @@ html[data-theme="dark"] {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+
+.topic-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid rgba(127,127,127,.3);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  div { min-width: 0; }
+  img { width: 30%; height: auto; flex: none; object-fit: contain; }
+  time { font-size: .8em; opacity: .75; }
+  h3 { margin: .3rem 0; }
+  p { margin: 0; font-size: .9em; }
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    img { width: 100%; max-height: 15rem; }
+  }
+}
+.archive__item-teaser img[src*="/assets/images/briefings/"] {
+  display: block;
+  max-height: inherit;
+  object-fit: contain;
+}

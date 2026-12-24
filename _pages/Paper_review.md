@@ -18,3 +18,7 @@ author_profile: true
   </a>
 {% endfor %}
 </div>
+
+## 최신순 논문리뷰
+
+{% include topic-list.html category="Paper review" %}
