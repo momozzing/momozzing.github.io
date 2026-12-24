@@ -1,5 +1,5 @@
 ---
-title: "Generative Agents Paper review"
+title: "[paper review] Generative Agents: Interactive Simulacra of Human Behavior"
 excerpt: "LLM 에이전트 25명을 가상 마을에 풀어놓으면 무슨 일이 벌어지는가. 행동의 정확도가 아니라, 기억-회상-반성-계획 구조가 경험에 근거한 믿을 만한 행동을 유지시키는지를 측정한 논문."
 categories:
   - Paper review

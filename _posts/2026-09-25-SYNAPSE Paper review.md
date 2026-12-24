@@ -1,6 +1,6 @@
 ---
 date: 2026-09-25 12:00:00 +0900
-title: "SYNAPSE Paper review"
+title: "[paper review] SYNAPSE: Empowering LLM Agents with Episodic-Semantic Memory via Spreading Activation"
 excerpt: "연결된 기억을 활성화하는 SYNAPSE가 근거 없는 질문을 어떻게 거절하는지, 필요한 정보까지 억제한 사례와 함께 살펴본다."
 categories:
   - Paper review

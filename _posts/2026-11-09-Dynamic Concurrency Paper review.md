@@ -1,6 +1,6 @@
 ---
 date: 2026-11-09 06:00:00 +0900
-title: "Dynamic Concurrency Paper review"
+title: "[paper review] When Sub-Agents Work in Parallel: The Promises and Pitfalls of Dynamic Concurrency in Long-Horizon Coding Tasks"
 excerpt: "Codex·Claude Code·Kimi Code에 내장된 서브에이전트 병렬 실행을 켜고 끄며 354개 코딩 과제에서 비교한 논문. 토큰은 1.41~3.31배 늘지만 통과율은 -11.9점에서 +2.3점 사이에서 움직이고, 804건의 실패를 28개 패턴으로 분류했다."
 categories:
   - Paper review

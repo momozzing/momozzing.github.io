@@ -1,6 +1,6 @@
 ---
 date: 2026-12-09 06:00:00 +0900
-title: "Debate Training Paper review"
+title: "[paper review] Debate Training Reduces Reward Hacking in RLAIF"
 excerpt: "풀이에 비판 한 턴을 붙였더니 약한 판정 모델의 평가 품질이 학습 후반에도 더 잘 유지됐다. 검증 정답률은 72.63%에서 74.74%로 올랐고, 비판에 길이 제한을 두지 않은 예비 실험에서는 판정이 다시 흔들렸다."
 categories:
   - Paper review

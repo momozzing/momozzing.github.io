@@ -1,5 +1,5 @@
 ---
-title:  "A Survey of Large Language Models 논문 리뷰"
+title:  "[paper review] A Survey of Large Language Models"
 excerpt: "언어 모델이 커지면서 달라진 것 중 하나는 과제를 알려 주는 방식이다. 같은 분류 문제도 예전에는 분류기를 따로 학습시켰고, 지금은 입력에 몇 개의 사례를 넣어 답하게 할 수 있다. 이 글에서는 서베이의 언어 모델 계보, 학습 자원 배분과 사용법에 초점을 맞춘다."
 categories:
   - Paper review

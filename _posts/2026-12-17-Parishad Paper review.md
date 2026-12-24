@@ -1,6 +1,6 @@
 ---
 date: 2026-12-17 06:00:00 +0900
-title: "Parishad Paper review"
+title: "[paper review] Two Calls Beat Five Agents: Evaluating Multi-Agent Pipelines Against Self-Refinement for Local Language Models"
 excerpt: "GSM8K 500문제에서 자기 검토는 다섯 역할이 평문을 주고받는 방식보다 21문제를 더 맞혔다. 코드 문제에서는 정답까지 다시 쓰게 한 탓에 성능이 떨어졌다."
 categories:
   - Paper review

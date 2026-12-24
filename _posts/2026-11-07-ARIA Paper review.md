@@ -1,6 +1,6 @@
 ---
 date: 2026-11-07 06:00:00 +0900
-title: "ARIA Paper review"
+title: "[paper review] Ask Your Advisor: Learning When to Consult Stronger Models in Agentic Systems"
 excerpt: "싼 모델이 일을 하다가 언제 비싼 모델에게 물어볼지를 24칸짜리 Q-table로 배운다. 자기 확신이 아니라 워크플로 신호만 보고 결정하는데, SWE-bench에서 executor 18%와 advisor 62% 사이의 68%를 advisor 비용의 절반 이하로 회수했다. 그런데 물어본 조언을 executor가 무시하는 게 다음 병목으로 드러난다."
 categories:
   - Paper review

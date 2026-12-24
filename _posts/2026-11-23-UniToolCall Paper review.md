@@ -1,6 +1,6 @@
 ---
 date: 2026-11-23 06:00:00 +0900
-title: "UniToolCall Paper review"
+title: "[paper review] UniToolCall: Unifying Tool-Use Representation, Data, and Evaluation for LLM Agents"
 excerpt: "도구 호출 데이터셋 10개와 벤치마크 7개를 Query–Action–Observation–Answer 한 형식으로 바꾸고, 도구 22,606개 위에서 39만 건으로 Qwen3-8B를 파인튜닝한 논문. 후보 도구 20개 중에서 고르는 설정에서 도구 이름 맞히기는 93.0%까지 오르는데, 멀티턴 대화를 끝까지 다 맞힌 비율은 0.0% 다."
 categories:
   - Paper review

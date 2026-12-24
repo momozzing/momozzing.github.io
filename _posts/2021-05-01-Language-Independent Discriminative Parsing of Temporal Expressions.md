@@ -1,5 +1,5 @@
 ---
-title:  "Language-Independent Discriminative Parsing of Temporal Expressions paper review"
+title:  "[paper review] Language-Independent Discriminative Parsing of Temporal Expressions"
 excerpt: "‘이번 주 금요일’이라는 표현을 일정에 넣으려면 정확히 몇 월 며칠인지 정해야 한다. 같은 말을 듣고도 기준 날짜가 바뀌면 답이 달라진다. 이 논문은 문장에서 시간 표현의 위치가 주어졌을 때 그 표현을 표준 시간 값으로 바꾸는 과정을 다룬다."
 categories:
   - Paper review

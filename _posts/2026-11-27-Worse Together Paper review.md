@@ -1,6 +1,6 @@
 ---
 date: 2026-11-27 06:00:00 +0900
-title: "Worse Together Paper review"
+title: "[paper review] Worse Together: How Performance Breaks Down in Multi-User Multi-Agent Teams"
 excerpt: "한정된 자원을 두고 각자 다른 사용자를 대리하면, 메시지를 주고받아도 중요한 요청이 빠질 수 있다. 네 환경에서 단일 조정자와 에이전트 팀을 비교하고, 어디에서 조정이 멈췄는지 살펴본다."
 categories:
   - Paper review

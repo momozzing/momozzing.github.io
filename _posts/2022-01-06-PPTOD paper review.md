@@ -1,5 +1,5 @@
 ---
-title:  "PPTOD paper review"
+title:  "[paper review] Multi-Task Pre-Training for Plug-and-Play Task-Oriented Dialogue System"
 excerpt: "[UBAR](/paper%20review/UBAR/)처럼 한 턴의 여러 결과를 순서대로 만들면 앞 단계가 끝나야 뒤 단계가 시작된다. PPTOD는 같은 대화 이력에 과제별 지시를 붙여, 필요한 결과를 따로 요청할 수 있게 설계했다."
 categories:
   - Paper review

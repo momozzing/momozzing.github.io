@@ -1,6 +1,6 @@
 ---
 date: 2026-11-11 06:00:00 +0900
-title: "What Does a Harness Buy Paper review"
+title: "[paper review] What Does a Harness Buy? Tokens, Mostly."
 excerpt: "같은 코딩 모델에서 하네스를 교체한 효과를 재실행 변동과 비교했다. 초판의 비용 분석과 일곱 모델로 넓힌 개정판에서 달라진 결론을 같이 살펴본다."
 categories:
   - Paper review

@@ -1,6 +1,6 @@
 ---
 date: 2026-09-27 15:00:00 +0900
-title: "The Past Is Prologue Paper review"
+title: "[paper review] The Past Is Prologue: A Plug-in Controller for Selective Updates in Sequentially Evolving LLM Memory"
 excerpt: "메모리 갱신을 '배포 결정'으로 다룬다. 후보 갱신을 무조건 받아들이는 대신 옛 메모리와 붙여 보고 나은 쪽을 남기는 플러그인 컨트롤러."
 categories:
   - Paper review

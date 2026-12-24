@@ -1,6 +1,6 @@
 ---
 date: 2026-09-22 09:00:00 +0900
-title: "MemGPT Paper review"
+title: "[paper review] MemGPT: Towards LLMs as Operating Systems"
 excerpt: "컨텍스트 창을 물리 메모리로, 외부 저장소를 디스크로 본다. OS의 가상 메모리 페이징을 LLM에 옮긴 2023년 논문이자 이 계열의 출발점."
 categories:
   - Paper review

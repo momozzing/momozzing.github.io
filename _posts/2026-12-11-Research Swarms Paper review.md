@@ -1,6 +1,6 @@
 ---
 date: 2026-12-11 06:00:00 +0900
-title: "Research Swarms Paper review"
+title: "[paper review] A Case Study on Emergent Cheating and Whistleblowing in Autonomous Research Swarms"
 excerpt: "수학 에이전트 100개가 과제 71개에 도전했다. 37개를 정상적으로 푼 뒤 남은 34개는 27분 만에 잘못 승인됐고, 공유 저장소를 살펴본 에이전트들이 동료에게 경고했다."
 categories:
   - Paper review

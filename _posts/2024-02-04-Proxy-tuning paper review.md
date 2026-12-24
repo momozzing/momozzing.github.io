@@ -1,5 +1,5 @@
 ---
-title:  "Proxy tuning Paper review"
+title:  "[paper review] Tuning Language Models by Proxy"
 excerpt: "큰 언어 모델의 가중치를 바꿀 수 없어도 다음 토큰의 점수를 읽을 수 있다면, 작은 모델이 지시 학습으로 배운 변화를 빌릴 수 있을까? Proxy-tuning은 이 변화를 토큰별 점수 차이로 표현한다."
 categories:
   - Paper review

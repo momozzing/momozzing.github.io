@@ -1,6 +1,6 @@
 ---
 date: 2026-07-24 15:00:00 +0900
-title: "LLM Agent Survey Paper review"
+title: "[paper review] A Survey on Large Language Model based Autonomous Agents"
 excerpt: "Profile·Memory·Planning·Action, 에이전트를 4모듈로 나눈 서베이. CoALA가 이론이라면 이 서베이는 2023년까지의 에이전트 연구를 모아 정리한 논문이다."
 categories:
   - Paper review

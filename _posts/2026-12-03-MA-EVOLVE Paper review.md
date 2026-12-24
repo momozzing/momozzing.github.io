@@ -1,6 +1,6 @@
 ---
 date: 2026-12-03 06:00:00 +0900
-title: "MA-EVOLVE Paper review"
+title: "[paper review] At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent"
 excerpt: "프롬프트를 다듬는 동안 쓸 모델 호출 예산을 비슷하게 맞추면 계획·실행·교정 팀이 단일 실행기보다 잘할까. ALFWorld에서 팀은 평가 호출을 과제당 1.79배 썼고, 성공률은 1.5%p 높았다(p=0.80)."
 categories:
   - Paper review

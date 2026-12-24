@@ -1,6 +1,6 @@
 ---
 date: 2026-11-19 06:00:00 +0900
-title: "Multi-Harness RL Paper review"
+title: "[paper review] Multi-Harness Reinforcement Learning for Coding Agents: Training Gains and Harness Dependence"
 excerpt: "코딩 에이전트를 여러 하네스의 궤적으로 강화학습시키면 처음 보는 하네스에서도 잘하게 되는가. 같은 데이터를 두고 보상 정규화 묶음만 바꿔 비교했더니 학습으로 얻은 차이는 1점이 안 되고, 평가 하네스를 바꾸면 7.13점이 움직였다."
 categories:
   - Paper review

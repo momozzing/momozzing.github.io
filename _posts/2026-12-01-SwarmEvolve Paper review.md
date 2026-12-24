@@ -1,6 +1,6 @@
 ---
 date: 2026-12-01 06:00:00 +0900
-title: "SwarmEvolve Paper review"
+title: "[paper review] SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization"
 excerpt: "에이전트의 중간 추론을 텍스트로 써서 전달하는 대신 KV 캐시를 넘기면 어떨까. 한 시간 안에 평가하는 프로그램 수는 늘었고, 짧은 텍스트 메시지와의 최종 점수 차이는 작았다."
 categories:
   - Paper review

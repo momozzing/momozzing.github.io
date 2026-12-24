@@ -1,5 +1,5 @@
 ---
-title:  "TripPy + SaCLog Paper review"
+title:  "[paper review] Preview, Attend and Review: Schema-Aware Curriculum Learning for Multi-Domain Dialog State Tracking"
 excerpt: "발화에 ‘금요일’이 그대로 나오는 예시와 ‘아까 말씀하신 날로 해 주세요’라는 예시를 처음부터 섞어 학습하면 어떨까? SaCLog는 대화 상태 추적기가 쉬운 사례부터 배우고 틀린 유형을 다시 풀도록 학습 순서를 설계한다."
 categories:
   - Paper review

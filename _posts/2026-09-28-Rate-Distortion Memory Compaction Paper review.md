@@ -1,6 +1,6 @@
 ---
 date: 2026-09-28 01:00:00 +0900
-title: "What to Keep What to Forget Paper review"
+title: "[paper review] What to Keep, What to Forget: A Rate–Distortion View of Memory Compaction in LLMs and Agents"
 excerpt: "KV 캐시 축출, 프롬프트 압축, 상태 압축, 에이전트 메모리 요약. 네 커뮤니티가 각자 풀던 게 사실 하나의 rate-distortion 문제였다는 서베이."
 categories:
   - Paper review

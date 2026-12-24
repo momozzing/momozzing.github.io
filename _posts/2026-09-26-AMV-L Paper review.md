@@ -1,6 +1,6 @@
 ---
 date: 2026-09-26 09:00:00 +0900
-title: "AMV-L Paper review"
+title: "[paper review] AMV-L: Lifecycle-Managed Agent Memory for Tail-Latency Control in Long-Running LLM Systems"
 excerpt: "TTL은 항목의 수명을 제한하지 계산량을 제한하지 않는다. 검색 후보군 크기를 직접 묶어 2초 초과 요청을 13.8%에서 0.007%로 줄인 논문."
 categories:
   - Paper review

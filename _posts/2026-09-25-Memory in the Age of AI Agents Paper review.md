@@ -1,6 +1,6 @@
 ---
 date: 2026-09-25 09:00:00 +0900
-title: "Memory in the Age of AI Agents Paper review"
+title: "[paper review] Memory in the Age of AI Agents: A Survey — Forms, Functions and Dynamics"
 excerpt: "장기기억·단기기억이라는 이분법으로는 지금의 에이전트 메모리를 담을 수 없다. Forms·Functions·Dynamics 세 축으로 다시 짠 107쪽짜리 서베이."
 categories:
   - Paper review

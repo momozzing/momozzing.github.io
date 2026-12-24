@@ -1,5 +1,5 @@
 ---
-title:  "Post-Training References 정리"
+title:  "[paper review] Post-Training References 정리"
 excerpt: "논문마다 post-training이라는 말을 쓰는 위치가 다르다. 학습이 끝난 모델에서 어떤 가중치를 다시 갱신하는지, 다음에 보여 주는 데이터에 정답이 붙어 있는지부터 구분해 봤다."
 categories:
   - Paper review

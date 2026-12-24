@@ -1,6 +1,6 @@
 ---
 date: 2026-11-17 06:00:00 +0900
-title: "TROVE Paper review"
+title: "[paper review] TROVE: Adaptive Agent Skill Orchestration via Trace-Grounded Route Validation and Editing"
 excerpt: "미리 짠 워크플로를 끝까지 돌리지도, 매 스텝 다시 짜지도 않는다. 스킬 하나를 실행할 때마다 남은 경로를 검사해서 그대로 두거나, 한 칸 끼워 넣거나, 뒷부분만 갈아 끼운다. 18개 설정 중 16개에서 AFlow보다 점수가 오르고 시간도 줄었다."
 categories:
   - Paper review

@@ -1,5 +1,5 @@
 ---
-title:  "Semi-supervised Named Entity Recognition in noisy-text Paper review"
+title:  "[paper review] Semi-supervised Named Entity Recognition in noisy-text"
 excerpt: "트윗에서 apple을 보면 과일과 회사 중 어느 쪽인지 어떻게 구별할까? 대소문자가 흔들리고 문맥도 짧다. 이 연구는 사람이 이름을 표시한 문장과 표시하지 않은 트윗을 함께 활용해 단서가 부족한 경우를 다룬다."
 categories:
   - Paper review

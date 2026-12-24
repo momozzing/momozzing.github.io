@@ -1,6 +1,6 @@
 ---
 date: 2026-11-10 06:00:00 +0900
-title: "EFRE Paper review"
+title: "[paper review] From a Prompt to Repertoires: Evolving Functional REpertoires Enable LLM Continual Learning"
 excerpt: "프롬프트 최적화를 과제가 순서대로 들어오는 continual learning에 그대로 쓰면 앞 과제를 잊는다. 프롬프트 하나 대신 프롬프트 여러 개를 두고, 갱신이 과거 성공 사례의 점수를 90% 이상 지킬 때만 받아들이면 FinQA 하락이 25.10점에서 1.56점으로 줄어든다는 논문."
 categories:
   - Paper review

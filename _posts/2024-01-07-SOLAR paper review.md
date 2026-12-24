@@ -1,5 +1,5 @@
 ---
-title:  "SOLAR Paper review"
+title:  "[paper review] SOLAR 10.7B: Scaling Large Language Models with Simple yet Effective Depth Up-Scaling"
 excerpt: "이미 학습한 32층 모델을 48층으로 늘릴 때 중간 층을 어떻게 연결할까? SOLAR 10.7B는 기존 가중치 일부를 반복해 깊이를 늘리고, 새로 맞닿은 층이 서로 익숙해지도록 추가 학습한다."
 categories:
   - Paper review

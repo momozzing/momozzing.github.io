@@ -1,6 +1,6 @@
 ---
 date: 2026-09-27 12:00:00 +0900
-title: "MemFail Paper review"
+title: "[paper review] MemFail: Stress-Testing Failure Modes of LLM Memory Systems"
 excerpt: "요약과 저장, 검색에서 각각 어떤 실수가 생기는지 MemFail로 추적한다. 답변 100건과 기억 단위 364건의 평가를 구분해 살펴본다."
 categories:
   - Paper review

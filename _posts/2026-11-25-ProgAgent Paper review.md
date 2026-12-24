@@ -1,6 +1,6 @@
 ---
 date: 2026-11-25 06:00:00 +0900
-title: "ProgAgent Paper review"
+title: "[paper review] ProgAgent: Learning Tool Orchestration through Programmatic Training"
 excerpt: "도구를 호출하는 파이썬 코드를 쓰도록 학습시킨 Qwen3-14B는 MCPMark에서 29.7%를 기록했다. 학습 없이 호출 방식만 바꾸면 어떻게 될까?"
 categories:
   - Paper review

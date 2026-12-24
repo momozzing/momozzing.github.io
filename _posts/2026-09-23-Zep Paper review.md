@@ -1,6 +1,6 @@
 ---
 date: 2026-09-23 09:00:00 +0900
-title: "Zep Paper review"
+title: "[paper review] Zep: A Temporal Knowledge Graph Architecture for Agent Memory"
 excerpt: "사실을 지우지 않고 무효화한다. 네 개의 타임스탬프로 양시간(bi-temporal)을 모델링해서, 무엇이 언제 참이었는지와 언제 그렇게 알았는지를 함께 남기는 지식그래프."
 categories:
   - Paper review

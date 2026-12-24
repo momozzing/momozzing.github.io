@@ -1,6 +1,6 @@
 ---
 date: 2026-12-04 06:00:00 +0900
-title: "When Agents Coordinate Paper review"
+title: "[paper review] When Agents Coordinate: Measuring Coordination in Multi-Agent AI Coding"
 excerpt: "코딩 에이전트 8명이 명세를 맞추는 과제에서 공유 파일을 의무화하자 출력 토큰이 약 42% 줄었다. 같은 정책을 순차 처리 과제에 적용하자 출력 토큰이 약 10% 늘었다."
 categories:
   - Paper review

@@ -1,6 +1,6 @@
 ---
 date: 2026-09-28 02:00:00 +0900
-title: "ReFind Paper review"
+title: "[paper review] When Your Agent Opens the Chat App: Agent-Controlled Search over Raw Chat Logs Rivals Structured Memory"
 excerpt: "대화 원문을 보존하고 검색 절차를 바꾸면 복잡한 메모리 구조 없이 어디까지 갈 수 있을까? 여섯 벤치마크에서 ReFind가 얻은 점수와 검색 비용을 함께 본다."
 categories:
   - Paper review

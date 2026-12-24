@@ -1,6 +1,6 @@
 ---
 date: 2026-12-14 06:00:00 +0900
-title: "ForeDreamer Paper review"
+title: "[paper review] ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction"
 excerpt: "웹 검색 결과를 메모리 서브에이전트가 정리한 뒤 예측 에이전트에 건넨다. Qwen3.5-Flash를 쓴 ForeDreamer는 FutureX에서 정답률 41.08%를 기록했고, 검색 원문을 그대로 읽은 대조군은 32.98%였다."
 categories:
   - Paper review

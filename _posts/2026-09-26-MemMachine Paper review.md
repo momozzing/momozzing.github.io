@@ -1,6 +1,6 @@
 ---
 date: 2026-09-26 15:00:00 +0900
-title: "MemMachine Paper review"
+title: "[paper review] MemMachine: A Ground-Truth-Preserving Memory System for Personalized AI Agents"
 excerpt: "원문을 그대로 보관하고 LLM 추출을 최소화한다. 저장 구조보다 검색 쪽을 손보는 게 효과가 크다는 걸 6차원 ablation으로 보인 논문."
 categories:
   - Paper review

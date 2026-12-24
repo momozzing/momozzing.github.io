@@ -1,6 +1,6 @@
 ---
 date: 2026-12-08 06:00:00 +0900
-title: "Latent Communication Audit Paper review"
+title: "[paper review] When Does Latent Communication Pay? A Causal Audit of Relayed KV Caches in Multi-Agent LLMs"
 excerpt: "에이전트에게 다른 문제의 KV 캐시를 줘 봤다. 송신자만 정답 근거를 가진 과제에서는 정확도가 크게 떨어졌지만, 수신자가 혼자 풀 수 있는 MedQA에서는 0.40%p 차이였다."
 categories:
   - Paper review

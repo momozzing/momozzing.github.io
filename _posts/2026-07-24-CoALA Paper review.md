@@ -1,6 +1,6 @@
 ---
 date: 2026-07-24 12:00:00 +0900
-title: "CoALA Paper review"
+title: "[paper review] Cognitive Architectures for Language Agents"
 excerpt: "에이전트를 볼 때 세 가지만 물으면 된다. 무엇을 기억하는가, 무엇을 할 수 있는가, 어떻게 결정하는가. ReAct부터 Voyager까지를 이 세 질문으로 정리한 논문."
 categories:
   - Paper review

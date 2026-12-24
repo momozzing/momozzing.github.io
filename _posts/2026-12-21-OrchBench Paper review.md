@@ -1,6 +1,6 @@
 ---
 date: 2026-12-21 06:00:00 +0900
-title: "OrchBench Paper review"
+title: "[paper review] OrchBench: Evaluating Multi-Agent Orchestration Plans in Isolation via Deterministic Simulation"
 excerpt: "OrchBench는 워커를 호출하기 전에 역할 배정과 작업 간 정보 전달을 평가한다. MultiAgentBench에서 실제 실행 토큰의 1.3%로 비교했고, 단일 에이전트와의 품질 차이는 컨텍스트가 커지면서 줄었다."
 categories:
   - Paper review

@@ -1,6 +1,6 @@
 ---
 date: 2026-09-23 15:00:00 +0900
-title: "Mem0 Paper review"
+title: "[paper review] Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory"
 excerpt: "대화에서 사실을 뽑아 ADD·UPDATE·DELETE·NOOP 중 하나로 반영한다. LOCOMO에서 full-context 대비 p95 지연 91% 감소, 토큰 90% 절감."
 categories:
   - Paper review

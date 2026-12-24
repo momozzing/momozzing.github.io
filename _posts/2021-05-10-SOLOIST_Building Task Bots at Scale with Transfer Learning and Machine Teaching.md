@@ -1,5 +1,5 @@
 ---
-title:  "SOLOIST paper review"
+title:  "[paper review] SOLOIST: Building Task Bots at Scale with Transfer Learning and Machine Teaching"
 excerpt: "예약 챗봇이 ‘가격이 싼 곳’을 물었는데 비싼 식당을 내놓았다면 어느 정보를 수정해야 할까? SOLOIST는 대화 상태와 응답을 함께 학습하고, 사람이 실패한 대화를 고쳐서 다시 학습 사례로 넣는 과정까지 제안한다."
 categories:
   - Paper review

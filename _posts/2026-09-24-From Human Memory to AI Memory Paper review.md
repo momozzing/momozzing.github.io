@@ -1,6 +1,6 @@
 ---
 date: 2026-09-24 09:00:00 +0900
-title: "From Human Memory to AI Memory Paper review"
+title: "[paper review] From Human Memory to AI Memory: A Survey on Memory Mechanisms in the Era of LLMs"
 excerpt: "대상·형태·시간 세 축으로 AI 메모리를 8분면에 나눈다. 8개월 뒤에 나온 서베이(Memory in the Age of AI Agents)와 나란히 놓으면 그사이 무엇이 달라졌는지 보인다."
 categories:
   - Paper review

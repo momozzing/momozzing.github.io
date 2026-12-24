@@ -1,6 +1,6 @@
 ---
 date: 2026-11-05 06:00:00 +0900
-title: "Harness Benefit Paper review"
+title: "[paper review] Harness Updating Is Not Harness Benefit: Disentangling Evolution Capabilities in Self-Evolving LLM Agents"
 excerpt: "어떤 모델이 더 좋은 지시를 만들고, 어떤 모델이 그 지시를 잘 활용할까? 세 벤치마크에서 지시의 작성자와 사용자를 바꿔 가며 비교했다."
 categories:
   - Paper review

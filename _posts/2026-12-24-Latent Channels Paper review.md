@@ -1,6 +1,6 @@
 ---
 date: 2026-12-24 06:00:00 +0900
-title: "Latent Channels Paper review"
+title: "[paper review] Do Latent Channels Actually Communicate? A Causal Audit of Latent Multi-Agent LLM Communication"
 excerpt: "다른 문제를 푼 에이전트의 메시지를 대신 넘기면 정답률이 어떻게 달라질까? GSM8K에서 Qwen3-4B는 현재 문제의 메시지를 받았을 때 무통신보다 1.00%p 낮고 다른 문제의 메시지를 받았을 때보다 5.17%p 높았다."
 categories: [Paper review]
 tags: [Large Language Model, NLP, Agent, Multi-Agent, Paper review]

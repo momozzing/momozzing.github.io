@@ -1,5 +1,5 @@
 ---
-title:  "SimpleTOD Paper review"
+title:  "[paper review] A Simple Language Model for Task-Oriented Dialogue"
 excerpt: "호텔을 잘 추천한 챗봇이 예약 날짜를 틀리면 어디서 문제가 생겼을까? SimpleTOD는 대화에서 읽은 조건과 선택한 행동, 실제 답변을 한 줄로 이어 생성한다. 답변을 거꾸로 따라가며 어느 시점에 날짜가 바뀌었는지 확인할 수 있다."
 categories:
   - Paper review

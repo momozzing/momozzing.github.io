@@ -1,6 +1,6 @@
 ---
 date: 2026-11-08 06:00:00 +0900
-title: "BEMULA Paper review"
+title: "[paper review] Can Agents Forget When Asked? A Benchmark for Memory Unlearning in LLM Agents"
 excerpt: "사용자가 '그 정보 잊어줘'라고 하면 에이전트 메모리는 정말 지우는가. 50개 대화에 135개 forget request를 심고 대조군 버전과 짝지어 잰 벤치마크인데, Mem0·A-MEM·LangMem·LightMem·SimpleMem·naive RAG·full-context 전부 요청을 끝까지 통과시킨 비율이 1.5%를 넘지 못했다. 지웠다고 말한 값이 간접 질문 하나에 다시 나온다."
 categories:
   - Paper review

@@ -1,6 +1,6 @@
 ---
 date: 2026-11-04 06:00:00 +0900
-title: "GenericAgent Paper review"
+title: "[paper review] GenericAgent: A Token-Efficient Self-Evolving LLM Agent via Contextual Information Density Maximization (V1.0)"
 excerpt: "도구는 9개만, 상시 노출 메모리는 인덱스만, 검증된 궤적은 SOP와 코드로. 컨텍스트에 남는 정보의 밀도를 올리면 토큰을 덜 쓰면서 더 많이 푼다는 걸 Claude Code·OpenClaw와 비교해 보인 에이전트 시스템 보고서."
 categories:
   - Paper review

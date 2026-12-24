@@ -1,6 +1,6 @@
 ---
 date: 2026-09-24 12:00:00 +0900
-title: "Experience-Following Paper review"
+title: "[paper review] How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior"
 excerpt: "메모리에 무엇을 넣고 무엇을 지우는지가 에이전트 행동을 바꾼다. 전부 넣으면 오히려 고정 메모리보다 못하다는 걸 네 에이전트로 실증한 논문."
 categories:
   - Paper review

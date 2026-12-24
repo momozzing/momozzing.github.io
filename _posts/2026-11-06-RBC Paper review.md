@@ -1,6 +1,6 @@
 ---
 date: 2026-11-06 06:00:00 +0900
-title: "RBC Paper review"
+title: "[paper review] Reliable Memory from Unstable Growth: Curating Self-Written Agent Playbooks with Randomized Experiments"
 excerpt: "에이전트가 스스로 쓴 플레이북의 어떤 교훈을 남길지를 에이전트의 판단 대신 무작위 실험으로 정한다. 같은 절차로 키운 플레이북이 도움이 되기도, 플레이북 없는 것보다 69.6점 낮기도 한데, 에이전트의 자체 태그는 그 해를 못 걸러냈다는 논문."
 categories:
   - Paper review

@@ -1,6 +1,6 @@
 ---
 date: 2026-12-10 06:00:00 +0900
-title: "Pluralistic Ignorance Paper review"
+title: "[paper review] Everyone Conforms, No One Believes: Pluralistic Ignorance in LLM Agent Populations"
 excerpt: "비공개로는 20명 중 16명이 반대했지만, 공개 발언에서는 반대 역할을 받은 에이전트도 64~94%가 중립이거나 찬성했다. 누군가 먼저 반대했을 때 발언이 얼마나 달라지는지는 모델마다 달랐다."
 categories:
   - Paper review

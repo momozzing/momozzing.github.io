@@ -42,14 +42,8 @@ paper_index: true
   <div id="reviews-list">
     {% for paper in papers %}
       {% assign picture = paper.header.teaser | default: paper.header.image %}
-      {% assign title = paper.title | strip %}
-      {% assign suffix = title | slice: -13, 13 | downcase %}
-      {% if suffix == " paper review" %}
-        {% assign length = title.size | minus: 13 %}
-        {% assign title = title | slice: 0, length %}
-      {% endif %}
       <article data-topic="{% if keys contains paper.field %}{{ paper.field }}{% else %}other{% endif %}">
-        <h2><a href="{{ paper.url | relative_url }}">{{ title | escape }}</a></h2>
+        <h2><a href="{{ paper.url | relative_url }}">{{ paper.title | escape }}</a></h2>
         {% if picture %}
           <a class="reviews-image" href="{{ paper.url | relative_url }}" tabindex="-1" aria-hidden="true">
             <img loading="lazy" width="168" height="108" src="{{ picture | relative_url }}" alt="">

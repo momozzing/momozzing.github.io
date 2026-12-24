@@ -1,6 +1,6 @@
 ---
 date: 2026-11-20 06:00:00 +0900
-title: "Memory Trust Gap Paper review"
+title: "[paper review] The Memory Trust Gap: Reliance on Stale Evidence Across Model Scales in LLM Agents"
 excerpt: "메모리에 낡은 값이 남아 있을 때 에이전트가 그 값을 얼마나 따라가는지를 Qwen3 0.6B~8B 네 크기에서 잰 논문. 평범한 낡은 메모는 큰 모델이 잘 걸러내는데, 그 메모의 날짜를 하루만 더 최신으로 바꾸면 8B가 가장 크게 무너진다."
 categories:
   - Paper review

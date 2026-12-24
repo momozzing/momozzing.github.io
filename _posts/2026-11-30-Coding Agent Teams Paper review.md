@@ -1,6 +1,6 @@
 ---
 date: 2026-11-30 06:00:00 +0900
-title: "Coding Agent Teams Paper review"
+title: "[paper review] Scaling Inference-Time Compute with Teams of Coding Agents"
 excerpt: "코딩 에이전트의 계획·구현·검증 중 어디에 워커를 붙일까. ProgramBench에서는 계획에만 위임해도 세 단계에 모두 위임한 팀과 비슷한 점수를 절반가량의 비용으로 냈다."
 categories:
   - Paper review

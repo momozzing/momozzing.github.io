@@ -1,5 +1,5 @@
 ---
-title: "Reflexion Paper review"
+title: "[paper review] Reflexion: Language Agents with Verbal Reinforcement Learning"
 excerpt: "실패한 이유를 글로 남기면 같은 문제를 다시 풀 때 도움이 될까? Reflexion의 평가 방식과 코딩 실험, 반복 실행 비용을 살펴본다."
 categories:
   - Paper review

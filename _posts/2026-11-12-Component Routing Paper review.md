@@ -1,6 +1,6 @@
 ---
 date: 2026-11-12 06:00:00 +0900
-title: "Component Routing Paper review"
+title: "[paper review] Not All Experience Belongs in the Weights: Component Routing for Self-Improving GUI Agents"
 excerpt: "GUI 에이전트가 스스로 만든 경험을 locator·procedure·state fact·lesson 네 조각으로 쪼개고, 조각마다 파인튜닝(weights)과 검색 노트(context) 양쪽에 똑같이 넣어 비교했다. locator는 weights에서, procedure와 state fact는 context에서 이기고, 반복 빈도와 상태 의존도 두 값으로 짠 규칙이 못 본 백본에서도 24칸 전부 방향을 맞힌다. 규칙대로 나눠 넣으면 전부 한쪽에 넣는 것보다 평균 3.5점 높다."
 categories:
   - Paper review

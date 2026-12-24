@@ -1,6 +1,6 @@
 ---
 date: 2026-07-24 09:00:00 +0900
-title: "Voyager Paper review"
+title: "[paper review] Voyager: An Open-Ended Embodied Agent with Large Language Models"
 excerpt: "마인크래프트에서 스스로 과제를 정하고, 성공한 행동을 코드로 저장해 재사용하는 lifelong learning 에이전트. ReAct와 Reflexion은 여기서 나무 도구도 못 만들었다."
 categories:
   - Paper review

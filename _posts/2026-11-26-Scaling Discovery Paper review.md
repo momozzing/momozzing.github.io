@@ -1,6 +1,6 @@
 ---
 date: 2026-11-26 07:59:00 +0900
-title: "Scaling Discovery Paper review"
+title: "[paper review] Scaling Discovery through Test-Time Communication"
 excerpt: "같은 문제를 푸는 에이전트들이 중간 결과를 공유하면 언제 더 잘 풀까. 독립 실행과 비교해 이득이 난 조건과 비용이 더 든 조건을 살펴본다."
 categories:
   - Paper review

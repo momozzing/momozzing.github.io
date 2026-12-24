@@ -1,6 +1,6 @@
 ---
 date: 2026-09-22 15:00:00 +0900
-title: "LongMemEval Paper review"
+title: "[paper review] LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory"
 excerpt: "장기기억을 다섯 능력으로 쪼개고, 메모리 설계를 indexing·retrieval·reading 세 단계 네 제어점으로 분해했다. 상용 챗봇이 30% 떨어지는 벤치마크."
 categories:
   - Paper review

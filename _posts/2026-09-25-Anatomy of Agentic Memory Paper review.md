@@ -1,6 +1,6 @@
 ---
 date: 2026-09-25 15:00:00 +0900
-title: "Anatomy of Agentic Memory Paper review"
+title: "[paper review] Anatomy of Agentic Memory: Taxonomy and Empirical Analysis of Evaluation and System Limitations"
 excerpt: "지금까지의 메모리 벤치마크 수치를 어떻게 읽어야 하는가. 벤치마크 포화, F1과 의미의 어긋남, 백본 의존, 그리고 agency tax를 실측한 논문."
 categories:
   - Paper review

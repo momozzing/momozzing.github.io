@@ -1,6 +1,6 @@
 ---
 date: 2026-12-07 06:00:00 +0900
-title: "MultiAgent-OPD Paper review"
+title: "[paper review] MultiAgent-OPD: End-to-End Training of Hierarchical Multi-Agent Systems with On-Policy Distillation"
 excerpt: "검색 에이전트에게 팀 정답 보상을 주자 보고서는 계속 썼지만 검색 호출은 사라졌다. 검색을 먼저 배운 모델이 검색어와 보고서의 토큰을 채점하자, 질문응답 데이터셋 7개의 평균 정답률은 38.68%였다."
 categories:
   - Paper review

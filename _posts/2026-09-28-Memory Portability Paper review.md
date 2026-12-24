@@ -1,6 +1,6 @@
 ---
 date: 2026-09-28 03:00:00 +0900
-title: "Memory Portability Paper review"
+title: "[paper review] Does Your Agent’s Memory Survive a Model Upgrade? A Controlled Study of Memory Portability"
 excerpt: "모델 교체는 흔한데 메모리 마이그레이션은 아니다. 같은 저장소를 그대로 두고도 에이전트는 잊을 수 있다는 걸 48개 이력으로 통제 측정한 논문."
 categories:
   - Paper review

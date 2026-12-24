@@ -1,6 +1,6 @@
 ---
 date: 2026-11-24 06:00:00 +0900
-title: "LVRL Paper review"
+title: "[paper review] LLM Value Functions for Credit Assignment in Agentic RL"
 excerpt: "AppWorld에서 마지막 성공 여부만 아는 모델에 중간 행동의 가치를 알려 주면 어떻게 될까. 기록을 거꾸로 읽으며 보상을 나누는 LVRL의 성능과 채점 비용을 살펴봤다."
 categories:
   - Paper review

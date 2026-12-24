@@ -1,6 +1,6 @@
 ---
 date: 2026-09-27 09:00:00 +0900
-title: "LongMemEval-V2 Paper review"
+title: "[paper review] LongMemEval-V2: Evaluating Long-Term Agent Memory Toward Experienced Colleagues"
 excerpt: "V1이 사용자 이력을 물었다면 V2는 환경 경험을 묻는다. 웹 에이전트가 숙련된 동료가 되는가를 재는 벤치마크, 최대 1억 1500만 토큰."
 categories:
   - Paper review

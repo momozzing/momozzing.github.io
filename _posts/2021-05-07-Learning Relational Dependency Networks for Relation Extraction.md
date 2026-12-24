@@ -1,5 +1,5 @@
 ---
-title:  "Learning Relational Dependency Networks for Relation Extraction paper review"
+title:  "[paper review] Learning Relational Dependency Networks for Relation Extraction"
 excerpt: "‘김 씨는 서울에서 태어났다’와 ‘김 씨는 서울에 산다’에는 같은 두 개체가 나온다. 관계 추출기는 두 문장 속 서울이 각각 출생지인지 거주지인지 판별해야 한다. 지식베이스에 이미 있는 사실을 학습에 가져올 때 이 구별이 특히 중요하다."
 categories:
   - Paper review

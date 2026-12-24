@@ -13,7 +13,7 @@ layout: archive
 <ol class="paper-field__list">
 {% for post in posts %}
   <li class="paper-field__item">
-    <a class="paper-field__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    <a class="paper-field__title" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
     {% if post.excerpt %}<p class="paper-field__excerpt">{{ post.excerpt | markdownify | strip_html | truncate: 140 }}</p>{% endif %}
   </li>
 {% endfor %}

@@ -1,6 +1,6 @@
 ---
 date: 2026-09-24 15:00:00 +0900
-title: "What Deserves Memory Paper review"
+title: "[paper review] What Deserves Memory: Adaptive Memory Distillation for LLM Agents"
 excerpt: "무엇을 남길지를 중요도 점수가 아니라 '예측 실패'로 정한다. 기존 지식으로 예상한 것과 실제가 어긋난 만큼만 기억으로 증류하는 프레임워크."
 categories:
   - Paper review

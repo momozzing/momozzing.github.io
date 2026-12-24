@@ -1,6 +1,6 @@
 ---
 date: 2026-12-16 06:00:00 +0900
-title: "Collaborative Intelligence Benchmark Paper review"
+title: "[paper review] Measuring AI Agents as Teammates with Collaborative Intelligence"
 excerpt: "혼자 풀 수 있는 문제도 까다로운 동료가 끼면 어려워진다. 19개 모델의 협업을 비교했더니, 프런티어 모델 다섯 개는 압박을 받아도 99%의 협상에서 상대가 무엇을 원하는지 물었지만 81%에서 더 낮은 점수의 배분안을 받아들였다."
 categories:
   - Paper review

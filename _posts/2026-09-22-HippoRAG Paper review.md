@@ -1,6 +1,6 @@
 ---
 date: 2026-09-22 12:00:00 +0900
-title: "HippoRAG Paper review"
+title: "[paper review] HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models"
 excerpt: "해마 색인 이론을 RAG에 옮겼다. LLM으로 스키마 없는 지식그래프를 만들고 Personalized PageRank를 돌려 단발 검색으로 다중홉을 푼다."
 categories:
   - Paper review

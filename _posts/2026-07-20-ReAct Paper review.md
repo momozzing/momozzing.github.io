@@ -1,5 +1,5 @@
 ---
-title: "ReAct Paper review"
+title: "[paper review] ReAct: Synergizing Reasoning and Acting in Language Models"
 excerpt: "추론과 도구 호출 사이에 관찰 결과를 끼워 넣으면 어떤 오류를 고칠 수 있을까? 질의응답과 행동 과제에서 ReAct가 보인 차이를 살펴본다."
 categories:
   - Paper review

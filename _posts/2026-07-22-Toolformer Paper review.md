@@ -1,5 +1,5 @@
 ---
-title: "Toolformer Paper review"
+title: "[paper review] Toolformer: Language Models Can Teach Themselves to Use Tools"
 excerpt: "사람 어노테이션 없이 LM이 스스로 도구 사용법을 배운다. '이 도구 호출이 다음 토큰 예측을 쉽게 하는가'라는 필터 하나로 학습 데이터를 만든 논문."
 categories:
   - Paper review

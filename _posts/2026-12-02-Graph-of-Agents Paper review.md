@@ -1,6 +1,6 @@
 ---
 date: 2026-12-02 06:00:00 +0900
-title: "Graph-of-Agents Paper review"
+title: "[paper review] Graph-of-Agents: A Graph-based Framework for Multi-Agent LLM Collaboration"
 excerpt: "어떤 에이전트가 누구의 답을 먼저 읽느냐에 따라 점수가 달라졌다. Graph-of-Agents는 세 에이전트의 답을 관련도 순으로 주고받게 해, MMLU-Pro에서 여섯 에이전트를 쓴 MoA보다 정확도를 높이고 토큰 사용량을 줄였다."
 categories:
   - Paper review

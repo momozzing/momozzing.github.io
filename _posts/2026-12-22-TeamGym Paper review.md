@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22 06:00:00 +0900
-title: "TeamGym Paper review"
+title: "[paper review] TeamGym: A Gym for Team Decision-Making by AI Agents with Distributed Information"
 excerpt: "언어 모델 8종에서 정답에 필요한 단서를 한 모델에 주면 평균 성공률이 63.4%, 팀에 나눠 주면 40.5%였다. 필요한 사람에게 다 물어보고도 근거를 놓치는 이유를 대화 기록에서 찾는다."
 categories:
   - Paper review

@@ -1,5 +1,5 @@
 ---
-title:  "Joint learning for intent, slot-filling References 정리"
+title:  "[paper review] A survey of joint intent detection and slot-filling models in natural language understanding"
 excerpt: "‘오늘 저녁 7시에 모모찡으로 세 명 예약해 줘.’ 식당을 예약하려는 의도와 시간, 장소, 인원이라는 슬롯을 한 문장에서 읽을 수 있다. 이때 ‘모모찡’이 가게 이름이라는 판단은 예약이라는 의도와 어떻게 연결될까?"
 categories:
   - Paper review

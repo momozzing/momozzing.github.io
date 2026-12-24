@@ -1,6 +1,6 @@
 ---
 date: 2026-12-23 06:00:00 +0900
-title: "Uno-Orchestra Paper review"
+title: "[paper review] Uno-Orchestra: Parsimonious Agent Routing via Selective Delegation"
 excerpt: "질문을 쪼갤지, 누구에게 어떤 일을 맡길지 한 모델이 정한다. 13개 벤치마크에서 한 번에 맞힌 비율은 평균 77.0%였다. 비용을 아꼈다는데 응답 시간도 줄었을까?"
 categories:
   - Paper review

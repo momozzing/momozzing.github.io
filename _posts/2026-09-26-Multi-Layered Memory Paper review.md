@@ -1,6 +1,6 @@
 ---
 date: 2026-09-26 12:00:00 +0900
-title: "Multi-Layered Memory Paper review"
+title: "[paper review] Multi-Layered Memory Architectures for LLM Agents: An Experimental Evaluation of Long-Term Context Retention"
 excerpt: "작업·일화·의미 기억을 한 계층씩 제거하면서 장기 보존과 답변 품질에 어떤 변화가 생기는지 살펴본다."
 categories:
   - Paper review

@@ -1,5 +1,5 @@
 ---
-title: "Llama Guard paper review"
+title: "[paper review] Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations"
 excerpt: "사용자가 위험을 묻는 것과 챗봇이 위험한 답을 돌려주는 것은 서로 다른 판단이다. Llama Guard는 같은 대화에서도 누구의 발화를 검사하는지와 어떤 범주를 적용하는지를 프롬프트에 명시한다."
 categories:
   - Paper review

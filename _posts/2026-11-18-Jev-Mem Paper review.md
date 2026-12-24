@@ -1,6 +1,6 @@
 ---
 date: 2026-11-18 06:00:00 +0900
-title: "Jev-Mem Paper review"
+title: "[paper review] Jev-Mem: System-One-Controlled Agentic Memory for Efficient AI Agents"
 excerpt: "메모리를 쓰고 찾는 동안 생기는 분류·라우팅·점수 매기기·멈춤 판단을 텍스트를 생성하지 않는 작은 컨트롤러(Jev)에 넘기고, LLM은 마지막 답변에만 부른다. LoCoMo에서 0.777 대 0.700, 메모리 구축 158초를 보고하는데 ablation이 없어서 어디서 이득이 났는지는 알 수 없다."
 categories:
   - Paper review

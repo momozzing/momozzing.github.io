@@ -1,6 +1,6 @@
 ---
 date: 2026-09-23 12:00:00 +0900
-title: "A-MEM Paper review"
+title: "[paper review] A-Mem: Agentic Memory for LLM Agents"
 excerpt: "Zettelkasten을 LLM 에이전트에 옮겼다. 새 기억이 들어오면 스스로 링크를 걸고, 그 과정에서 기존 기억의 맥락·키워드·태그까지 고쳐 쓴다."
 categories:
   - Paper review

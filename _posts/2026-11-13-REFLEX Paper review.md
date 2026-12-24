@@ -1,6 +1,6 @@
 ---
 date: 2026-11-13 06:00:00 +0900
-title: "REFLEX Paper review"
+title: "[paper review] REFLEX with Jev for Efficient Selective Control in LLM Agents"
 excerpt: "작은 모델이 도구를 고르고 어려운 결정만 큰 모델에 넘긴다. 자체 실험의 호출 절감이 외부 대화 과제에서도 비용을 줄였는지 살펴봤다."
 categories:
   - Paper review

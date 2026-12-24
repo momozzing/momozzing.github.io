@@ -1,6 +1,6 @@
 ---
 date: 2026-11-16 06:00:00 +0900
-title: "MixUA Paper review"
+title: "[paper review] Who Remembers What? Multi-Granularity Memory Extraction for Multi-User, Multi-Agent Interaction"
 excerpt: "한 사용자의 취향과 여러 사람이 쓸 업무 요령은 어디에 남겨야 할까? MixUA의 네 가지 공유 범위를 과제 성공률과 선호 유지율로 비교했다."
 categories:
   - Paper review

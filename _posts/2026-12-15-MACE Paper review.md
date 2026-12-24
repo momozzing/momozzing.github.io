@@ -1,6 +1,6 @@
 ---
 date: 2026-12-15 06:00:00 +0900
-title: "MACE Paper review"
+title: "[paper review] Do Multi-Agent LLMs Explore Each Other?"
 excerpt: "에이전트가 동료의 답을 읽고 고쳐 쓸 때 누구에게 물어볼지를 비교했다. GPQA에서 MACE의 마지막 라운드 평균 정답률은 57.58%였고, 같은 선택 정보를 프롬프트로 받은 대조군은 45.96%였다."
 categories:
   - Paper review

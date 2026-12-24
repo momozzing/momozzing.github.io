@@ -1,6 +1,6 @@
 ---
 date: 2026-12-18 06:00:00 +0900
-title: "Argus Paper review"
+title: "[paper review] Argus: A General-Purpose Agentic Reasoning Runtime for Long-Horizon Tasks"
 excerpt: "Argus는 새 세션에 검토된 체크포인트를 넘겨 장기 작업을 이어간다. SWE-Bench Pro에서는 Direct Copilot보다 약 19%p 더 풀었고, 전체 토큰은 1.41배 썼다."
 categories:
   - Paper review
