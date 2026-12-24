@@ -1,5 +1,5 @@
 ---
-title: "📰 최신 기술 글"
+title: "📰 기술동향"
 permalink: /categories/Tech_Briefing/
 layout: archive
 author_profile: true
