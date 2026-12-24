@@ -1,10 +1,12 @@
 ---
-title: 논문리뷰
+title: "📄 논문리뷰"
 permalink: /categories/Paper_review/
 layout: archive
 author_profile: true
 paper_index: true
 ---
+
+자연어 처리부터 AI 에이전트까지, 논문의 핵심 아이디어와 실험 결과를 정리합니다.
 
 {% include paper-posts.html %}
 {% assign keys = site.data.paper_fields | map: "key" %}
@@ -15,8 +17,14 @@ paper_index: true
   {% endunless %}
 {% endfor %}
 <section class="reviews" aria-label="논문리뷰 목록">
+  <div class="reviews-info">
+    <button type="button" data-topic="all" data-date="{{ papers.first.date | date: '%Y.%m.%d' }}"
+      data-count="{{ papers.size }}" aria-pressed="true" aria-controls="reviews-list" disabled>최신순 논문리뷰</button>
+    <span aria-live="polite">{{ papers.size }}편 · 최근 게시일 {{ papers.first.date | date: "%Y.%m.%d" }}</span>
+    <a hidden>읽기 순서와 해설</a>
+    <button hidden type="button" aria-controls="reviews-list" aria-expanded="true">접기</button>
+  </div>
   <div class="reviews-nav" role="group" aria-label="분야 선택" hidden>
-    {% include paper-group.html posts=papers title="전체" key="all" %}
     {% for field in site.data.paper_fields %}
       {% assign group = papers | where: "field", field.key %}
       {% assign label = field.title | split: " (" | first %}
@@ -25,11 +33,6 @@ paper_index: true
     {% if others.size > 0 %}
       {% include paper-group.html posts=others title="기타" key="other" %}
     {% endif %}
-  </div>
-  <div class="reviews-info">
-    <span aria-live="polite">전체 {{ papers.size }}편 · 최근 {{ papers.first.date | date: "%Y.%m.%d" }}</span>
-    <a hidden>읽기 순서와 해설</a>
-    <button hidden type="button" aria-controls="reviews-list" aria-expanded="true">접기</button>
   </div>
   <noscript>
     {% for field in site.data.paper_fields %}

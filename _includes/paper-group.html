@@ -1,5 +1,5 @@
-<button type="button" aria-controls="reviews-list" aria-pressed="{% if include.key == 'all' %}true{% else %}false{% endif %}"
+<button type="button" aria-controls="reviews-list" aria-pressed="false"
   data-topic="{{ include.key }}" data-date="{{ include.posts.first.date | date: '%Y.%m.%d' }}"
-  {% unless include.key == 'all' or include.key == 'other' %}data-guide="{{ '/paper-review/' | append: include.key | append: '/' | relative_url }}"{% endunless %}>
+  {% unless include.key == 'other' %}data-guide="{{ '/paper-review/' | append: include.key | append: '/' | relative_url }}"{% endunless %}>
   {{ include.title }} <span>{{ include.posts.size }}</span>
 </button>

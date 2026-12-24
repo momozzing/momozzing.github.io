@@ -1,21 +1,23 @@
 <script>
 (() => {
   const nav = document.querySelector('.reviews-nav');
+  const filters = document.querySelectorAll('.reviews button[data-topic]');
   const list = document.getElementById('reviews-list');
   const info = document.querySelector('.reviews-info');
   const guide = info.querySelector('a');
-  const toggle = info.querySelector('button');
+  const toggle = info.querySelector('button[aria-expanded]');
   function expand(open) {
     list.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     toggle.textContent = open ? '접기' : '펼치기';
   }
-  for (const button of nav.children) {
+  for (const button of filters) {
     button.addEventListener('click', () => {
       const { topic, date, guide: url } = button.dataset;
-      for (const tab of nav.children) tab.setAttribute('aria-pressed', String(tab === button));
+      for (const tab of filters) tab.setAttribute('aria-pressed', String(tab === button));
       for (const row of list.children) row.hidden = topic !== 'all' && row.dataset.topic !== topic;
-      info.querySelector('span').textContent = button.textContent.trim() + '편' + (date ? ' · 최근 ' + date : '');
+      const label = topic === 'all' ? button.dataset.count : button.textContent.trim();
+      info.querySelector('span').textContent = label + '편' + (date ? ' · 최근 게시일 ' + date : '');
       guide.hidden = !url;
       if (url) guide.href = url;
       guide.textContent = topic === 'agent-memory' ? '읽기 순서와 회고' : '읽기 순서와 해설';
@@ -23,6 +25,7 @@
     });
   }
   toggle.addEventListener('click', () => expand(list.hidden));
+  document.querySelector('.reviews button[data-topic=all]').disabled = false;
   nav.hidden = toggle.hidden = false;
 })();
 </script>

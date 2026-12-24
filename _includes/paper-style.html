@@ -1,4 +1,5 @@
 <style>
+.archive > .page__title + p { word-break: keep-all; }
 /* Ship this archive's layout with its markup, independent of main.css. */
 .reviews {
   --ink: #192534;
@@ -7,7 +8,7 @@
   --line: #dfe5eb;
   color: var(--ink);
   container-type: inline-size;
-  margin-top: 18px;
+  margin-top: 0;
 }
 [data-theme="dark"] .reviews {
   --ink: #edf3ff;
@@ -54,9 +55,12 @@
 }
 .reviews-nav span { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .reviews .reviews-nav [aria-pressed=true] { border-bottom: 3px solid var(--accent); color: var(--accent); }
-.reviews-info { font-size: 14px; color: var(--quiet); min-height: 50px; gap: 0 12px; }
-.reviews-info button { margin-left: auto; }
-.reviews-info button::after {
+.reviews-info { font-size: 14px; color: var(--quiet); min-height: 44px; gap: 0 12px; }
+.reviews-info [data-topic] { color: var(--ink); font-size: 18px; font-weight: 700; }
+.reviews-info [aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px var(--accent); }
+.reviews-info [data-topic]:hover { color: var(--accent); }
+.reviews-info [aria-expanded] { margin-left: auto; }
+.reviews-info [aria-expanded]::after {
   content: "";
   display: inline-block;
   width: 6px;
@@ -106,10 +110,13 @@
   word-break: keep-all;
   color: var(--quiet);
 }
+@container (max-width: 610px) {
+  .reviews-info span { order: 1; width: 100%; padding: 8px 0; }
+}
 @container (max-width: 560px) {
   .reviews-nav { display: grid; grid-template-columns: auto auto auto; column-gap: 8px; justify-content: space-between; }
   .reviews-nav button { justify-self: start; font-size: 14px; gap: 4px; }
-  .reviews-info { font-size: 13px; }
+  .reviews-info { font-size: 13px; column-gap: 4px; }
   .reviews-info a { order: 1; width: 100%; padding-bottom: 12px; }
   .reviews article { padding: 18px 0; }
   .reviews .reviews-image { width: 98px; height: 63px; margin-right: 14px; grid-row: 1 / 3; }
