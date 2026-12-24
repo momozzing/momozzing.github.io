@@ -5,20 +5,24 @@ layout: archive
 author_profile: true
 ---
 
-챗봇·NLP·LLM·Agent 관련 논문을 읽고 정리하는 공간입니다. 분야를 누르면 그 분야 논문이 순서대로 나옵니다.
-
-<div class="paper-fields">
-{% for f in site.data.paper_fields %}
-  {% assign fposts = site.posts | where: "field", f.key | sort: "date" %}
-  {% assign n = 0 %}{% for p in fposts %}{% if p.categories contains 'Paper review' %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
-  <a class="paper-fields__card" href="{{ '/paper-review/' | append: f.key | append: '/' | relative_url }}">
-    <span class="paper-fields__title">{{ f.title }}</span>
-    <span class="paper-fields__meta">{{ n }}편 · {{ fposts.first.date | date: "%Y" }}{% assign y2 = fposts.last.date | date: "%Y" %}{% assign y1 = fposts.first.date | date: "%Y" %}{% if y1 != y2 %}~{{ y2 }}{% endif %}</span>
-    <span class="paper-fields__desc">{{ f.desc }}</span>
-  </a>
+{% include paper-posts.html %}
+{% assign keys = site.data.paper_fields | map: "key" %}
+{% assign others = "" | split: "," %}
+{% for paper in papers %}
+  {% unless keys contains paper.field %}
+    {% assign others = others | push: paper %}
+  {% endunless %}
 {% endfor %}
+<div class="paper-fields">
+  {% for field in site.data.paper_fields %}
+    {% assign group = papers | where: "field", field.key %}
+    {% include paper-group.html posts=group title=field.title key=field.key %}
+  {% endfor %}
+  {% if others.size > 0 %}
+    {% include paper-group.html posts=others title="기타" %}
+  {% endif %}
+  <details name="paper-view">
+    <summary>최신순 논문리뷰 <small>{{ papers.size }}편</small></summary>
+    {% include topic-list.html category="Paper review" %}
+  </details>
 </div>
-
-## 최신순 논문리뷰
-
-{% include topic-list.html category="Paper review" %}

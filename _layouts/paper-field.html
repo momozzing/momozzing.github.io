@@ -7,16 +7,24 @@ layout: archive
 
 {{ content }}
 
-{% assign posts = site.posts | where: "field", page.field | sort: "date" %}
+{% include paper-posts.html %}
+{% assign posts = papers | where: "field", page.field | reverse %}
 {% if field.order == "desc" %}{% assign posts = posts | reverse %}{% endif %}
 <ol class="paper-field__list">
 {% for post in posts %}
-  {% unless post.hidden %}
-  {% unless post.categories contains "Paper review" %}{% continue %}{% endunless %}
   <li class="paper-field__item">
     <a class="paper-field__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.excerpt %}<p class="paper-field__excerpt">{{ post.excerpt | markdownify | strip_html | truncate: 140 }}</p>{% endif %}
   </li>
-  {% endunless %}
 {% endfor %}
 </ol>
+
+{% assign extras = site.categories["Study"] | where: "field", page.field | where_exp: "entry", "entry.hidden != true" | sort: "date" %}
+{% if extras.size > 0 %}
+<h2>추가 읽기</h2>
+<ul>
+  {% for entry in extras %}
+  <li><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}

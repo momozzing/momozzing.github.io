@@ -597,32 +597,6 @@ html[data-theme="dark"] {
   }
 }
 
-/* 논문리뷰 분야 카드 (/categories/Paper_review/) */
-.paper-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-.paper-fields__card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.1rem 1.2rem;
-  border: 1px solid rgba(127, 127, 127, 0.3);
-  border-radius: 10px;
-  text-decoration: none !important;
-  color: inherit !important;
-  transition: border-color 0.15s, transform 0.15s;
-}
-.paper-fields__card:hover {
-  border-color: rgba(127, 127, 127, 0.7);
-  transform: translateY(-2px);
-}
-.paper-fields__title { font-size: 1.15em; font-weight: 700; }
-.paper-fields__meta { font-size: 0.85em; opacity: 0.65; }
-.paper-fields__desc { font-size: 0.92em; opacity: 0.85; line-height: 1.5; word-break: keep-all; }
-
 /* 분야별 논문 목록 (/paper-review/<field>/) */
 .paper-field__desc { opacity: 0.85; }
 .paper-field__back { font-size: 0.9em; }
@@ -647,18 +621,52 @@ html[data-theme="dark"] {
   overflow-wrap: anywhere;
   word-break: keep-all;
   div { min-width: 0; }
-  img { width: 30%; height: auto; flex: none; object-fit: contain; }
+  & > img { width: 210px; height: 130px; flex: none; object-fit: contain; object-position: center; }
   time { font-size: .8em; opacity: .75; }
   h3 { margin: .3rem 0; }
   p { margin: 0; font-size: .9em; }
   @media (max-width: 640px) {
     flex-direction: column;
     align-items: stretch;
-    img { width: 100%; max-height: 15rem; }
+    & > img { width: 168px; height: 104px; align-self: center; }
   }
 }
 .archive__item-teaser img[src*="/assets/images/briefings/"] {
   display: block;
   max-height: inherit;
   object-fit: contain;
+}
+
+.paper-fields {
+  margin-top: 1rem;
+  details { border-bottom: 1px solid rgba(127,127,127,.35); }
+  summary, li {
+    display: flex;
+    align-items: baseline;
+    gap: .65em;
+    overflow-wrap: anywhere;
+  }
+  summary {
+    align-items: center;
+    padding: .9em 0;
+    font-weight: bold;
+    cursor: pointer;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: "+"; }
+    &:hover { background: rgba(127,127,127,.09); }
+  }
+  details[open] > summary::after { content: "−"; }
+  summary:focus-visible, a:focus-visible { outline: 2px solid currentColor; }
+  small, time {
+    font-size: .8em;
+    font-weight: normal;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  small { margin-left: auto; }
+  ul { padding: 0; margin: 0; }
+  li, details > p { font-size: .9em; padding: .4em 0; }
+  @media (max-width: 480px) {
+    summary { font-size: .85em; gap: .35em; }
+  }
 }

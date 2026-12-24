@@ -1,0 +1,1 @@
+{% assign papers = site.categories["Paper review"] | where_exp: "paper", "paper.hidden != true" | sort: "date" | reverse %}
