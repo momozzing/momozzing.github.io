@@ -3,6 +3,8 @@ date: 2026-12-29 08:00:00 +0900
 title: "챗봇이 MCP로 티켓 상태를 바꿀 때 누구의 권한을 써야 할까?"
 excerpt: "티켓을 읽을 수 있는 사람이 완료 처리까지 할 수 있을까? WEX의 MCP 게이트웨이를 통해 연결 동의와 변경 권한을 구분하는 방법을 살펴본다."
 categories: [Tech Briefing]
+author_profile: false
+author: "밑바닥 챗봇연구소"
 tags: [MCP, Amazon Bedrock AgentCore, OAuth, Jira]
 header:
   image: /assets/images/briefings/ML-20428-1-1.png
@@ -14,6 +16,7 @@ toc_sticky: false
 ---
 
 <style>
+#footer > footer {overflow-x: auto;}
 .page__hero {max-width: 960px; margin-inline: auto;}
 .page__hero .page__hero-caption {position: static; display: block; opacity: 1; background: transparent; color: inherit; text-align: center;}
 .page__hero .page__hero-caption a {color: inherit; text-decoration: underline;}
