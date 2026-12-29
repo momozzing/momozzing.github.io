@@ -1,0 +1,66 @@
+---
+date: 2026-12-30 08:00:00 +0900
+layout: none
+title: "챗봇 검색 1위가 폐기된 양식이라면 어디서 걸러야 할까?"
+excerpt: "AWS의 코드 재사용 사례에서 검색과 추천의 차이를 살펴보고, 출장비 양식의 승인 상태와 적용일을 언제 확인할지 실험해 본다."
+categories: [Tech Briefing]
+author_profile: false
+comments: false
+author: "밑바닥 챗봇연구소"
+tags: [AWS, 검색, 추천]
+header:
+  image: /assets/images/briefings/ML-22059-1-1.png
+  teaser: /assets/images/briefings/ML-22059-1-1.png
+  image_description: "저장소에서 수집한 코드에 설명과 태그를 붙이고 검색과 순위 산정을 거쳐 사용자에게 전달하는 네 단계"
+  caption: "Figure 1. 코드가 추천으로 이어지고 사용 결과가 다시 순위에 반영되는 과정 · 출처 [AWS](https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/)"
+toc: false
+toc_sticky: false
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% capture post_head %}{% include head.html %}{% endcapture %}
+{% assign parts = post_head | split: '<script type="application/ld+json">' %}
+{{ parts | first }}{{ parts | last | split: '</script>' | shift | join: '</script>' }}
+<style>
+main.brief {max-width: 960px; margin: auto; padding: 1em; overflow-wrap: anywhere}
+.brief .page__hero {margin: 0 auto 1em}
+.brief .page__hero .page__hero-caption, .brief figcaption {position: static; display: block; opacity: 1; background: transparent; color: inherit; text-align: center; font-size: .8em; padding: .6em}
+.brief .page__hero .page__hero-caption a {color: inherit; text-decoration: underline}
+.brief figure {display:block}
+.brief img {display:block; width:100%; height:auto; background:white}
+</style>
+</head>
+<body class="layout--single">
+{% include masthead.html %}
+<main class="brief">
+<a href="/categories/Tech_Briefing/">기술동향 · Tech Briefing</a> · 2026-12-30
+<h1>{{ page.title }}</h1>
+<p>원문 · AWS · 2026-12-29 · <a href="https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/">Reuse Layer: What compounds when AI engineers leave the room</a></p>
+<p>“다음 달 출장비 정산 양식 찾아줘.” 제목이 딱 맞는 파일을 찾았다. 다운로드 수도 가장 많다. 그런데 다음 달부터 양식이 바뀐다면, 그 인기는 오히려 구양식을 계속 추천하게 만드는 이유가 된다.</p>
+<h2>검색을 마친 사람이 다시 확인하는 것</h2>
+<p>AWS 엔지니어도 비슷한 문제를 겪었다. 인증이나 메모리 기능을 구현한 코드를 찾은 뒤에도 보안 검토를 통과했는지, 실제 운영 환경에 배포됐는지 확인해야 했다. AWS는 이 확인 과정을 줄이기 위해 코드와 검토 기록, 사용 이력을 한 카탈로그에 모았다.</p>
+{% include page__hero.html %}
+<p>그림 오른쪽 아래에서 되돌아가는 화살표를 보자. 다른 팀이 코드를 가져다 쓴 횟수와 결과는 다음 추천에 쓰인다. 검색 단계에서는 키워드와 의미 유사도, 구조화된 필터를 조합한다. 후보의 순위를 정할 때는 최신성과 보안 상태까지 고려하고, 사용자가 추천 이유를 확인할 수 있게 한다.</p>
+<figure><img src="/assets/images/briefings/ML-22059-2-1.png" alt="왼쪽의 코드와 문서가 수집 파이프라인을 거쳐 오른쪽 검색 시스템에 연결되고 상단 에이전트가 검색 도구를 호출하는 구조" />
+<figcaption>Figure 2. 자료를 미리 정리하는 경로와 질문이 들어왔을 때 검색하는 경로 · 출처 <a href="https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/">AWS</a></figcaption></figure>
+<p>Figure 2 하단에서 Lambda가 자료를 요약하고, 오른쪽의 Amazon Bedrock Knowledge Bases가 키워드와 벡터 검색을 결합한다. AWS는 모델이 만든 요약과 태그를 참고 정보로 쓰되 보안 검토 상태는 사람이 입력하도록 권한다. 문서에 ‘안전하다’는 표현이 있어도 검토자가 승인했다는 근거는 되지 않는다.</p>
+<h2>어디까지 확인됐을까?</h2>
+<p>AWS에 따르면 각 항목에 보안 검토 상태와 배포 이력, 유지보수 현황을 표시하기 전까지 검색 품질이 개선돼도 채택률은 정체됐다. 같은 문서 처리 코드를 다섯 고객이 운영 환경에 적용한 사례도 소개한다. 다만 이 사례만으로 정보 표시가 채택률을 얼마나 높였는지는 알 수 없다.</p>
+<p>추천 결과는 엔지니어가 실제 선택한 코드와 대조했다. 평가 건수와 일치율, 검색 방식별 비교 수치는 공개하지 않았다. 엔지니어가 고른 코드가 최선이었다는 보장도 없다.</p>
+<h2>챗봇에 적용해 보기 · 인기보다 먼저 확인할 날짜</h2>
+<p>이제부터는 가상의 설계 제안이다. 검색 1위는 ‘출장비 정산 양식’, 2위는 1월 1일부터 쓰는 ‘여비 지급 신청서’라고 하자. <strong>승인 여부와 적용 기간을 먼저 검사하고 통과한 후보끼리만 순위를 매긴다.</strong> 그래야 다운로드 수가 아무리 많아도 폐기된 양식이 되살아나지 않는다.</p>
+<p>먼저 양식 관리대장에서 기준일을 확인한다. 12월 31일에 출장을 다녀와 1월 2일에 정산한다면 출장일 기준으로는 구양식, 제출일 기준으로는 새 양식이 맞다. 제출일 기준인데 ‘다음 달’이 출장과 정산 중 어느 쪽을 가리키는지 모호할 때는 “신청서를 언제 제출하실 예정인가요?”라고 묻는다.</p>
+<p>1월 2일 제출이 확인되면 새 양식과 함께 “1월 1일 제출분부터 적용됩니다”라는 설명과 관리대장 링크를 제공한다. 관리대장에 적용일이 빠졌다면 파일 수정일로 추측하지 않고 어떤 기록을 확인해야 하는지 알려 준다.</p>
+<h2>무효 추천을 줄이면서 불필요한 질문도 줄였을까?</h2>
+<p>같은 모델과 후보 목록으로 A는 관련도 1위 양식을 바로 제시하고 B는 승인과 기간을 확인한 뒤 추천한다. 개정 전날과 당일, 출장일과 제출일이 다른 경우, 날짜가 모호하거나 기록이 누락된 경우를 섞는다. 각 질문에 대해 정답 양식, 확인 질문, 추천 보류 중 기대 행동을 먼저 정해 둔다.</p>
+<ul>
+<li><strong>첫 답변 성공률</strong>은 즉시 답할 수 있는 질문 중 첫 답변에 유효한 양식을 제시한 비율이다.</li>
+<li><strong>무효 추천율</strong>은 전체 질문 중 승인되지 않았거나 적용 기간을 벗어난 양식을 권한 비율이다.</li>
+<li><strong>불필요한 재질문율</strong>은 즉시 답할 수 있는 질문 중 추가 정보를 요구한 비율이다.</li>
+</ul>
+<p>모든 추천을 보류하면 무효 추천율은 0이 된다. 그래서 첫 답변 성공률도 함께 본다. B에서 재질문이 늘었다면 정상 양식이 탈락한 사례부터 살펴보자. 관리대장의 빈칸 때문에 생긴 문제라면 사용자에게 날짜를 다시 물어도 해결되지 않는다.</p>
+</main>
+<script src="/assets/js/main.min.js"></script>
+</body>
+</html>
