@@ -1,7 +1,7 @@
 ---
 date: 2026-12-28 10:01:00 +0900
-title: "LangGraph의 역사 — Python 0.0.8에서 1.3.6까지"
-excerpt: "초기 순환 그래프에서 상태 저장, 중단과 재개, 하위 그래프와 실행 제어까지 LangGraph가 확장된 과정을 살펴본다."
+title: "LangGraph 0.0.8에서 1.3.6까지 — 반복·상태 병합·중단과 재개 실습"
+excerpt: "같은 노드를 언제 다시 실행하는지, 병렬 쓰기가 왜 충돌하는지, 중단 뒤 어떤 코드가 반복되는지 네 가지 비교 실습으로 확인한다."
 categories: [Tech Briefing]
 tags: [LangChain, LangGraph, Python]
 toc: false
@@ -13,7 +13,15 @@ toc: false
 .page__content :is(td,th):first-child { width: 29%; }
 .page__content :is(td,p,li) code { white-space: normal; overflow-wrap: anywhere; }
 @media(max-width: 480px){.page__content :is(th,td){padding: .4em; font-size: 14px;}}
+.page__content pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; line-height:1.55; }
+.page__content pre code { white-space:inherit; overflow-wrap:inherit; }
+.page__content div.highlighter-rouge { max-width:100%; }
+.page__content h3 { scroll-margin-top:5rem; }
 </style>
+
+두 노드가 같은 필드에 결과를 쓰면 마지막 값이 남을까? 사용자 입력을 기다리던 노드는 멈춘 줄부터 이어질까? 두 질문 모두 실행 로그를 보면 답이 분명해진다. 초기 그래프에서 지금의 실행기까지, 어떤 코드를 프레임워크에 맡기게 됐는지 살펴본다.
+
+**실습 순서**　[반복과 종료](#cycle) · [병렬 쓰기 충돌](#merge) · [정적·동적 중단](#pause) · [스트리밍 형식](#stream)
 
 LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://pypi.org/project/langgraph/0.0.8/)이다. 이 버전은 철회됐고 같은 날 [0.0.9](https://pypi.org/project/langgraph/0.0.9/)가 올라왔다. [공식 소개 글](https://blog.langchain.com/langgraph/)은 1월 17일에 나왔다. 처음부터 그래프를 만드는 코드와 실행 상태를 저장하는 코드가 함께 있었다.
 
@@ -28,7 +36,18 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 | [0.3](https://github.com/langchain-ai/langgraph/releases/tag/0.3.1) → [0.6](https://github.com/langchain-ai/langgraph/releases/tag/0.6.0) · 2025년 | 사전 구성 에이전트를 분리하고 재개 대상, 상태 스키마, 저장 시점을 더 명시적으로 정했다. |
 | [1.0](https://pypi.org/project/langgraph/1.0.0/) → [1.3.6](https://github.com/langchain-ai/langgraph/releases/tag/1.3.6) | 안정판 전환 후 출력 형식과 실패 복구, 장기 대화 저장 방식이 바뀌었다. |
 
-날짜는 [PyPI 배포 이력](https://pypi.org/project/langgraph/#history)의 UTC 업로드일이다. 2026년 12월 28일 한국 시간에 확인한 최신 정식판은 [1.3.6](https://pypi.org/project/langgraph/1.3.6/)이다. 아래 초기 버전의 숫자는 실제 배포 파일에서 기능을 확인할 수 있는 지점이다.
+날짜는 [PyPI 배포 이력](https://pypi.org/project/langgraph/#history)의 UTC 업로드일이다. 2026년 12월 29일 한국 시간에 확인한 최신 정식판은 [1.3.6](https://pypi.org/project/langgraph/1.3.6/)이다. 아래 초기 버전의 숫자는 실제 배포 파일에서 기능을 확인할 수 있는 지점이다.
+
+## 실습 환경
+
+네 실습은 Python 3.13.14와 LangGraph 1.3.6에서 실행했다. 앞선 시대의 설계 차이를 **현재 API로 재현**한다. 과거 배포본의 API 표기와 아래에서 직접 실행할 파일을 구분해 읽자. 모델, API 키, 외부 저장소는 필요 없다.
+
+```bash
+python3.13 -m venv new
+new/bin/python -m pip install langgraph==1.3.6 langchain-core==1.9.7 langgraph-prebuilt==1.2.0 langgraph-checkpoint==4.4.2 langgraph-sdk==0.4.17
+```
+
+Bash에서 위 명령을 한 번 실행한다. 각 블록을 표시한 이름으로 저장하고 `new/bin/python cycle.py`처럼 실행한다. [LangChain 편](/tech%20briefing/langchain-v1/#setup)의 `new` 환경이 있으면 그대로 써도 된다.
 
 ## 2024년 1월 · 0.0.x에서 Graph와 StateGraph가 맡은 일
 
@@ -38,6 +57,44 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 
 1월 27일 [0.0.20](https://pypi.org/project/langgraph/0.0.20/#files)에는 `StateGraph(schema)`와 `compile(checkpointer=…)`가 있다. 노드마다 필요한 값을 다음 노드에 모두 넘기는 대신 공통 상태에서 읽고 변경할 필드만 돌려줄 수 있었다. `MessageGraph`는 이 구조를 메시지 목록에 특화했다. 모델이 내놓은 도구 호출과 도구의 결과를 같은 목록에 쌓는 흐름에 잘 맞았다.
 
+### 한 번만 실행하는 경로를 반복 경로로 바꾸기
+{: #cycle}
+
+한 번 검사할 때마다 점수가 1씩 오른다고 가정하자. 목표가 3점이라면 검사 노드를 세 번 복사할 수도 있다. 하지만 시작 점수가 2점일 때도 세 번 실행해야 할까? 같은 함수에 연결하는 간선만 바꿔 보자.
+
+**cycle.py** · new
+
+```python
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    n: int
+
+def step(s):
+    return {"n": s["n"] + 1}
+
+for repeat in (False, True):
+    g = StateGraph(State)
+    g.add_node("check", step)
+    g.add_edge(START, "check")
+    if repeat:
+        g.add_conditional_edges("check",
+            lambda s: "check" if s["n"] < 3 else END)
+    else:
+        g.add_edge("check", END)
+    print(list(g.compile().stream({"n": 0}, stream_mode="updates")))
+```
+
+```text
+[{'check': {'n': 1}}]
+[{'check': {'n': 1}}, {'check': {'n': 2}}, {'check': {'n': 3}}]
+```
+
+첫 경로는 검사 뒤 바로 종료한다. 두 번째 경로는 검사가 반환한 **새 상태**를 보고 다음 노드를 고른다. 세 번째 검사 후 조건이 거짓이 되어 종료한다. `updates`는 작업마다 노드 이름과 변경분을 보여 준다.
+
+**시작 점수를 2로 바꾸면?** 두 경로 모두 한 번만 실행해 3이 된다. 반대로 이미 3점인 상태로 시작해도 한 번 실행한다. 조건이 검사 뒤에 있기 때문이다. 처음부터 검사를 건너뛰려면 시작점에도 분기가 필요하다. 실제 검사가 점수를 높이지 못할 수 있다면 최대 시도 횟수도 상태에 둔다.
+
 ## 2024년 6월 · 0.0 후반과 0.1의 병렬 실행
 
 문서 다섯 건을 요약하고 하나로 합친다고 하자. 대상 문서 수가 매번 달라지면 정적 간선만으로는 작업 수를 미리 정하기 어렵다. [0.0.69](https://pypi.org/project/langgraph/0.0.69/#files)(6월 14일)에 이미 있던 `Send`는 조건 분기에서 문서별 입력을 만들어 같은 노드에 여러 작업을 보낼 수 있게 했다. 결과를 모을 필드에는 두 값을 어떻게 합칠지 정하는 리듀서를 지정한다.
@@ -45,6 +102,47 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 [0.1.1](https://pypi.org/project/langgraph/0.1.1/#files)(6월 22일)의 `StateGraph`는 채널을 상태 필드에 직접 지정할 수 있었고, 실행 중에만 쓰는 `Context`와 관리 대상 값은 출력 채널에서 제외했다. 병렬 작업에 필요한 자원과 최종 응답으로 내보낼 데이터를 구분할 수 있게 된 것이다.
 
 이 시기에 `langgraph.prebuilt.create_react_agent`와 `ToolNode`도 이미 제공됐다. 전자는 모델과 도구를 번갈아 실행하는 그래프를 조립했고 후자는 도구 호출을 실행했다. 직접 그래프를 만드는 경우에도 `interrupt_before`와 `interrupt_after`로 특정 노드 전후에 멈출 수 있었다. 중단 지점은 그래프를 구성할 때 정했다.
+
+### 병렬 작업의 마지막 값은 어느 쪽일까?
+{: #merge}
+
+두 검색기가 같은 단계에서 각각 한 건씩 찾았다. 검색 결과의 타입을 목록으로 지정하기만 하면 알아서 합쳐질까? 아래 두 그래프는 상태 선언 한 줄만 다르다.
+
+**merge.py** · new
+
+```python
+from operator import add
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.errors import InvalidUpdateError
+
+class Plain(TypedDict):
+    hits: list[str]
+
+class Merge(TypedDict):
+    hits: Annotated[list[str], add]
+
+for schema in (Plain, Merge):
+    g = StateGraph(schema)
+    g.add_node("left", lambda s: {"hits": ["A"]})
+    g.add_node("right", lambda s: {"hits": ["B"]})
+    for name in ("left", "right"):
+        g.add_edge(START, name)
+        g.add_edge(name, END)
+    try:
+        print(sorted(g.compile().invoke({"hits": []})["hits"]))
+    except InvalidUpdateError:
+        print("InvalidUpdateError")
+```
+
+```text
+InvalidUpdateError
+['A', 'B']
+```
+
+일반 필드는 한 단계에 값 하나를 받는다. 두 작업이 동시에 값을 보내면 [병렬 갱신 오류](https://docs.langchain.com/oss/python/langgraph/errors/INVALID_CONCURRENT_GRAPH_UPDATE)가 난다. `Annotated`에 붙인 `add`는 기존 목록과 새 목록을 더하는 리듀서다. 결과 출력은 비교를 위해 정렬했으므로 먼저 끝난 작업의 순서를 뜻하지 않는다.
+
+**두 검색기가 모두 A를 찾았다면?** 오른쪽의 B를 A로 바꾸면 두 번째 줄은 `['A', 'A']`가 된다. 이어 붙이기에는 중복 제거 기능이 없다. 문서 ID 기준으로 한 번만 남겨야 한다면 그 규칙을 직접 정해야 한다. 메시지는 같은 ID의 수정을 반영하는 [add_messages](https://docs.langchain.com/oss/python/langgraph/graph-api#messagesstate)를 고려한다.
 
 ## 2024년 8월~2025년 2월 · 0.2에서 저장과 재개의 경계가 바뀌다
 
@@ -67,6 +165,61 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 [현재의 재개 규칙](https://docs.langchain.com/oss/python/langgraph/interrupts)은 같은 스레드에 `Command(resume=…)`를 전달하는 것이다. 이때 실행기는 중단된 노드를 처음부터 다시 실행한다. 중단 전에 외부 시스템을 변경하면 같은 요청이 두 번 나갈 수 있다. 상태 복원과 외부 작업의 중복 방지를 따로 설계해야 하는 이유다.
 
 [0.2.74](https://pypi.org/project/langgraph/0.2.74/#files)(2025년 2월 19일)에서는 `Command(update=…, goto=…)`로 상태 갱신과 다음 경로를 함께 표현할 수 있었다. 함수형 API인 `@entrypoint`와 `@task`도 확인된다. 기존 파이썬의 반복문과 조건문을 유지한 채 저장하고 재사용할 작업의 경계를 정하는 방식이다.
+
+### 중단에서 돌아오면 어느 줄이 다시 실행될까?
+{: #pause}
+
+검토 점수가 80 미만일 때만 사람의 판단을 받고 싶다. 정적 중단점은 검사 노드에 진입하기 전에 멈추고 동적 중단은 점수를 읽은 뒤 멈춘다. 두 경로에 같은 70점을 넣어 보자. 각 경로는 별도 저장소를 쓰며 같은 경로의 두 호출은 동일한 `thread_id`를 사용한다.
+
+**pause.py** · new
+
+```python
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import interrupt, Command
+
+class State(TypedDict):
+    score: int
+    ok: bool
+
+def check(s):
+    print("검토", s["score"])
+    if dynamic and s["score"] < 80:
+        return {"ok": interrupt("통과?")}
+    return {"ok": True}
+
+for dynamic in (False, True):
+    g = StateGraph(State)
+    g.add_node("check", check)
+    g.add_edge(START, "check")
+    g.add_edge("check", END)
+    app = g.compile(checkpointer=InMemorySaver(),
+                    interrupt_before=[] if dynamic else ["check"])
+    cfg = {"configurable": {"thread_id": "review"}}
+    first = app.invoke({"score": 70, "ok": False}, cfg)
+    print("대기", app.get_state(cfg).next)
+    answer = Command(resume=True) if dynamic else None
+    print("결과", app.invoke(answer, cfg)["ok"])
+```
+
+```text
+대기 ('check',)
+검토 70
+결과 True
+검토 70
+대기 ('check',)
+검토 70
+결과 True
+```
+
+처음 세 줄은 정적 중단이다. 노드 밖에서 기다리므로 `None`으로 다시 실행할 때 처음으로 ‘검토’가 찍힌다. 이 예제에서 정적 경로는 계속 진행하는 경우만 구현했다. 사람의 답을 데이터로 받지는 않는다.
+
+뒤 네 줄은 동적 중단이다. 첫 호출이 `interrupt`에 도달하기 전에 이미 한 번 출력했다. 재개하면 함수 첫 줄부터 다시 실행한 뒤 `interrupt`가 전달받은 True를 반환한다. 따라서 검토 로그는 두 번이다. 다른 스레드 ID를 쓰면 이 대기 상태를 찾지 못한다.
+
+**한 줄을 바꿔 보기**　`Command(resume=False)`로 바꾸면 정적 경로는 그대로이고 동적 경로만 마지막 줄이 `결과 False`가 된다. 거절도 정상적인 재개다. 점수를 90으로 바꾸는 실험에서는 `app.get_state(cfg).next`가 비어 있으면 두 번째 호출을 건너뛰자. 동적 경로는 이미 종료됐고 정적 경로만 기다린다.
+
+외부 작업을 ‘검토’가 찍히는 자리에 놓으면 같은 요청이 두 번 나갈 수 있다. 승인 결과에 따라 다음 노드로 분기하고, 쓰기 작업에는 논리적 요청마다 정한 동일한 중복 방지 키를 전달한다. 별도 노드도 저장 직전 장애로 재시도될 수 있다. 여기서 쓴 메모리 저장소는 프로세스를 종료하면 사라지므로 영구 저장소의 복구 시험을 대신하지 않는다.
 
 ## 2025년 2~4월 · 0.3과 0.4에서 에이전트와 실행기가 분리되다
 
@@ -102,6 +255,42 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 
 [1.1.0](https://github.com/langchain-ai/langgraph/releases/tag/1.1.0)(3월 10일)은 `version="v2"`를 선택할 수 있게 했다. 기존 `invoke` 결과에서 `__interrupt__` 키를 찾던 코드는 `GraphOutput.value`와 `GraphOutput.interrupts`를 따로 읽을 수 있다. `stream`의 각 조각에는 종류를 나타내는 `type`, 하위 그래프 경로인 `ns`, 실제 값인 `data`가 들어간다. [v2의 도입](https://docs.langchain.com/oss/python/langgraph/streaming)은 기존 호출의 반환 형식을 일괄 변경한 사건이 아니다.
 
+### 같은 변경분을 두 형식으로 읽기
+{: #stream}
+
+문자열의 길이만 갱신하는 그래프로 기본 스트림과 v2를 비교한다. 이 실습에서는 반환 형식을 바꾸는 옵션과 전체 상태를 읽는 방법을 구분한다.
+
+**stream.py** · new
+
+```python
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    text: str
+    n: int
+
+g = StateGraph(State)
+g.add_node("size", lambda s: {"n": len(s["text"])})
+g.add_edge(START, "size")
+g.add_edge("size", END)
+app = g.compile()
+q = {"text": "강의", "n": 0}
+print(list(app.stream(q, stream_mode="updates")))
+print(list(app.stream(q, stream_mode="updates", version="v2")))
+print(app.invoke(q, version="v2").value)
+```
+
+```text
+[{'size': {'n': 2}}]
+[{'type': 'updates', 'ns': (), 'data': {'size': {'n': 2}}}]
+{'text': '강의', 'n': 2}
+```
+
+첫 줄의 값이 둘째 줄의 `data`에 그대로 들어갔다. `ns`가 빈 튜플인 것은 루트 그래프의 이벤트이기 때문이다. 변경분에는 원문이 없어도 마지막 줄의 전체 상태에는 남아 있다. 화면에서 변경분으로 전체 상태를 덮으면 원문을 잃는다.
+
+**두 번째 호출의 모드를 `values`로 바꾸면?** 초기 상태와 검사 뒤 상태가 차례로 나온다. 각각의 `data`에는 원문과 길이가 있고, 길이는 0에서 2가 된다. v2는 이벤트의 포장 형식을, 모드는 그 안에 넣을 내용을 결정한다.
+
 ### 1.2 · 실패한 노드와 긴 대화를 다루다
 
 [1.2.0](https://github.com/langchain-ai/langgraph/releases/tag/1.2.0)(5월 12일)은 비동기 노드별 시간 제한, 재시도가 끝난 뒤 호출할 `error_handler`와 노드 기본 정책을 제공했다. [실패 처리](https://docs.langchain.com/oss/python/langgraph/fault-tolerance)를 각 노드에 붙이면 일시적인 조회 오류와 대기 시간이 끝난 작업을 서로 다른 경로로 보낼 수 있다.
@@ -117,6 +306,10 @@ LangGraph의 첫 Python 배포 기록은 2024년 1월 8일의 [0.0.8](https://py
 | [1.3.2](https://github.com/langchain-ai/langgraph/releases/tag/1.3.2) | `TranscriptChannel`을 추가하고 그래프 실행기에 연결했다. |
 | [1.3.3](https://github.com/langchain-ai/langgraph/releases/tag/1.3.3) | 해당 채널을 쓰는 한 스레드에서 두 실행이 모두 끝나도록 수정했다. |
 | [1.3.6](https://github.com/langchain-ai/langgraph/releases/tag/1.3.6) · 12월 22일 | 이 채널로 바꾸거나 되돌릴 때 기존 메시지가 보존되도록 수정했다. 항목별 검색 텍스트도 지정할 수 있다. |
+
+## 미들웨어로 충분할 때와 그래프를 바꿀 때
+
+한 번의 모델 호출이 시간 초과로 실패했고 같은 입력으로 한 번 더 시도하고 싶다면 [LangChain의 재시도 미들웨어](/tech%20briefing/langchain-v1/#retry)가 적합하다. 반면 응답 자체는 정상이지만 검색 점수가 낮아 질문을 다시 쓰고 두 검색기의 결과를 합쳐야 한다면 다음 단계와 상태 병합 규칙을 직접 설계해야 한다. 이때는 첫 두 실습의 조건부 간선과 리듀서를 함께 쓴다.
 
 ## 예전 기능은 지금 무엇으로 바뀌었을까?
 
