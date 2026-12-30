@@ -1,0 +1,63 @@
+---
+date: 2026-12-31 08:00:00 +0900
+layout: none
+title: 챗봇의 유사 검색과 전체 집계를 어떻게 나누고, 언제 레이크하우스를 검토할까?
+excerpt: 로그인 장애 신고가 열 건이면 장애도 열 번일까? 보험금 청구 사례로 질문마다 필요한 근거와 여러 분석 도구가 이력을 공유할 조건을 살펴본다.
+categories:
+- Tech Briefing
+author_profile: false
+comments: false
+author: 밑바닥 챗봇연구소
+tags:
+- AWS
+- 레이크하우스
+- 검색
+header:
+  image: /assets/images/briefings/BDB-6301-1.png
+  teaser: /assets/images/briefings/BDB-6301-1.png
+  image_description: Figure 1. 에이전트가 현재 상태와 의미, 관계, 이력에 따라 도구를 고르고 분석 데이터 공유가 필요할 때 레이크하우스를 검토하는 흐름
+  caption: Figure 1. 질문에 맞는 도구를 고르는 과정과 분석 이력을 공유할 시점 · 출처 [AWS](https://aws.amazon.com/blogs/big-data/when-can-an-ai-agent-benefit-from-a-lakehouse/)
+toc: false
+toc_sticky: false
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% capture post_head %}{% include head.html %}{% endcapture %}
+{% assign parts = post_head | split: '<script type="application/ld+json">' %}
+{{ parts | first }}{{ parts | last | split: '</script>' | shift | join: '</script>' }}
+<style>
+main.brief {max-width: 960px; margin: auto; padding: 1em; overflow-wrap: anywhere}
+.brief .page__hero {margin: 0 auto 1em}
+.brief .page__hero .page__hero-caption, .brief figcaption {position: static; display: block; opacity: 1; background: transparent; color: inherit; text-align: center; font-size: .8em; padding: .6em}
+.brief .page__hero .page__hero-caption a {color: inherit; text-decoration: underline}
+.brief figure {display:block}
+.brief img {display:block; width:100%; height:auto; background:white}
+</style>
+</head>
+<body class="layout--single">
+{% include masthead.html %}
+<main class="brief">
+<a href="/categories/Tech_Briefing/">기술동향 · Tech Briefing</a> · 2026-12-31
+<h1>{{ page.title }}</h1>
+<p>원문 · AWS Big Data Blog · 2026-12-30 · <a href="https://aws.amazon.com/blogs/big-data/when-can-an-ai-agent-benefit-from-a-lakehouse/">When can an AI agent benefit from a Lakehouse?</a></p>
+<p>“지난달 로그인 장애가 몇 번 있었어? 그때 어떤 증상이었어?” 챗봇이 신고 열 건을 찾아 증상을 요약했다. 검색 결과를 다섯 건으로 줄였더니 답변 속 장애 횟수도 절반이 됐다면, 무엇을 잘못 센 걸까?</p>
+<h2>보험금 지급액을 설명하려면 어디를 조회해야 할까?</h2>
+<p>AWS의 예시에서 고객은 보험금이 왜 일부만 나왔는지 묻는다. 먼저 계약 조회 API로 보장 한도를 확인하고 해당 계약에 적용된 약관에서 지급 조건을 찾는다. 유사한 청구 기록은 빠뜨린 조건을 떠올리는 데 유용하다. 다만 비슷한 사연의 고객이 같은 특약에 가입했다는 보장은 없다.</p>
+{% include page__hero.html %}
+<p>그림 오른쪽의 네 질문을 따라가 보자. 현재 한도는 운영 시스템이 알려 준다. 의미가 가까운 문단은 벡터 검색으로 찾고, 청구와 계약자가 어떤 계정을 통해 연결되는지는 그래프에서 확인한다. 최근 24개월 동안의 청구 빈도를 구하려면 분석 엔진에 기간과 대상 계약을 지정해 전체 청구 이력을 집계하도록 한다.</p>
+<p>여기서 검색 결과에 빠진 청구 한 건은 계산에도 빠진다. 검색 개수를 늘려도 누락 여부를 알 수 없다. 반대로 집계표에는 약관의 예외 조항이 보이지 않는다. 챗봇은 한 질문을 여러 부분으로 나누고 각 답의 근거를 따로 남겨야 한다.</p>
+<h2>집계 쿼리 하나로 충분한 때와 이력을 공유할 때</h2>
+<p>한 팀이 기존 데이터 웨어하우스에서 월별 청구 빈도를 계산할 수 있다면 거기서 시작해도 된다. 그런데 상담 챗봇과 대시보드, 모델 학습 작업이 각자 이력을 복사하면 뒤늦게 취소된 청구가 어느 사본에 반영됐는지부터 확인해야 한다.</p>
+<figure><img src="/assets/images/briefings/BDB-6301-2.png" alt="Figure 2. 하단 원천 데이터에서 Amazon S3의 Apache Iceberg 테이블을 거쳐 여러 엔진과 사용자로 이어지고 오른쪽에 공통 접근 제어를 둔 구조" />
+<figcaption>Figure 2. 여러 도구가 같은 이력을 읽도록 구성한 AWS 참조 아키텍처 · 출처 <a href="https://aws.amazon.com/blogs/big-data/when-can-an-ai-agent-benefit-from-a-lakehouse/">AWS</a></figcaption></figure>
+<p>그림 가운데의 Apache Iceberg는 여러 엔진이 같은 테이블을 읽을 수 있는 공개 테이블 형식이다. AWS는 Amazon S3에 이력을 두고 AWS Glue Data Catalog로 테이블을 찾고 AWS Lake Formation으로 접근을 관리하는 구성을 제시한다. 여러 팀이 같은 이력을 서로 다른 엔진으로 반복 분석하고 권한과 변경 이력까지 함께 관리해야 할 때 레이크하우스를 검토할 이유가 생긴다.</p>
+<p>같은 테이블을 읽어도 한쪽이 접수일을, 다른 쪽이 지급일을 기준으로 삼으면 월별 수치는 달라진다. 공통 지표 정의와 조회 기준 시점도 정해야 한다. AWS 글은 설계 판단 기준을 설명하며 도입 전후의 비용이나 정확도를 비교한 실증 수치는 제시하지 않는다.</p>
+<h2>실험해 보기 — 신고 열 건과 장애 두 건</h2>
+<p>가상의 신고 열 건 중 여덟 건은 한 번의 인증 서버 장애에, 두 건은 별도의 세션 장애에 연결해 둔다. 지난달 시작된 로그인 장애 중 확인이 끝난 사건만 세기로 한다. 정답은 신고 열 건, 장애 두 건이다. 신고가 없는 장애도 놓치지 않도록 집계는 장애 대장에서 고유 사건 번호를 세고, 증상 설명에만 연결된 신고를 검색한다.</p>
+<p>같은 질문 세트에 검색 결과만 보고 답하는 방식과 집계 도구를 분리한 방식을 적용한다. 검색 상한을 5건에서 10건으로 바꿔도 장애 횟수가 유지되는지 살핀다. 월 경계에 걸친 장애와 사건 번호가 없는 신고도 넣는다. 미연결 신고는 확인 대기 건으로 따로 표시한다.</p>
+<p>횟수를 묻는 질문 중 대장과 일치한 비율, 증상 설명 중 인용한 신고가 해당 사건에 속한 비율을 각각 기록한다. 도구 호출이 늘면서 생기는 지연은 응답 시간의 95백분위수로 확인한다. 대장 갱신이 늦으면 정확한 쿼리도 오래된 수치를 돌려준다. 이때는 마지막 반영 시각을 함께 보여 주고, 최신 건수를 확정할 수 없는 질문에서 챗봇이 그 한계를 밝혔는지도 평가한다.</p>
+</main>
+<script src="/assets/js/main.min.js"></script>
+</body>
+</html>
