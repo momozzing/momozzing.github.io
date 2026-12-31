@@ -1,0 +1,65 @@
+---
+date: 2027-01-01 08:00:00 +0900
+layout: none
+title: 챗봇이 쓴 릴리스 노트의 오류가 FAQ까지 번지면 어디서 막을까?
+excerpt: Dropbox의 AWS Quick 사례를 따라가며 문서 간 표현을 맞추는 일과 출시 대상을 검증하는 일을 분리해 본다.
+categories:
+- Tech Briefing
+author_profile: false
+comments: false
+author: 밑바닥 챗봇연구소
+tags:
+- AWS Quick
+- Dropbox
+- 에이전트
+header:
+  image: /assets/images/briefings/quick-2.png
+  teaser: /assets/images/briefings/quick-2.png
+  image_description: Figure 2. 출시 자료 수집과 검색 후 릴리스 노트, FAQ, 지원 가이드 담당 에이전트가 순서대로 연결되는 구조
+  caption: Figure 2. 위에서 아래로 자료의 이동을, 보라색 영역에서 왼쪽부터 초안의 전달 순서를 읽을 수 있다. · 출처 [AWS](https://aws.amazon.com/blogs/machine-learning/dropbox-transforms-product-launch-process-with-aws-quick/)
+toc: false
+toc_sticky: false
+---
+<!doctype html>
+<html lang="ko">
+<head>
+{% capture post_head %}{% include head.html %}{% endcapture %}
+{% assign parts = post_head | split: '<script type="application/ld+json">' %}
+{{ parts | first }}{{ parts | last | split: '</script>' | shift | join: '</script>' }}
+<style>
+main.brief {max-width: 960px; margin: auto; padding: 1em; overflow-wrap: anywhere}
+.brief .page__hero {margin: 0 auto 1em}
+.brief .page__hero .page__hero-caption, .brief figcaption {position: static; display: block; opacity: 1; background: transparent; color: inherit; text-align: center; font-size: .8em; padding: .6em}
+.brief .page__hero .page__hero-caption a {color: inherit; text-decoration: underline}
+.brief figure {display:block}
+.brief img {display:block; width:100%; height:auto; background:white}
+</style>
+</head>
+<body class="layout--single">
+{% include masthead.html %}
+<main class="brief">
+<a href="/categories/Tech_Briefing/">기술동향 · Tech Briefing</a> · 2027-01-01
+<h1>{{ page.title }}</h1>
+<p>원문 · AWS Machine Learning Blog · 2026-12-30 · <a href="https://aws.amazon.com/blogs/machine-learning/dropbox-transforms-product-launch-process-with-aws-quick/">Dropbox transforms product launch process with AWS Quick</a></p>
+<p>“모든 사용자가 파일을 내보낼 수 있습니다.” 출시 공지와 FAQ, 상담용 가이드에서 이 문장을 발견했다. 검토자는 세 번이나 확인했다고 생각하기 쉽다. 그런데 FAQ 작성자가 공지를 읽었고 가이드 작성자가 두 문서를 모두 읽었다면, 이 문장의 출처는 몇 개일까?</p>
+<h2>한 번 쓴 설명을 세 문서가 공유하는 이유</h2>
+<p>Dropbox가 AWS Quick으로 만든 출시 자료 작성 시스템(LRCOP)에서 FAQ 담당 에이전트는 릴리스 노트를 읽고 예상 질문을 만든다. 지원 가이드 담당은 둘 다 읽는다. 이 순서라면 공지에서 정한 기능명을 FAQ 질문에 쓰고, FAQ에서 설명한 절차를 상담원이 어디까지 확인해야 하는지도 이어서 쓸 수 있다.</p>
+{% include page__hero.html %}
+<p>그림에서 에이전트 바로 위의 초록색 검색 영역도 중요하다. Jira 티켓과 기획서, 디자인 파일 등 20개가 넘는 시스템의 자료를 Amazon S3에 모으고 각 파일 옆에 티켓 ID, 제품명, 출시 버전을 별도 메타데이터로 저장한다. 새 파일이 들어오면 지식 베이스를 다시 색인한다. 동기화가 성공해야 Quick Flows가 시작되고, 검색할 때 메타데이터로 이번 출시와 관련된 자료를 추린다.</p>
+<figure><img src="/assets/images/briefings/quick-1.png" alt="Figure 1. 여러 자료가 S3와 지식 베이스를 거쳐 Quick Flows에 들어가고 결과가 Slack과 웹으로 전달되는 구성도">
+<figcaption>Figure 1. 왼쪽의 자료 수집부터 오른쪽의 검토용 초안 전달까지 이어지는 LRCOP 전체 구조 · 출처 <a href="https://aws.amazon.com/blogs/machine-learning/dropbox-transforms-product-launch-process-with-aws-quick/">AWS</a></figcaption></figure>
+<p>초안은 Slack과 웹에서 사람이 검토하고 승인한다. AWS에 따르면 Dropbox는 티켓당 파일이 200개 이상인 실제 출시 자료로 이 흐름을 시험했다. 운영 두 분기 동안 보고한 절감 규모는 기존 수작업 대비 <strong>출시 한 건당 팀원들의 작업 시간을 합쳐 약 40시간</strong>이다. 검토자가 초안을 40시간 일찍 받았다는 뜻으로 해석할 수는 없다.</p>
+<p>출시 건수와 작업 시간 산정법은 공개되지 않았다. 자료 수집 자동화만으로 얼마나 절약했는지, 문서를 각각 독립적으로 작성했을 때보다 오류가 줄었는지도 이 수치로는 판단하기 어렵다.</p>
+<h2>이번 버전의 문서가 두 가지 답을 준다면</h2>
+<p>이제 가상의 파일 내보내기 사례로 돌아가자. 같은 버전의 기획안에는 ‘전 사용자’, 최종 승인서에는 ‘관리자만’이라고 적혀 있다. 두 파일 모두 검색 조건을 통과한다. 색인을 방금 갱신했더라도 어느 쪽이 효력을 갖는지는 별도로 판단해야 한다.</p>
+<p>여기서부터는 챗봇에 적용해 볼 제안이다. 기능명과 설명 순서는 초안에서 가져오되 <strong>사용 자격을 처음 답하는 단계에서 승인서와 대조한다.</strong> 예를 들어 초안 옆에 ‘내보내기 2.1 · 승인서 3판 4절 · 관리자 역할에만 허용’처럼 버전과 원문 위치, 인용문을 붙인다. FAQ 작성 시 해당 절을 열어 실제 문구를 확인한다.</p>
+<p>초안이 틀렸다면 공지부터 고친다. FAQ의 “누가 쓸 수 있나요?”뿐 아니라 가이드의 “버튼이 없으면 재설치하세요”도 다시 읽는다. 일반 사용자에게 버튼이 보이지 않는 것은 정상일 수 있기 때문이다. 최종 승인서를 특정할 수 없으면 대상과 그에 의존하는 안내만 보류하고 파일 형식 같은 독립 항목은 계속 작성한다.</p>
+<h2>답을 빼서 오류가 줄어든 경우를 어떻게 잡을까?</h2>
+<p>가상 출시 자료 열 세트를 만든다. 다섯 세트는 기획안과 승인서의 대상이 같고 첫 초안도 정확하다. 나머지 다섯 세트는 대상이 바뀌었는데 초안에 예전 대상을 남겨 둔다. 각 세트를 두 번 실행하되 첫 초안, 모델, 검색 권한은 고정하고 실행 간 대화 기록은 비운다.</p>
+<ul><li>A에서는 다음 단계에 초안만 전달한다.</li><li>B에서는 승인서의 버전과 근거 구절도 전달하고 해당 원문과 대조하도록 지시한다.</li></ul>
+<p>먼저 충돌한 다섯 건에서 FAQ와 가이드 중 하나라도 예전 대상을 반복한 건수를 센다. 이어서 두 문서 모두 올바른 대상을 명시한 건수도 별도로 센다. 예컨대 다섯 건 모두 “권한을 확인하세요”로 끝나면 오류 반복은 0건이지만 정확한 안내도 0건이다.</p>
+<p>정상 다섯 건에서는 불필요하게 사람에게 확인을 요청한 건수를 기록한다. 전체 열 건에서는 첫 초안을 넘긴 뒤 두 문서가 완성될 때까지 걸린 시간과 추가 조회 횟수를 비교한다. 오류 전파가 줄어도 검토 대기와 조회 비용이 크다면 다음 실험에서는 사용 자격처럼 잘못 안내했을 때 행동이 달라지는 항목에만 대조를 적용해 보자.</p>
+</main>
+<script src="/assets/js/main.min.js"></script>
+</body>
+</html>
